@@ -163,9 +163,8 @@ describe('Usuários', () => {
     it('deve retornar 409 ao atualizar para um e-mail já cadastrado', async () => {
         const usuario = await criarUsuario();
         await criarUsuario(false, 'outro@teste.com');
-        await criarOrganizador();
 
-        const token = await fazerLogin('organizador@teste.com');
+        const token = await fazerLogin('usuario@teste.com');
 
         const res = await request(app)
             .put(`/api/usuarios/${usuario.id}`)
@@ -200,7 +199,7 @@ describe('Usuários', () => {
         expect(res.status).toBe(403);
     });
 
-    it('deve retornar 404 ao excluir usuário inexistente', async () => {
+    it('não deve permitir excluir outro ID, mesmo inexistente', async () => {
         await criarUsuario();
         const token = await fazerLogin('usuario@teste.com');
 
@@ -208,7 +207,26 @@ describe('Usuários', () => {
             .delete('/api/usuarios/99999')
             .set('Authorization', `Bearer ${token}`);
 
-        expect(res.status).toBe(404);
+        expect(res.status).toBe(403);
+    });
+
+    it('não deve permitir que organizador altere ou exclua outro usuário', async () => {
+        const participante = await criarUsuario();
+        await criarOrganizador();
+
+        const token = await fazerLogin('organizador@teste.com');
+
+        const atualizacao = await request(app)
+            .put(`/api/usuarios/${participante.id}`)
+            .set('Authorization', `Bearer ${token}`)
+            .send({ email: 'invasor@teste.com' });
+
+        const exclusao = await request(app)
+            .delete(`/api/usuarios/${participante.id}`)
+            .set('Authorization', `Bearer ${token}`);
+
+        expect(atualizacao.status).toBe(403);
+        expect(exclusao.status).toBe(403);
     });
 
     it('deve retornar 409 ao excluir usuário com eventos vinculados', async () => {

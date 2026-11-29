@@ -1,80 +1,22 @@
-
-import { prisma } from '../lib/services/prismaClient.js';
+import DashboardModel from '../models/DashboardModel.js';
+import { tratarErro } from '../lib/helpers/erros.js';
 
 export const estatisticas = async (req, res) => {
   try {
-    const [
-      totalEventos,
-      totalInscricoes,
-      totalUsuarios,
-      totalCategorias,
-      eventosPorCategoria,
-    ] = await Promise.all([
-      prisma.evento.count(),
+    const data = await DashboardModel.estatisticas();
 
-      prisma.inscricao.count(),
-
-      prisma.usuario.count(),
-
-      prisma.categoria.count({
-        where: {
-          eventos: {
-            some: {},
-          },
-        },
-      }),
-
-      prisma.evento.groupBy({
-        by: ['categoriaId'],
-        _count: true,
-      }),
-    ]);
-
-    return res.json({
-      data: {
-        totalEventos,
-        totalInscricoes,
-        totalUsuarios,
-        totalCategorias,
-        eventosPorCategoria,
-      },
-    });
+    return res.json({ data });
   } catch (error) {
-    console.error('Erro nas estatísticas:', error);
-
-    return res.status(500).json({
-      error: 'Erro ao buscar estatísticas',
-    });
+    return tratarErro(res, error, 'buscar estatísticas');
   }
 };
 
 export const eventosPopulares = async (req, res) => {
   try {
-    const eventos = await prisma.evento.findMany({
-      orderBy: {
-        inscricoes: {
-          _count: 'desc',
-        },
-      },
-      take: 5,
-      include: {
-        categoria: true,
-        _count: {
-          select: {
-            inscricoes: true,
-          },
-        },
-      },
-    });
+    const data = await DashboardModel.eventosPopulares();
 
-    return res.json({
-      data: eventos,
-    });
+    return res.json({ data });
   } catch (error) {
-    console.error('Erro nos eventos populares:', error);
-
-    return res.status(500).json({
-      error: 'Erro ao buscar eventos populares',
-    });
+    return tratarErro(res, error, 'buscar eventos populares');
   }
 };

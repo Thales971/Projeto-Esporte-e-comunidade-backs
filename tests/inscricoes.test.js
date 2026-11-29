@@ -44,7 +44,8 @@ describe('Inscrições', () => {
     const cat = await criarCategoria();
     const loc = await criarLocal();
     const org = await criarUsuario(true);
-    const evento = await await prismaEvento(cat, loc, org, 0);
+    // Evento com 1 vaga já ocupada (lotado)
+    const evento = await prismaEvento(cat, loc, org, 1, 0);
     const user = await criarUsuario();
     const token = await fazerLogin(app, 'usuario@teste.com');
     const res = await request(app)
@@ -267,13 +268,72 @@ it('deve realizar check-in e impedir sua repetição', async () => {
     expect(segundoCancelamento.status).toBe(400);
   });
 
+  it('não deve permitir que organizador de outro evento veja inscritos, faça check-in ou cancele', async () => {
+    const cat = await criarCategoria();
+    const loc = await criarLocal();
+    const dono = await criarOrganizador();
+    const evento = await criarEvento(cat, loc, dono);
+
+    await criarUsuario();
+    await criarUsuario(true, 'outro.organizador@teste.com');
+
+    const tokenParticipante = await fazerLogin(app, 'usuario@teste.com');
+    const tokenOutro = await fazerLogin(app, 'outro.organizador@teste.com');
+
+    const inscricao = await request(app)
+      .post('/api/inscricoes')
+      .set('Authorization', `Bearer ${tokenParticipante}`)
+      .send({ eventoId: evento.id });
+
+    expect(inscricao.status).toBe(201);
+
+    const inscritos = await request(app)
+      .get(`/api/inscricoes/evento/${evento.id}`)
+      .set('Authorization', `Bearer ${tokenOutro}`);
+
+    const checkin = await request(app)
+      .patch(`/api/inscricoes/${inscricao.body.data.id}/checkin`)
+      .set('Authorization', `Bearer ${tokenOutro}`);
+
+    const cancelamento = await request(app)
+      .patch(`/api/inscricoes/${inscricao.body.data.id}/cancelar`)
+      .set('Authorization', `Bearer ${tokenOutro}`);
+
+    expect(inscritos.status).toBe(403);
+    expect(checkin.status).toBe(403);
+    expect(cancelamento.status).toBe(403);
+  });
+
+  it('deve permitir que o organizador dono do evento veja os inscritos', async () => {
+    const cat = await criarCategoria();
+    const loc = await criarLocal();
+    const dono = await criarOrganizador();
+    const evento = await criarEvento(cat, loc, dono);
+
+    await criarUsuario();
+    const tokenParticipante = await fazerLogin(app, 'usuario@teste.com');
+    const tokenDono = await fazerLogin(app, 'organizador@teste.com');
+
+    await request(app)
+      .post('/api/inscricoes')
+      .set('Authorization', `Bearer ${tokenParticipante}`)
+      .send({ eventoId: evento.id });
+
+    const res = await request(app)
+      .get(`/api/inscricoes/evento/${evento.id}`)
+      .set('Authorization', `Bearer ${tokenDono}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toHaveLength(1);
+  });
+
 
 });
 
-async function prismaEvento(cat, loc, org, vagas) {
+async function prismaEvento(cat, loc, org, vagas, disponiveis = vagas) {
   const { prisma } = await import('../src/lib/services/prismaClient.js');
   const futuro = new Date(); futuro.setDate(futuro.getDate() + 7);
   return prisma.evento.create({
-    data: { titulo: 'Evento Lotado', descricao: 'Desc', dataHora: futuro, duracaoMin: 60, vagasTotal: vagas, vagasDisponiveis: vagas, preco: 0, categoriaId: cat.id, localId: loc.id, organizadorId: org.id },
+    data: { titulo: 'Evento Lotado', descricao: 'Desc', dataHora: futuro, duracaoMin: 60, vagasTotal: vagas, vagasDisponiveis: disponiveis, preco: 0, categoriaId: cat.id, localId: loc.id, organizadorId: org.id },
   });
 }

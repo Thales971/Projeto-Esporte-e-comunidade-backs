@@ -195,7 +195,7 @@ it('deve retornar 404 ao listar avaliações de evento inexistente', async () =>
   expect(res.status).toBe(404);
 });
 
-it('deve permitir que organizador atualize avaliação de participante', async () => {
+it('não deve permitir que o organizador altere a nota de um participante', async () => {
   const { evento, token } = await prepararAvaliacao();
 
   const criada = await request(app)
@@ -221,11 +221,10 @@ it('deve permitir que organizador atualize avaliação de participante', async (
       comentario: 'Avaliação revisada',
     });
 
-  expect(res.status).toBe(200);
-  expect(res.body.data.nota).toBe(4);
+  expect(res.status).toBe(403);
 });
 
-it('deve permitir que organizador exclua avaliação de participante', async () => {
+it('deve permitir que o organizador do evento exclua avaliação de participante', async () => {
   const { evento, token } = await prepararAvaliacao();
 
   const criada = await request(app)
@@ -248,6 +247,29 @@ it('deve permitir que organizador exclua avaliação de participante', async () 
     .set('Authorization', `Bearer ${tokenOrganizador}`);
 
   expect(res.status).toBe(200);
+});
+
+it('não deve permitir que organizador de outro evento exclua a avaliação', async () => {
+  const { evento, token } = await prepararAvaliacao();
+
+  const criada = await request(app)
+    .post('/api/avaliacoes')
+    .set('Authorization', `Bearer ${token}`)
+    .send({
+      eventoId: evento.id,
+      nota: 5,
+    });
+
+  expect(criada.status).toBe(201);
+
+  await criarUsuario(true, 'outro.organizador@teste.com');
+  const tokenOutroOrganizador = await fazerLogin(app, 'outro.organizador@teste.com');
+
+  const res = await request(app)
+    .delete(`/api/avaliacoes/${criada.body.data.id}`)
+    .set('Authorization', `Bearer ${tokenOutroOrganizador}`);
+
+  expect(res.status).toBe(403);
 });
 
 it('deve retornar 400 para ID inválido ao excluir avaliação', async () => {

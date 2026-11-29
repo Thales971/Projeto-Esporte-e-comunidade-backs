@@ -72,8 +72,8 @@ CREATE DATABASE esporte_comunidade;
 # Gerar o cliente Prisma
 npx prisma generate
 
-# Criar as tabelas no banco
-npx prisma migrate dev --name init
+# Criar as tabelas no banco (scripts SQL em prisma/migrations)
+npx prisma migrate deploy
 
 # Popular com dados de demonstração (usuários, categorias, eventos)
 npx prisma db seed
@@ -126,8 +126,14 @@ Lá você testa todos os endpoints diretamente (Swagger).
 
 ## 8. Testes automatizados
 
+Os testes usam um banco **separado** (eles apagam as tabelas a cada caso):
+
 ```bash
-npm run test:ci
+# 1. copie .env.test.example para .env.test e coloque a URL de um banco vazio só para testes
+# 2. crie as tabelas nesse banco
+npm run test:preparar
+# 3. rode os testes
+npm test
 ```
 
 ---
@@ -138,7 +144,7 @@ npm run test:ci
 |------|---------|
 | `Erro de conexão com banco` | Confira se o PostgreSQL está rodando e se a senha no `.env` está correta |
 | `Prisma Client não encontrado` | Rode `npx prisma generate` |
-| `Tabela não existe` | Rode `npx prisma migrate dev --name init` |
+| `Tabela não existe` | Rode `npx prisma migrate deploy` |
 | `JWT_SECRET não definido` | Preencha o `JWT_SECRET` no `.env` e reinicie o servidor |
 
 ---
@@ -148,14 +154,14 @@ npm run test:ci
 - [ ] `.env` configurado
 - [ ] Banco `esporte_comunidade` criado
 - [ ] `npx prisma generate` executado
-- [ ] `npx prisma migrate dev` executado
+- [ ] `npx prisma migrate deploy` executado
 - [ ] `npx prisma db seed` executado
 - [ ] Servidor rodando na porta 3001
 - [ ] Swagger acessível em `/api-docs`
 - [ ] Login funcionando com os 3 usuários de demo
 - [ ] CRUD de eventos funcionando
 - [ ] Inscrição com controle de vagas funcionando
-- [ ] Testes passando (`npm run test:ci`)
+- [ ] Testes passando (`npm test`, com `.env.test` configurado)
 
 ---
 
