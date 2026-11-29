@@ -44,6 +44,27 @@ export const buscarPorId = async (req, res) => {
   }
 };
 
+// Perfil público de atleta ou organizador (sem e-mail e telefone)
+export const perfil = async (req, res) => {
+  const id = obterId(req.params.id);
+
+  if (!id) {
+    return res.status(400).json({ error: 'ID de usuário inválido' });
+  }
+
+  try {
+    const usuario = await UsuarioModel.buscarPerfil(id);
+
+    if (!usuario) {
+      return res.status(404).json({ error: 'Usuário não encontrado' });
+    }
+
+    return res.json({ data: usuario });
+  } catch (error) {
+    return tratarErro(res, error, 'buscar perfil', mensagens);
+  }
+};
+
 // Atualizar usuário (somente a própria conta)
 export const atualizar = async (req, res) => {
   const id = obterId(req.params.id);

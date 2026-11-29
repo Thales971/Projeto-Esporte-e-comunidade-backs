@@ -1,6 +1,5 @@
-import InscricaoModel, { inscricaoSchema } from '../models/InscricaoModel.js';
+import InscricaoModel, { inscricaoSchema, filtrosMinhasSchema } from '../models/InscricaoModel.js';
 import { obterId, tratarErro } from '../lib/helpers/erros.js';
-import { paginacaoSchema } from '../lib/helpers/pagination.js';
 
 const mensagens = {
   naoEncontrado: 'Inscrição não encontrada',
@@ -30,11 +29,11 @@ export const criar = async (req, res) => {
   }
 };
 
-// Listar inscrições do usuário autenticado
+// Listar inscrições do usuário autenticado (filtro opcional por status)
 export const listarMinhas = async (req, res) => {
   try {
-    const paginacao = paginacaoSchema.parse(req.query);
-    const resultado = await InscricaoModel.buscarPorUsuario(req.usuario.id, paginacao);
+    const filtros = filtrosMinhasSchema.parse(req.query);
+    const resultado = await InscricaoModel.buscarPorUsuario(req.usuario.id, filtros);
 
     return res.json(resultado);
   } catch (error) {
@@ -42,7 +41,35 @@ export const listarMinhas = async (req, res) => {
   }
 };
 
-// Listar inscrições de um evento (somente o organizador dono do evento)
+// Filas de espera em que o usuário autenticado está
+export const listarMinhasFilas = async (req, res) => {
+  try {
+    const filas = await InscricaoModel.buscarMinhasFilas(req.usuario.id);
+
+    return res.json({ data: filas });
+  } catch (error) {
+    return tratarErro(res, error, 'listar lista de espera', mensagens);
+  }
+};
+
+// Sair da lista de espera de um evento
+export const sairDaFila = async (req, res) => {
+  const eventoId = obterId(req.params.eventoId);
+
+  if (!eventoId) {
+    return res.status(400).json({ error: 'ID de evento inválido' });
+  }
+
+  try {
+    await InscricaoModel.sairDaFila(eventoId, req.usuario.id);
+
+    return res.json({ message: 'Você saiu da lista de espera' });
+  } catch (error) {
+    return tratarErro(res, error, 'sair da lista de espera', mensagens);
+  }
+};
+
+// Listar inscrições de um evento com resumo (somente o organizador dono do evento)
 export const listarPorEvento = async (req, res) => {
   const id = obterId(req.params.id);
 
@@ -51,11 +78,28 @@ export const listarPorEvento = async (req, res) => {
   }
 
   try {
-    const inscricoes = await InscricaoModel.buscarPorEvento(id, req.usuario.id);
+    const resultado = await InscricaoModel.buscarPorEvento(id, req.usuario.id);
 
-    return res.json({ data: inscricoes });
+    return res.json(resultado);
   } catch (error) {
     return tratarErro(res, error, 'listar inscrição', mensagens);
+  }
+};
+
+// Lista de espera de um evento (somente o organizador dono do evento)
+export const listarEsperaDoEvento = async (req, res) => {
+  const id = obterId(req.params.id);
+
+  if (!id) {
+    return res.status(400).json({ error: 'ID de evento inválido' });
+  }
+
+  try {
+    const fila = await InscricaoModel.buscarListaEspera(id, req.usuario.id);
+
+    return res.json({ data: fila });
+  } catch (error) {
+    return tratarErro(res, error, 'listar lista de espera', mensagens);
   }
 };
 

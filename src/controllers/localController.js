@@ -1,4 +1,4 @@
-import LocalModel, { localSchema, filtrosLocalSchema } from '../models/LocalModel.js';
+import LocalModel, { localSchema, filtrosLocalSchema, agendaSchema } from '../models/LocalModel.js';
 import { obterId, tratarErro } from '../lib/helpers/erros.js';
 
 const mensagens = {
@@ -37,6 +37,24 @@ export const buscarPorId = async (req, res) => {
     return res.json({ data: local });
   } catch (error) {
     return tratarErro(res, error, 'buscar local', mensagens);
+  }
+};
+
+// Horários ocupados do local em um dia (?data=AAAA-MM-DD)
+export const agenda = async (req, res) => {
+  const id = obterId(req.params.id);
+
+  if (!id) {
+    return res.status(400).json({ error: 'ID de local inválido' });
+  }
+
+  try {
+    const { data } = agendaSchema.parse(req.query);
+    const resultado = await LocalModel.buscarAgenda(id, data);
+
+    return res.json({ data: resultado });
+  } catch (error) {
+    return tratarErro(res, error, 'buscar agenda do local', mensagens);
   }
 };
 

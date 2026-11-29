@@ -1,4 +1,4 @@
-import EventoModel, { eventoSchema, filtrosEventoSchema } from '../models/EventoModel.js';
+import EventoModel, { eventoSchema, filtrosEventoSchema, cancelamentoSchema } from '../models/EventoModel.js';
 import { obterId, tratarErro } from '../lib/helpers/erros.js';
 import { paginacaoSchema } from '../lib/helpers/pagination.js';
 
@@ -113,6 +113,58 @@ export const deletar = async (req, res) => {
     return res.json({ message: 'Evento excluído com sucesso' });
   } catch (error) {
     return tratarErro(res, error, 'excluir evento', mensagens);
+  }
+};
+
+// Cancelar evento (cancela inscrições, esvazia a fila e notifica os atletas)
+export const cancelar = async (req, res) => {
+  const id = obterId(req.params.id);
+
+  if (!id) {
+    return res.status(400).json({ error: 'ID de evento inválido' });
+  }
+
+  try {
+    const { motivo } = cancelamentoSchema.parse(req.body ?? {});
+    const resultado = await EventoModel.cancelar(id, req.usuario.id, motivo);
+
+    return res.json({
+      message: 'Evento cancelado. Os participantes foram notificados.',
+      data: resultado,
+    });
+  } catch (error) {
+    return tratarErro(res, error, 'cancelar evento', mensagens);
+  }
+};
+
+// Finalizar evento que já começou
+export const finalizar = async (req, res) => {
+  const id = obterId(req.params.id);
+
+  if (!id) {
+    return res.status(400).json({ error: 'ID de evento inválido' });
+  }
+
+  try {
+    const evento = await EventoModel.finalizar(id, req.usuario.id);
+
+    return res.json({
+      message: 'Evento finalizado com sucesso',
+      data: evento,
+    });
+  } catch (error) {
+    return tratarErro(res, error, 'finalizar evento', mensagens);
+  }
+};
+
+// Contadores da tela "Explorar" (atividades hoje e vagas abertas)
+export const resumo = async (req, res) => {
+  try {
+    const data = await EventoModel.resumo();
+
+    return res.json({ data });
+  } catch (error) {
+    return tratarErro(res, error, 'buscar resumo de eventos', mensagens);
   }
 };
 
