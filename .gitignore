@@ -5,13 +5,14 @@ node_modules/
 .env
 .env.local
 .env.production
+.env.test
 
 # Uploads de imagens
 uploads/*
 
 # Prisma
 .prisma/
-prisma/migrations/*.sql
+# As migrations (scripts SQL) DEVEM ir para o GitHub - nao ignorar prisma/migrations
 
 # Logs
 *.log

@@ -1,6 +1,12 @@
 import { prisma } from '../src/lib/services/prismaClient.js';
 
+// Trava de segurança: só apaga se estiver rodando com o .env.test
+// (que define PERMITIR_LIMPAR_BANCO=sim). Assim o banco do deploy nunca é apagado.
 export async function limparBanco() {
+  if (process.env.NODE_ENV !== 'test' || process.env.PERMITIR_LIMPAR_BANCO !== 'sim') {
+    throw new Error('limparBanco() bloqueado: rode os testes com um .env.test próprio (npm test).');
+  }
+
   await prisma.avaliacao.deleteMany();
   await prisma.inscricao.deleteMany();
   await prisma.listaEspera.deleteMany();
