@@ -28,14 +28,15 @@ O sistema trabalha com dois tipos de usuários:
 backend/
 ├── prisma/
 │   ├── schema.prisma          # DER com 7 entidades
-│   ├── migrations/            # Migrações SQL
+│   ├── migrations/            # Scripts SQL de criação (tabelas, chaves e restrições CHECK)
 │   └── seed.js                # Dados fictícios para demonstração
 ├── src/
 │   ├── lib/
 │   │   ├── services/prismaClient.js
 │   │   ├── middlewares/       # auth, role, validate, errorHandler
-│   │   └── helpers/           # pagination, response
-│   ├── controllers/           # auth, usuario, categoria, local, evento, inscricao, avaliacao, dashboard
+│   │   └── helpers/           # erros (criarErro/tratarErro), pagination
+│   ├── models/                # Regras de negócio e acesso ao banco (uma classe por entidade)
+│   ├── controllers/           # Recebem a requisição, validam (Zod) e chamam o model
 │   ├── routes/                # Rotas REST organizadas
 │   ├── swagger/               # Configuração OpenAPI
 │   ├── app.js                 # Express app
@@ -77,8 +78,8 @@ cp .env.example .env
 # Gerar Prisma Client
 npx prisma generate
 
-# Criar banco e rodar migrações
-npx prisma migrate dev --name init
+# Criar as tabelas a partir dos scripts SQL versionados (prisma/migrations)
+npx prisma migrate deploy
 
 # Popular com dados fictícios
 npx prisma db seed
@@ -109,13 +110,19 @@ Documentação: `http://localhost:3001/api-docs`
 
 ## 🧪 Testes
 
-```bash
-# Modo watch
-npm run test
+Os testes **apagam todas as tabelas** antes de cada caso, por isso usam um banco separado:
 
-# CI
-npm run test:ci
+1. Crie um banco vazio só para testes (ex.: `esporte_comunidade_test` ou um segundo projeto no Supabase).
+2. Copie `.env.test.example` para `.env.test` e coloque a URL desse banco.
+3. Crie as tabelas nele e rode os testes:
+
+```bash
+npm run test:preparar   # aplica as migrations no banco de teste
+npm test                # roda todos os testes (um arquivo por vez)
+npm run test:watch      # modo watch
 ```
+
+Sem o `.env.test` os testes não rodam, e o `limparBanco()` se recusa a apagar qualquer banco que não seja o de teste.
 
 ## 📊 Endpoints Principais
 
@@ -133,8 +140,8 @@ Todas as rotas protegidas exigem autenticação JWT, exceto quando indicado como
 
 - `GET /api/usuarios` - Listar usuários (organizador)
 - `GET /api/usuarios/:id` - Consultar usuário (próprio usuário ou organizador)
-- `PUT /api/usuarios/:id` - Atualizar usuário (próprio usuário ou organizador)
-- `DELETE /api/usuarios/:id` - Excluir usuário (próprio usuário ou organizador)
+- `PUT /api/usuarios/:id` - Atualizar usuário (somente a própria conta)
+- `DELETE /api/usuarios/:id` - Excluir usuário (somente a própria conta)
 
 ### Eventos
 
@@ -142,8 +149,8 @@ Todas as rotas protegidas exigem autenticação JWT, exceto quando indicado como
 - `GET /api/eventos/:id` - Consultar detalhes de um evento
 - `GET /api/eventos/minhas` - Listar eventos pelo painel do organizador
 - `POST /api/eventos` - Criar evento (organizador)
-- `PUT /api/eventos/:id` - Atualizar evento (organizador)
-- `DELETE /api/eventos/:id` - Excluir evento (organizador)
+- `PUT /api/eventos/:id` - Atualizar evento (somente o organizador dono do evento)
+- `DELETE /api/eventos/:id` - Excluir evento (somente o organizador dono do evento)
 
 ### Categorias
 
@@ -165,16 +172,16 @@ Todas as rotas protegidas exigem autenticação JWT, exceto quando indicado como
 
 - `POST /api/inscricoes` - Realizar inscrição (participante autenticado)
 - `GET /api/inscricoes/minhas` - Consultar próprias inscrições
-- `GET /api/inscricoes/evento/:id` - Consultar participantes de um evento (organizador)
-- `PATCH /api/inscricoes/:id/cancelar` - Cancelar inscrição (titular ou organizador)
-- `PATCH /api/inscricoes/:id/checkin` - Realizar check-in (organizador)
+- `GET /api/inscricoes/evento/:id` - Consultar participantes de um evento (organizador dono do evento)
+- `PATCH /api/inscricoes/:id/cancelar` - Cancelar inscrição (titular ou organizador dono do evento)
+- `PATCH /api/inscricoes/:id/checkin` - Realizar check-in (organizador dono do evento)
 
 ### Avaliações
 - `POST /api/avaliacoes` - Avaliar evento (apenas se presente)
 - `GET /api/avaliacoes/evento/:id` - Avaliações do evento
 - `GET /api/avaliacoes/:id` - Consultar avaliação
-- `PUT /api/avaliacoes/:id` - Atualizar avaliação (autor/admin)
-- `DELETE /api/avaliacoes/:id` - Excluir avaliação (autor/admin)
+- `PUT /api/avaliacoes/:id` - Atualizar avaliação (somente o autor)
+- `DELETE /api/avaliacoes/:id` - Excluir avaliação (autor ou organizador dono do evento)
 
 ### Dashboard
 
@@ -188,13 +195,13 @@ Todas as rotas protegidas exigem autenticação JWT, exceto quando indicado como
 | RN01 | Eventos ativos e futuros aceitam inscrições. |
 | RN02 | Quando não há vagas disponíveis, o participante é direcionado à lista de espera. |
 | RN03 | Um usuário não pode se inscrever duas vezes no mesmo evento. |
-| RN04 | O organizador possui permissões administrativas para gerenciar eventos, usuários, categorias e locais. |
+| RN04 | O organizador gerencia categorias e locais, mas só edita, exclui, faz check-in e vê inscritos dos **próprios** eventos. |
 | RN05 | O cancelamento de uma inscrição libera a vaga ou promove a próxima pessoa da lista de espera. |
 | RN06 | Apenas participantes com check-in realizado podem avaliar um evento. |
 | RN07 | Cada participante pode avaliar um evento uma única vez, com nota entre 1 e 5. |
 | RN08 | O sistema não permite excluir eventos com inscrições confirmadas. |
 | RN09 | Eventos não podem ser criados ou atualizados com datas no passado. |
-| RN10 | Participantes só podem gerenciar suas próprias contas e inscrições, respeitando as permissões do organizador. |
+| RN10 | Cada usuário só altera ou exclui a própria conta; uma inscrição só pode ser cancelada pelo titular ou pelo organizador dono do evento. |
 
 ## 📦 Deploy (Render)
 
