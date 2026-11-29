@@ -319,5 +319,42 @@ it('não deve excluir evento com participante presente', async () => {
   expect(exclusao.status).toBe(409);
 });
 
+it('não deve permitir que outro organizador edite ou exclua o evento', async () => {
+  const categoria = await criarCategoria();
+  const local = await criarLocal();
+  const dono = await criarUsuario(true);
+  const evento = await criarEvento(categoria, local, dono);
+
+  await criarUsuario(true, 'outro.organizador@teste.com');
+  const tokenOutro = await fazerLogin('outro.organizador@teste.com');
+
+  const futuro = new Date();
+  futuro.setDate(futuro.getDate() + 7);
+
+  const edicao = await request(app)
+    .put(`/api/eventos/${evento.id}`)
+    .set('Authorization', `Bearer ${tokenOutro}`)
+    .send({
+      titulo: 'Evento Invadido',
+      descricao: 'Descrição alterada',
+      dataHora: futuro.toISOString(),
+      duracaoMin: 60,
+      vagasTotal: 10,
+      preco: 0,
+      categoriaId: categoria.id,
+      localId: local.id,
+    });
+
+  const exclusao = await request(app)
+    .delete(`/api/eventos/${evento.id}`)
+    .set('Authorization', `Bearer ${tokenOutro}`);
+
+  expect(edicao.status).toBe(403);
+  expect(exclusao.status).toBe(403);
+
+  const consulta = await request(app).get(`/api/eventos/${evento.id}`);
+  expect(consulta.body.data.titulo).toBe('Evento Teste');
+});
+
 
 });
