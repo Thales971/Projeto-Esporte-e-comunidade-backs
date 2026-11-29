@@ -1,95 +1,59 @@
-import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { prisma } from '../lib/services/prismaClient.js';
-import { z } from 'zod';
+import UsuarioModel, {
+  registerSchema,
+  loginSchema,
+  perfilSchema,
+  senhaSchema,
+} from '../models/UsuarioModel.js';
+import { tratarErro } from '../lib/helpers/erros.js';
 
-const registerSchema = z.object({
-  nome: z.string().min(3, 'Nome deve ter pelo menos 3 caracteres'),
-  email: z.string().email('E-mail inválido'),
-  senha: z.string().min(6, 'Senha deve ter pelo menos 6 caracteres'),
-  telefone: z.string().optional(),
-}).strict();
+const mensagens = {
+  naoEncontrado: 'Usuário não encontrado',
+  duplicado: 'E-mail já cadastrado',
+};
 
-const loginSchema = z.object({
-  email: z.string().email(),
-  senha: z.string(),
-});
-
+// Cadastro público (sempre como PARTICIPANTE)
 export const register = async (req, res) => {
   try {
-    const data = registerSchema.parse(req.body);
-    const existe = await prisma.usuario.findUnique({ where: { email: data.email } });
+    const dados = registerSchema.parse(req.body);
+    const existe = await UsuarioModel.buscarComSenha({ email: dados.email });
+
     if (existe) {
       return res.status(409).json({ error: 'E-mail já cadastrado' });
     }
-    const senhaHash = await bcrypt.hash(data.senha, Number(process.env.BCRYPT_SALT_ROUNDS) || 10);
-    const usuario = await prisma.usuario.create({
-      data: {
-        nome: data.nome,
-        email: data.email,
-        senha: senhaHash,
-        telefone: data.telefone,
-        papel: 'PARTICIPANTE',
-      },
-      select: { id: true, nome: true, email: true, papel: true, criadoEm: true },
-    });
+
+    const usuario = await new UsuarioModel(dados).criar();
+
     return res.status(201).json({ message: 'Usuário cadastrado com sucesso', data: usuario });
   } catch (error) {
-  if (error instanceof z.ZodError) {
-    return res.status(400).json({
-      error: 'Dados inválidos',
-      detalhes: error.issues,
-    });
+    return tratarErro(res, error, 'cadastrar usuário', mensagens);
   }
-
-  if (error.code === 'P2002') {
-    return res.status(409).json({
-      error: 'E-mail já cadastrado',
-    });
-  }
-
-  console.error(error);
-
-  return res.status(500).json({
-    error: 'Erro interno do servidor',
-  });
-}
 };
 
 export const login = async (req, res) => {
   try {
-    const data = loginSchema.parse(req.body);
-    const usuario = await prisma.usuario.findUnique({ where: { email: data.email } });
-    if (!usuario) {
+    const { email, senha } = loginSchema.parse(req.body);
+    const usuario = await UsuarioModel.buscarComSenha({ email });
+
+    // Mesma mensagem para e-mail ou senha errados (não revela qual dos dois)
+    if (!usuario || !(await UsuarioModel.compararSenha(senha, usuario.senha))) {
       return res.status(401).json({ error: 'Credenciais inválidas' });
     }
-    const senhaValida = await bcrypt.compare(data.senha, usuario.senha);
-    if (!senhaValida) {
-      return res.status(401).json({ error: 'Credenciais inválidas' });
-    }
+
     const token = jwt.sign(
       { userId: usuario.id, papel: usuario.papel },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
     );
+
     return res.json({
       message: 'Login realizado com sucesso',
       token,
       usuario: { id: usuario.id, nome: usuario.nome, email: usuario.email, papel: usuario.papel },
     });
   } catch (error) {
-  if (error instanceof z.ZodError) {
-    return res.status(400).json({
-      error: 'Dados inválidos',
-      detalhes: error.issues,
-    });
+    return tratarErro(res, error, 'realizar login', mensagens);
   }
-
-  console.error(error);
-  return res.status(500).json({
-    error: 'Erro interno do servidor',
-  });
-}
 };
 
 export const me = async (req, res) => {
@@ -98,95 +62,37 @@ export const me = async (req, res) => {
 
 export const updateProfile = async (req, res) => {
   try {
-    const schema = z.object({
-      nome: z.string().min(3).optional(),
-      telefone: z.string().optional(),
-    }).strict();
-
-    const data = schema.parse(req.body);
-
-    const usuario = await prisma.usuario.update({
-      where: { id: req.usuario.id },
-      data,
-      select: {
-        id: true,
-        nome: true,
-        email: true,
-        papel: true,
-        telefone: true,
-      },
-    });
+    const dados = perfilSchema.parse(req.body);
+    const usuario = await new UsuarioModel({ ...dados, id: req.usuario.id }).atualizar();
 
     return res.json({
       message: 'Perfil atualizado com sucesso',
       data: usuario,
     });
   } catch (error) {
-    if (error instanceof z.ZodError) {
-      return res.status(400).json({
-        error: 'Dados inválidos',
-        detalhes: error.issues,
-      });
-    }
-
-    return res.status(500).json({
-      error: 'Erro ao atualizar perfil',
-    });
+    return tratarErro(res, error, 'atualizar perfil', mensagens);
   }
 };
 
 export const changePassword = async (req, res) => {
   try {
-    const schema = z.object({
-      senhaAtual: z.string().min(1, 'Informe a senha atual'),
-      novaSenha: z.string().min(6, 'A nova senha deve ter pelo menos 6 caracteres'),
-    }).strict();
-
-    const { senhaAtual, novaSenha } = schema.parse(req.body);
-
-    const usuario = await prisma.usuario.findUnique({
-      where: { id: req.usuario.id },
-    });
+    const { senhaAtual, novaSenha } = senhaSchema.parse(req.body);
+    const usuario = await UsuarioModel.buscarComSenha({ id: req.usuario.id });
 
     if (!usuario) {
-      return res.status(404).json({
-        error: 'Usuário não encontrado',
-      });
+      return res.status(404).json({ error: 'Usuário não encontrado' });
     }
 
-    const valida = await bcrypt.compare(senhaAtual, usuario.senha);
+    const valida = await UsuarioModel.compararSenha(senhaAtual, usuario.senha);
 
     if (!valida) {
-      return res.status(401).json({
-        error: 'Senha atual incorreta',
-      });
+      return res.status(401).json({ error: 'Senha atual incorreta' });
     }
 
-    const hash = await bcrypt.hash(
-      novaSenha,
-      Number(process.env.BCRYPT_SALT_ROUNDS) || 10
-    );
+    await new UsuarioModel({ id: usuario.id }).alterarSenha(novaSenha);
 
-    await prisma.usuario.update({
-      where: { id: req.usuario.id },
-      data: { senha: hash },
-    });
-
-    return res.json({
-      message: 'Senha alterada com sucesso',
-    });
+    return res.json({ message: 'Senha alterada com sucesso' });
   } catch (error) {
-    if (error instanceof z.ZodError) {
-      return res.status(400).json({
-        error: 'Dados inválidos',
-        detalhes: error.issues,
-      });
-    }
-
-    console.error(error);
-
-    return res.status(500).json({
-      error: 'Erro ao alterar senha',
-    });
+    return tratarErro(res, error, 'alterar senha', mensagens);
   }
 };
