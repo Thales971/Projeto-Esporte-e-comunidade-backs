@@ -83,8 +83,9 @@ Após o seed, você terá estes usuários de teste:
 
 | Email | Senha | Papel |
 |-------|-------|-------|
-| organizador@esporte.com | senha123 | ORGANIZADOR |
-| joao@esporte.com | senha123 | PARTICIPANTE |
+| lucas@esporte.com | senha123 | ORGANIZADOR |
+| rodrigo@esporte.com | senha123 | PARTICIPANTE |
+| mariana@esporte.com | senha123 | PARTICIPANTE (1ª da fila do vôlei) |
 
 ---
 
