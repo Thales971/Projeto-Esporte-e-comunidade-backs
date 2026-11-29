@@ -7,6 +7,7 @@ export async function limparBanco() {
     throw new Error('limparBanco() bloqueado: rode os testes com um .env.test próprio (npm test).');
   }
 
+  await prisma.notificacao.deleteMany();
   await prisma.avaliacao.deleteMany();
   await prisma.inscricao.deleteMany();
   await prisma.listaEspera.deleteMany();
@@ -63,9 +64,10 @@ export async function criarLocal() {
   });
 }
 
-export async function criarEvento(categoria, local, organizador) {
-  const futuro = new Date();
-  futuro.setDate(futuro.getDate() + 7);
+// Por padrão o evento começa daqui a 7 dias.
+// Use { minutosAteInicio: 30 } para testar o check-in (que abre 1h antes do início).
+export async function criarEvento(categoria, local, organizador, { minutosAteInicio = 7 * 24 * 60 } = {}) {
+  const futuro = new Date(Date.now() + minutosAteInicio * 60 * 1000);
   return prisma.evento.create({
     data: {
       titulo: 'Evento Teste',
