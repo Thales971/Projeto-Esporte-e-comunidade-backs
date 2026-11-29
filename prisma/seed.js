@@ -1,90 +1,188 @@
 import { prisma } from '../src/lib/services/prismaClient.js';
 import bcrypt from 'bcryptjs';
 
-// Busca o registro pelo "where"; se não existir, cria.
-// Assim o seed pode ser executado várias vezes sem duplicar dados nem apagar nada.
+// Dados FICTÍCIOS para a demonstração na feira (espelham as telas do Figma).
+// Pode ser executado várias vezes: o que já existe não é duplicado nem apagado.
+
 async function garantir(tabela, where, data) {
   const existente = await prisma[tabela].findFirst({ where });
 
   return existente ?? prisma[tabela].create({ data });
 }
 
-function diasAPartirDeHoje(dias, hora = 9) {
-  const data = new Date();
-  data.setDate(data.getDate() + dias);
-  data.setHours(hora, 0, 0, 0);
+// Data relativa a hoje, no horário de Brasília (a demo sempre tem eventos futuros)
+function dia(diasAPartirDeHoje, hora) {
+  const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+  const data = new Date(`${hoje}T${hora}:00-03:00`);
+  data.setUTCDate(data.getUTCDate() + diasAPartirDeHoje);
   return data;
 }
 
 async function main() {
-  const salt = Number(process.env.BCRYPT_SALT_ROUNDS) || 10;
+  const senhaHash = await bcrypt.hash('senha123', Number(process.env.BCRYPT_SALT_ROUNDS) || 10);
 
-  // Categorias
-  const categoriaFutebol = await garantir('categoria', { nome: 'Futebol' }, {
-    nome: 'Futebol', descricao: 'Partidas de futebol society e campo', cor: '#10B981', icone: 'futebol',
-  });
-  const categoriaVolei = await garantir('categoria', { nome: 'Vôlei' }, {
-    nome: 'Vôlei', descricao: 'Vôlei de quadra e de praia', cor: '#3B82F6', icone: 'voleibol',
-  });
-  await garantir('categoria', { nome: 'Corrida' }, {
-    nome: 'Corrida', descricao: 'Corrida de rua e treinamentos', cor: '#F59E0B', icone: 'corrida',
-  });
+  // ---------- Modalidades ----------
+  const modalidades = {};
+  for (const [nome, cor, icone] of [
+    ['Futebol', '#10B981', 'futebol'],
+    ['Vôlei', '#F59E0B', 'volei'],
+    ['Beach Tennis', '#3B82F6', 'beach-tennis'],
+    ['Basquete', '#6366F1', 'basquete'],
+    ['Corrida', '#22C55E', 'corrida'],
+  ]) {
+    modalidades[nome] = await garantir('categoria', { nome }, { nome, cor, icone });
+  }
 
-  // Locais
-  const localQuadraA = await garantir('local', { nome: 'Quadra A' }, {
-    nome: 'Quadra A', endereco: 'Rua das Flores, 123', cidade: 'Valinhos', cep: '13270-000', capacidade: 20, tipo: 'Quadra', ativo: true,
-  });
-  await garantir('local', { nome: 'Campo B' }, {
-    nome: 'Campo B', endereco: 'Av. Esportiva, 456', cidade: 'Valinhos', cep: '13270-000', capacidade: 30, tipo: 'Campo', ativo: true,
-  });
+  // ---------- Locais (quadras) ----------
+  const locais = {};
+  for (const local of [
+    {
+      nome: 'Arena Parque Sul - Quadra 1', endereco: 'Av. das Nações, 1420', bairro: 'Parque Sul',
+      cidade: 'Valinhos', cep: '13270-000', capacidade: 16, tipo: 'Society', precoHora: 180,
+      comodidades: ['Iluminação LED', 'Vestiário com chuveiro', 'Estacionamento grátis'],
+    },
+    {
+      nome: 'Complexo Vila Olímpia - Areia 3', endereco: 'Rua Funchal, 412', bairro: 'Vila Olímpia',
+      cidade: 'Valinhos', cep: '13270-100', capacidade: 8, tipo: 'Areia', precoHora: 120,
+      comodidades: ['Areia tratada', 'Ducha externa', 'Empréstimo de raquetes'],
+    },
+    {
+      nome: 'Clube Pinheiros - Ginásio B', endereco: 'Rua Tucumã, 142', bairro: 'Jardim Europa',
+      cidade: 'Valinhos', cep: '13270-200', capacidade: 12, tipo: 'Ginásio', precoHora: 160,
+      comodidades: ['Piso flutuante', 'Ambiente climatizado', 'Placar eletrônico'],
+    },
+  ]) {
+    locais[local.nome] = await garantir('local', { nome: local.nome }, local);
+  }
 
-  // Usuários de demonstração (dados fictícios)
-  const senhaHash = await bcrypt.hash('senha123', salt);
-
-  const organizador = await prisma.usuario.upsert({
-    where: { email: 'organizador@esporte.com' },
+  // ---------- Usuários ----------
+  const usuario = (email, dados) => prisma.usuario.upsert({
+    where: { email },
     update: {},
-    create: { nome: 'Organizador Eventos', email: 'organizador@esporte.com', senha: senhaHash, papel: 'ORGANIZADOR', telefone: '11988888888' },
-  });
-  await prisma.usuario.upsert({
-    where: { email: 'joao@esporte.com' },
-    update: {},
-    create: { nome: 'João Silva', email: 'joao@esporte.com', senha: senhaHash, papel: 'PARTICIPANTE', telefone: '11977777777' },
+    create: { email, senha: senhaHash, ...dados },
   });
 
-  // Eventos
-  await garantir('evento', { titulo: 'Torneio de Futebol Society' }, {
-    titulo: 'Torneio de Futebol Society',
-    descricao: 'Torneio amistoso de futebol society para a comunidade',
-    dataHora: diasAPartirDeHoje(7),
-    duracaoMin: 90,
-    vagasTotal: 20,
-    vagasDisponiveis: 20,
-    preco: 0,
-    categoriaId: categoriaFutebol.id,
-    localId: localQuadraA.id,
-    organizadorId: organizador.id,
-    imagemUrl: 'https://via.placeholder.com/800x400?text=Futebol',
+  const lucas = await usuario('lucas@esporte.com', {
+    nome: 'Lucas Mendes', papel: 'ORGANIZADOR', telefone: '11988888888', bairro: 'Parque Sul',
+    bio: 'Organizador de peladas semanais e torneios amadores. Foco em pontualidade e respeito mútuo em quadra.',
   });
 
-  await garantir('evento', { titulo: 'Aula de Vôlei Iniciante' }, {
-    titulo: 'Aula de Vôlei Iniciante',
-    descricao: 'Aula gratuita de vôlei para iniciantes',
-    dataHora: diasAPartirDeHoje(14),
-    duracaoMin: 60,
-    vagasTotal: 15,
-    vagasDisponiveis: 15,
-    preco: 0,
-    categoriaId: categoriaVolei.id,
-    localId: localQuadraA.id,
-    organizadorId: organizador.id,
-    imagemUrl: 'https://via.placeholder.com/800x400?text=Volei',
+  const atletas = {};
+  for (const [apelido, nome, posicao, vinculo] of [
+    ['rafael', 'Rafael Monteiro', 'Goleiro', 'MENSALISTA'],
+    ['thiago', 'Thiago Silva', 'Fixo', 'AVULSO'],
+    ['camila', 'Camila Andrade', 'Ala', 'MENSALISTA'],
+    ['lucasf', 'Lucas Ferreira', 'Pivô', 'MENSALISTA'],
+    ['bruno', 'Bruno Pereira', 'Ala', 'AVULSO'],
+    ['gabriel', 'Gabriel Souza', 'Goleiro', 'MENSALISTA'],
+    ['mariana', 'Mariana Costa', 'Levantadora', 'AVULSO'],
+    ['felipe', 'Felipe Rocha', 'Central', 'AVULSO'],
+    ['juliana', 'Juliana Alves', 'Líbero', 'MENSALISTA'],
+    ['rodrigo', 'Rodrigo Silva', 'Ponta', 'MENSALISTA'],
+    ['ana', 'Ana Beatriz', 'Oposta', 'AVULSO'],
+    ['pedro', 'Pedro Henrique', 'Central', 'AVULSO'],
+    ['carla', 'Carla Nunes', 'Levantadora', 'MENSALISTA'],
+    ['diego', 'Diego Ramos', 'Ponta', 'AVULSO'],
+    ['bianca', 'Bianca Lopes', 'Líbero', 'AVULSO'],
+  ]) {
+    atletas[apelido] = await usuario(`${apelido}@esporte.com`, { nome, posicao, vinculo, papel: 'PARTICIPANTE' });
+  }
+
+  // ---------- Eventos com inscrições (só cria se o evento ainda não existir) ----------
+  async function eventoDemo({ inscritos = [], presentes = [], fila = [], ...dados }) {
+    const existente = await prisma.evento.findFirst({ where: { titulo: dados.titulo } });
+    if (existente) return existente;
+
+    return prisma.$transaction(async (tx) => {
+      const ocupadas = inscritos.length + presentes.length;
+
+      const evento = await tx.evento.create({
+        data: { ...dados, organizadorId: lucas.id, vagasDisponiveis: dados.vagasTotal - ocupadas },
+      });
+
+      for (const atleta of inscritos) {
+        await tx.inscricao.create({ data: { eventoId: evento.id, usuarioId: atleta.id } });
+      }
+
+      for (const atleta of presentes) {
+        await tx.inscricao.create({
+          data: { eventoId: evento.id, usuarioId: atleta.id, status: 'PRESENTE', checkinEm: new Date() },
+        });
+      }
+
+      for (const [indice, atleta] of fila.entries()) {
+        await tx.listaEspera.create({
+          data: { eventoId: evento.id, usuarioId: atleta.id, posicao: indice + 1 },
+        });
+      }
+
+      return evento;
+    });
+  }
+
+  const a = atletas;
+
+  // Futebol: tela de gestão do organizador (confirmados + check-ins)
+  await eventoDemo({
+    titulo: 'Futebol Society - Quarta 20h',
+    descricao: 'Pelada semanal de futebol society, times sorteados na hora.',
+    regras: 'Chuteira society obrigatória. Tolerância de 10 minutos.',
+    dataHora: dia(1, '20:00'), duracaoMin: 90, vagasTotal: 16, preco: 25,
+    nivel: 'INTERMEDIARIO', genero: 'MISTO',
+    categoriaId: modalidades.Futebol.id, localId: locais['Arena Parque Sul - Quadra 1'].id,
+    presentes: [a.rafael, a.thiago, a.lucasf, a.gabriel],
+    inscritos: [a.camila, a.bruno],
   });
+
+  // Beach Tennis com vagas livres
+  await eventoDemo({
+    titulo: 'Beach Tennis Misto',
+    descricao: 'Duplas mistas, rodízio a cada 15 minutos.',
+    dataHora: dia(2, '18:00'), duracaoMin: 60, vagasTotal: 6, preco: 30,
+    nivel: 'INICIANTE', genero: 'MISTO',
+    categoriaId: modalidades['Beach Tennis'].id, localId: locais['Complexo Vila Olímpia - Areia 3'].id,
+    inscritos: [a.mariana, a.felipe, a.juliana],
+  });
+
+  // Vôlei LOTADO com 3 na fila: pronto para demonstrar a promoção automática
+  await eventoDemo({
+    titulo: 'Vôlei de Quadra 6x6',
+    descricao: 'Vôlei misto 6x6, nível intermediário.',
+    regras: 'Rodízio padrão 5x1 ou 6x2 conforme alinhamento prévio.',
+    dataHora: dia(3, '19:30'), duracaoMin: 90, vagasTotal: 12, preco: 28,
+    nivel: 'INTERMEDIARIO', genero: 'MISTO',
+    categoriaId: modalidades['Vôlei'].id, localId: locais['Clube Pinheiros - Ginásio B'].id,
+    inscritos: [a.rodrigo, a.rafael, a.thiago, a.camila, a.lucasf, a.bruno, a.gabriel, a.ana, a.pedro, a.carla, a.diego, a.bianca],
+    fila: [a.mariana, a.felipe, a.juliana],
+  });
+
+  // Evento passado já finalizado, com avaliação (alimenta a média do organizador)
+  const passado = await prisma.evento.findFirst({ where: { titulo: 'Rachão de Basquete 3x3' } });
+  if (!passado) {
+    const evento = await prisma.evento.create({
+      data: {
+        titulo: 'Rachão de Basquete 3x3', descricao: 'Basquete 3x3 de fim de semana.',
+        dataHora: dia(-7, '09:00'), duracaoMin: 120, vagasTotal: 6, vagasDisponiveis: 4, status: 'FINALIZADO',
+        categoriaId: modalidades.Basquete.id, localId: locais['Clube Pinheiros - Ginásio B'].id, organizadorId: lucas.id,
+      },
+    });
+
+    for (const [atleta, nota, comentario] of [
+      [a.rafael, 5, 'Organização impecável, começou no horário.'],
+      [a.gabriel, 5, 'Times equilibrados, muito divertido.'],
+    ]) {
+      await prisma.inscricao.create({
+        data: { eventoId: evento.id, usuarioId: atleta.id, status: 'PRESENTE', checkinEm: dia(-7, '08:55') },
+      });
+      await prisma.avaliacao.create({ data: { eventoId: evento.id, usuarioId: atleta.id, nota, comentario } });
+    }
+  }
 
   console.log('Seed concluído com sucesso!');
-  console.log('Usuários de demonstração:');
-  console.log('  Organizador: organizador@esporte.com / senha123');
-  console.log('  Participante: joao@esporte.com / senha123');
+  console.log('Usuários de demonstração (senha: senha123):');
+  console.log('  Organizador: lucas@esporte.com');
+  console.log('  Atleta:      rodrigo@esporte.com (inscrito no vôlei lotado)');
+  console.log('  Atleta:      mariana@esporte.com (1ª da fila do vôlei)');
 }
 
 main()
