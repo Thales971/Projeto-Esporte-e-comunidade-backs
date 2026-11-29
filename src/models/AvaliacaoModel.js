@@ -1,6 +1,13 @@
 import { prisma } from '../lib/services/prismaClient.js';
 import { criarErro } from '../lib/helpers/erros.js';
+import { paginate, paginatedResponse, paginacaoCampos } from '../lib/helpers/pagination.js';
 import { z } from 'zod';
+
+export const filtrosAvaliacaoSchema = z.object({
+  nota: z.coerce.number().int().min(1).max(5).optional(),
+  ordenar: z.enum(['recentes', 'melhores', 'piores']).default('recentes'),
+  ...paginacaoCampos,
+});
 
 export const avaliacaoSchema = z.object({
   eventoId: z.number().int().positive(),
@@ -79,27 +86,41 @@ export default class AvaliacaoModel {
     return prisma.avaliacao.delete({ where: { id: this.id } });
   }
 
-  // Lista as avaliações de um evento já com a média das notas
-  static async buscarPorEvento(eventoId) {
+  // Lista as avaliações de um evento (paginadas) com a média de TODAS as notas
+  static async buscarPorEvento(eventoId, { nota, ordenar = 'recentes', page = 1, limit = 10 } = {}) {
     const evento = await prisma.evento.findUnique({ where: { id: eventoId } });
 
     if (!evento) {
       throw criarErro(404, 'Evento não encontrado');
     }
 
-    const avaliacoes = await prisma.avaliacao.findMany({
-      where: { eventoId },
-      include: autor,
-      orderBy: { criadoEm: 'desc' },
-    });
+    const where = { eventoId };
 
-    const soma = avaliacoes.reduce((total, avaliacao) => total + avaliacao.nota, 0);
-    const media = avaliacoes.length > 0 ? soma / avaliacoes.length : 0;
+    if (nota) {
+      where.nota = nota;
+    }
+
+    const ordem = {
+      recentes: [{ criadoEm: 'desc' }, { id: 'desc' }],
+      melhores: [{ nota: 'desc' }, { criadoEm: 'desc' }],
+      piores: [{ nota: 'asc' }, { criadoEm: 'desc' }],
+    };
+
+    const [avaliacoes, total, resumo] = await Promise.all([
+      prisma.avaliacao.findMany({
+        where,
+        include: autor,
+        orderBy: ordem[ordenar],
+        ...paginate(page, limit),
+      }),
+      prisma.avaliacao.count({ where }),
+      prisma.avaliacao.aggregate({ where: { eventoId }, _avg: { nota: true }, _count: true }),
+    ]);
 
     return {
-      data: avaliacoes,
-      mediaAvaliacao: Number(media.toFixed(2)),
-      total: avaliacoes.length,
+      ...paginatedResponse(avaliacoes, total, page, limit),
+      mediaAvaliacao: Number((resumo._avg.nota ?? 0).toFixed(2)),
+      totalAvaliacoes: resumo._count,
     };
   }
 

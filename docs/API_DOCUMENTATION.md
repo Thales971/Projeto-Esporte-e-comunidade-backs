@@ -1,73 +1,90 @@
-# Documentação da API - Esporte e Comunidade
+# Documentação da API - ArenaPulse (Esporte e Comunidade)
 
-Base URL: `http://localhost:3001/api`
+- **Base URL local:** `http://localhost:3001/api`
+- **Lista completa de rotas e filtros:** seção "Endpoints Principais" do `README.md`
+- **Coleção pronta para testar:** `docs/insomnia/arenapulse-api.insomnia.json`
 
 ## Autenticação
 
-Todas as rotas protegidas requerem header:
+1. `POST /auth/login` com `{ "email": "...", "senha": "..." }`
+2. A resposta traz `token` e `usuario` (com o `papel`: `ORGANIZADOR` ou `PARTICIPANTE`).
+3. Nas rotas protegidas envie o cabeçalho:
+
 ```
-Authorization: Bearer <JWT_TOKEN>
+Authorization: Bearer <token>
 ```
 
-## Endpoints
+O token expira conforme `JWT_EXPIRES_IN` (padrão 7 dias).
 
-### POST /auth/register
-Cadastra novo usuário.
-Body: `{ nome, email, senha, telefone?, papel? }`
+## Formato das respostas
 
-### POST /auth/login
-Autentica e retorna JWT.
-Body: `{ email, senha }`
+**Sucesso com um registro**
 
-### GET /auth/me
-Retorna dados do usuário logado.
+```json
+{ "message": "Evento criado com sucesso", "data": { "id": 1, "titulo": "..." } }
+```
 
-### GET /eventos
-Lista eventos com filtros e paginação.
-Query: `categoria`, `local`, `data`, `q` (busca), `status`, `page`, `limit`
+**Listagens paginadas** (`?page=1&limit=10`, máximo 100 por página)
 
-### POST /eventos
-Cria evento (requer papel ORGANIZADOR ou ADMIN).
-Body: `{ titulo, descricao, dataHora, duracaoMin?, vagasTotal, preco?, categoriaId, localId, imagemUrl? }`
+```json
+{ "data": [ ... ], "total": 42, "page": 1, "limit": 10, "totalPages": 5 }
+```
 
-### POST /inscricoes
-Inscreve usuário em evento. Controla vagas e lista de espera.
-Body: `{ eventoId }`
+**Erro de validação** (campos inválidos, faltando ou extras)
 
-### PATCH /inscricoes/:id/cancelar
-Cancela inscrição e libera vaga.
+```json
+{
+  "error": "Dados inválidos",
+  "detalhes": [{ "path": ["vagasTotal"], "message": "Number must be greater than 0" }]
+}
+```
 
-### PATCH /inscricoes/:id/checkin
-Confirma presença (apenas organizador do evento).
+**Erro de regra de negócio, permissão ou registro inexistente**
 
-### POST /avaliacoes
-Avalia evento (apenas se status PRESENTE).
-Body: `{ eventoId, nota (1-5), comentario? }`
+```json
+{ "error": "Este local já está reservado para \"Vôlei 6x6\" das 19:30 às 21:00" }
+```
 
-### GET /avaliacoes/evento/:id
-Lista avaliações do evento e retorna média e quantidade.
+## Códigos HTTP usados
 
-### GET /avaliacoes/:id
-Retorna uma avaliação pelo ID.
+| Código | Quando acontece |
+|--------|-----------------|
+| 200 | Consulta, atualização ou ação concluída |
+| 201 | Registro criado (inclusive inscrição confirmada) |
+| 202 | Evento lotado: o atleta entrou na lista de espera |
+| 400 | Dados inválidos, JSON mal formatado ou regra violada (ex.: data no passado, check-in fora do horário) |
+| 401 | Sem token, token inválido/expirado ou login incorreto |
+| 403 | Usuário logado sem permissão (ex.: organizador mexendo no evento de outro) |
+| 404 | Registro ou rota não encontrada |
+| 409 | Conflito: duplicidade, horário ocupado, evento com inscritos, cancelamento simultâneo |
+| 413 | Corpo da requisição maior que 100 kB |
+| 429 | Muitas tentativas de login ou cadastro |
+| 500 | Erro interno (detalhes técnicos não são expostos) |
 
-### PUT /avaliacoes/:id
-Atualiza nota e comentário (somente autor ou administrador).
-Body: `{ nota (1-5), comentario? }`
+## Exemplos dos fluxos principais
 
-### DELETE /avaliacoes/:id
-Exclui avaliação (somente autor ou administrador).
+### Inscrição com controle de vagas
 
-### GET /dashboard/estatisticas
-Retorna estatísticas gerais do sistema.
+`POST /inscricoes` com `{ "eventoId": 3 }`
 
-## Códigos de Resposta
+- Com vaga → **201** `{ "message": "Inscrição confirmada", "data": { ... } }`
+- Lotado → **202** `{ "message": "Evento lotado. Você foi adicionado à lista de espera", "data": { "eventoId": 3, "posicao": 4 } }`
+- Já inscrito → **409**; evento cancelado ou passado → **400**; outro evento no mesmo horário → **409**
 
-- 200: Sucesso
-- 201: Criado
-- 202: Aceito (lista de espera)
-- 400: Dados inválidos / regra de negócio violada
-- 401: Não autenticado
-- 403: Acesso negado
-- 404: Não encontrado
-- 409: Conflito (duplicado, email existente, etc.)
-- 500: Erro interno
+### Cancelamento com promoção da fila
+
+`PATCH /inscricoes/:id/cancelar`
+
+- O 1º da fila vira inscrição `CONFIRMADO` com `origem: "LISTA_ESPERA"` e recebe a notificação `PROMOVIDO_DA_FILA`.
+- Sem fila, a vaga volta para `vagasDisponiveis`.
+
+### Cancelamento de evento pelo organizador
+
+`PATCH /eventos/:id/cancelar` com `{ "motivo": "Chuva forte" }` (opcional)
+
+```json
+{
+  "message": "Evento cancelado. Os participantes foram notificados.",
+  "data": { "evento": { "status": "CANCELADO" }, "inscricoesCanceladas": 6, "removidosDaFila": 0 }
+}
+```

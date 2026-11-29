@@ -289,7 +289,8 @@ it('não deve excluir evento com participante presente', async () => {
   const local = await criarLocal();
   const organizador = await criarUsuario(true);
 
-  const evento = await criarEvento(categoria, local, organizador);
+  // Começa em 30 min: dentro da janela de check-in
+  const evento = await criarEvento(categoria, local, organizador, { minutosAteInicio: 30 });
 
   await criarUsuario(false, 'presente@teste.com');
 

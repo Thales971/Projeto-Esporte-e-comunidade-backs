@@ -27,14 +27,14 @@ O sistema trabalha com dois tipos de usuários:
 ```text
 backend/
 ├── prisma/
-│   ├── schema.prisma          # DER com 7 entidades
+│   ├── schema.prisma          # 8 tabelas: usuarios, categorias, locais, eventos, inscricoes, lista_espera, avaliacoes, notificacoes
 │   ├── migrations/            # Scripts SQL de criação (tabelas, chaves e restrições CHECK)
 │   └── seed.js                # Dados fictícios para demonstração
 ├── src/
 │   ├── lib/
 │   │   ├── services/prismaClient.js
 │   │   ├── middlewares/       # auth, role, validate, errorHandler
-│   │   └── helpers/           # erros (criarErro/tratarErro), pagination
+│   │   └── helpers/           # erros (criarErro/tratarErro), pagination, datas (fuso de Brasília)
 │   ├── models/                # Regras de negócio e acesso ao banco (uma classe por entidade)
 │   ├── controllers/           # Recebem a requisição, validam (Zod) e chamam o model
 │   ├── routes/                # Rotas REST organizadas
@@ -74,16 +74,13 @@ cp .env.example .env
 
 ### 3. Banco de dados
 
+O `npm install` já gera o Prisma Client automaticamente. Com o `.env` preenchido, um comando cria as tabelas e os dados fictícios:
+
 ```bash
-# Gerar Prisma Client
-npx prisma generate
-
-# Criar as tabelas a partir dos scripts SQL versionados (prisma/migrations)
-npx prisma migrate deploy
-
-# Popular com dados fictícios
-npx prisma db seed
+npm run db:setup   # = prisma migrate deploy + prisma db seed
 ```
+
+Se faltar alguma variável no `.env` ou o banco estiver inacessível, o `npm start` mostra o motivo e não sobe.
 
 ### 4. Executar
 
@@ -101,10 +98,15 @@ Documentação: `http://localhost:3001/api-docs`
 
 ## 🔐 Credenciais de Demonstração (seed)
 
-| Usuário | Email | Senha | Papel |
-|---------|-------|-------|-------|
-| Organizador | organizador@esporte.com | senha123 | ORGANIZADOR |
-| Participante | joao@esporte.com | senha123 | PARTICIPANTE |
+Todos os usuários fictícios usam a senha `senha123`.
+
+| Usuário | E-mail | Papel | Para demonstrar |
+|---------|--------|-------|-----------------|
+| Lucas Mendes | lucas@esporte.com | ORGANIZADOR | Painel, participantes, check-in, cancelar evento |
+| Rodrigo Silva | rodrigo@esporte.com | PARTICIPANTE | Inscrito no vôlei lotado (cancele para promover a fila) |
+| Mariana Costa | mariana@esporte.com | PARTICIPANTE | 1ª da fila do vôlei (recebe a notificação) |
+
+O seed cria 5 modalidades, 3 quadras, 16 usuários e 4 eventos: futebol com check-ins, beach tennis com vagas, vôlei **lotado com 3 na fila** e um basquete já finalizado com avaliações.
 
 **Importante:** o cadastro público cria contas com o papel `PARTICIPANTE`. Contas de `ORGANIZADOR` são criadas por um processo controlado, como o seed.
 
@@ -126,82 +128,120 @@ Sem o `.env.test` os testes não rodam, e o `limparBanco()` se recusa a apagar q
 
 ## 📊 Endpoints Principais
 
-Todas as rotas protegidas exigem autenticação JWT, exceto quando indicado como públicas.
+Todas as rotas protegidas exigem autenticação JWT (`Authorization: Bearer <token>`), exceto as marcadas como públicas.
 
 ### Autenticação
 
-- `POST /api/auth/register` - Cadastro público de participante
+- `POST /api/auth/register` - Cadastro público de participante (atleta)
 - `POST /api/auth/login` - Login (retorna JWT)
-- `GET /api/auth/me` - Consultar perfil do usuário autenticado
-- `PUT /api/auth/me` - Atualizar próprio perfil
+- `GET /api/auth/me` - Consultar o usuário autenticado
+- `PUT /api/auth/me` - Atualizar o próprio perfil (nome, telefone, foto, bio, bairro, posição, vínculo)
 - `PUT /api/auth/password` - Alterar senha
 
 ### Usuários
 
-- `GET /api/usuarios` - Listar usuários (organizador)
+- `GET /api/usuarios` - Listar usuários (organizador) — filtros: `papel`, `vinculo`, `bairro`, `q`
+- `GET /api/usuarios/:id/perfil` - **Público.** Perfil do atleta ou organizador (sem e-mail/telefone), com estatísticas, média de avaliações e histórico
 - `GET /api/usuarios/:id` - Consultar usuário (próprio usuário ou organizador)
 - `PUT /api/usuarios/:id` - Atualizar usuário (somente a própria conta)
 - `DELETE /api/usuarios/:id` - Excluir usuário (somente a própria conta)
 
-### Eventos
+### Eventos (atividades/partidas)
 
-- `GET /api/eventos` - Listar eventos com filtros por categoria, local, data, busca e paginação
-- `GET /api/eventos/:id` - Consultar detalhes de um evento
-- `GET /api/eventos/minhas` - Listar eventos pelo painel do organizador
+- `GET /api/eventos` - **Público.** Listar eventos. Filtros: `q` (título, descrição, organizador ou local), `categoria`, `local`, `organizador`, `bairro`, `data` (AAAA-MM-DD), `vagas` (`com_vagas` | `lotados`), `nivel`, `genero`, `status`, `periodo` (`futuros` | `passados`), `dataInicio`/`dataFim`, `precoMax`, `gratuito`, `ordenar` (`data` | `recentes` | `vagas` | `preco`), `page`, `limit`. Cada evento traz `vagasOcupadas`, `lotado`, `naListaEspera` e `fimEm`
+- `GET /api/eventos/resumo` - **Público.** Atividades hoje e vagas abertas (topo da tela "Explorar")
+- `GET /api/eventos/:id` - **Público.** Detalhes de um evento
+- `GET /api/eventos/minhas` - Eventos do organizador logado
 - `POST /api/eventos` - Criar evento (organizador)
-- `PUT /api/eventos/:id` - Atualizar evento (somente o organizador dono do evento)
-- `DELETE /api/eventos/:id` - Excluir evento (somente o organizador dono do evento)
+- `PUT /api/eventos/:id` - Atualizar evento (somente o organizador dono, e só se estiver ATIVO)
+- `PATCH /api/eventos/:id/cancelar` - Cancelar evento (dono): cancela inscrições, esvazia a fila e notifica os atletas. Body opcional: `{ "motivo": "..." }`
+- `PATCH /api/eventos/:id/finalizar` - Finalizar evento que já começou (dono)
+- `DELETE /api/eventos/:id` - Excluir evento sem inscrições ativas (dono)
 
-### Categorias
+### Categorias (modalidades)
 
-- `GET /api/categorias` - Listar categorias
-- `GET /api/categorias/:id` - Consultar categoria
+- `GET /api/categorias` - **Público.** Listar categorias — filtros: `ativo`, `q`
+- `GET /api/categorias/:id` - **Público.** Consultar categoria
 - `POST /api/categorias` - Criar categoria (organizador)
 - `PUT /api/categorias/:id` - Atualizar categoria (organizador)
 - `DELETE /api/categorias/:id` - Excluir categoria (organizador)
 
-### Locais
+### Locais (quadras e espaços)
 
-- `GET /api/locais` - Listar locais
-- `GET /api/locais/:id` - Consultar local
+- `GET /api/locais` - **Público.** Listar locais — filtros: `ativo`, `tipo`, `cidade`, `bairro`, `q`
+- `GET /api/locais/:id` - **Público.** Consultar local (bairro, comodidades, foto, preço/hora)
+- `GET /api/locais/:id/agenda?data=AAAA-MM-DD` - **Público.** Horários ocupados no dia (o restante é horário livre)
 - `POST /api/locais` - Criar local (organizador)
 - `PUT /api/locais/:id` - Atualizar local (organizador)
 - `DELETE /api/locais/:id` - Excluir local (organizador)
 
-### Inscrições
+### Inscrições e lista de espera
 
-- `POST /api/inscricoes` - Realizar inscrição (participante autenticado)
-- `GET /api/inscricoes/minhas` - Consultar próprias inscrições
-- `GET /api/inscricoes/evento/:id` - Consultar participantes de um evento (organizador dono do evento)
-- `PATCH /api/inscricoes/:id/cancelar` - Cancelar inscrição (titular ou organizador dono do evento)
-- `PATCH /api/inscricoes/:id/checkin` - Realizar check-in (organizador dono do evento)
+- `POST /api/inscricoes` - Inscrever-se (atleta). Retorna `201` com vaga ou `202` se entrou na lista de espera
+- `GET /api/inscricoes/minhas` - Minhas inscrições — filtros: `status` (`CONFIRMADO` | `PRESENTE` | `CANCELADO`) e `periodo` (`proximas` | `passadas`)
+- `GET /api/inscricoes/minhas/espera` - Filas de espera em que estou
+- `DELETE /api/inscricoes/espera/:eventoId` - Sair da lista de espera
+- `GET /api/inscricoes/evento/:id` - Participantes do evento + resumo (confirmados, presentes, cancelados, na fila) — organizador dono
+- `GET /api/inscricoes/evento/:id/espera` - Lista de espera do evento com posições — organizador dono
+- `PATCH /api/inscricoes/:id/cancelar` - Cancelar inscrição (titular ou organizador dono); promove o 1º da fila
+- `PATCH /api/inscricoes/:id/checkin` - Marcar presença (organizador dono, de 1h antes do início até o fim do evento)
+
+### Notificações
+
+- `GET /api/notificacoes` - Minhas notificações (`?naoLidas=true`), com o total de não lidas
+- `PATCH /api/notificacoes/:id/lida` - Marcar uma como lida
+- `PATCH /api/notificacoes/lidas` - Marcar todas como lidas
 
 ### Avaliações
-- `POST /api/avaliacoes` - Avaliar evento (apenas se presente)
-- `GET /api/avaliacoes/evento/:id` - Avaliações do evento
-- `GET /api/avaliacoes/:id` - Consultar avaliação
+
+- `POST /api/avaliacoes` - Avaliar evento (apenas quem esteve presente)
+- `GET /api/avaliacoes/evento/:id` - **Público.** Avaliações do evento (paginadas) com a média — filtros: `nota`, `ordenar` (`recentes` | `melhores` | `piores`)
+- `GET /api/avaliacoes/:id` - **Público.** Consultar avaliação
 - `PUT /api/avaliacoes/:id` - Atualizar avaliação (somente o autor)
 - `DELETE /api/avaliacoes/:id` - Excluir avaliação (autor ou organizador dono do evento)
 
-### Dashboard
+### Dashboard (organizador)
 
-- `GET /api/dashboard/estatisticas` - Consultar estatísticas gerais do sistema (organizador)
-- `GET /api/dashboard/eventos-populares` - Consultar os cinco eventos mais populares (organizador)
+- `GET /api/dashboard/estatisticas` - Números dos **próprios** eventos: ativos, inscritos, check-ins, cancelamentos, fila, vagas abertas e média de avaliação
+- `GET /api/dashboard/eventos-populares` - Os 5 eventos do organizador com mais inscrições
 
 ## 📋 Regras de Negócio (RN)
 
-| ID | Regra |
-|----|-------|
-| RN01 | Eventos ativos e futuros aceitam inscrições. |
-| RN02 | Quando não há vagas disponíveis, o participante é direcionado à lista de espera. |
-| RN03 | Um usuário não pode se inscrever duas vezes no mesmo evento. |
-| RN04 | O organizador gerencia categorias e locais, mas só edita, exclui, faz check-in e vê inscritos dos **próprios** eventos. |
-| RN05 | O cancelamento de uma inscrição libera a vaga ou promove a próxima pessoa da lista de espera. |
-| RN06 | Apenas participantes com check-in realizado podem avaliar um evento. |
-| RN07 | Cada participante pode avaliar um evento uma única vez, com nota entre 1 e 5. |
-| RN08 | O sistema não permite excluir eventos com inscrições confirmadas. |
-| RN09 | Eventos não podem ser criados ou atualizados com datas no passado. |
-| RN10 | Cada usuário só altera ou exclui a própria conta; uma inscrição só pode ser cancelada pelo titular ou pelo organizador dono do evento. |
+| ID | Regra | Onde é garantida |
+|----|-------|------------------|
+| RN01 | Somente eventos ativos e futuros aceitam inscrições. | API |
+| RN02 | Sem vagas, o atleta entra na lista de espera com a próxima posição. | API (transação) |
+| RN03 | Um atleta não pode ter duas inscrições ativas no mesmo evento. | API + `UNIQUE` no banco |
+| RN04 | O organizador só edita, cancela, exclui, faz check-in e vê inscritos dos **próprios** eventos. | API |
+| RN05 | Ao cancelar uma inscrição, o 1º da fila é promovido e notificado; sem fila, a vaga é liberada. | API (transação) |
+| RN06 | Apenas atletas com check-in podem avaliar um evento. | API |
+| RN07 | Cada atleta avalia um evento uma única vez, com nota de 1 a 5. | API + `UNIQUE` e `CHECK` no banco |
+| RN08 | Não é possível excluir evento com inscrições ativas (deve ser cancelado). | API |
+| RN09 | Eventos não podem ser criados ou atualizados com data no passado. | API |
+| RN10 | Cada usuário só altera ou exclui a própria conta. | API |
+| RN11 | O mesmo local não pode ter dois eventos em horários que se sobreponham. | API |
+| RN12 | Cancelar um evento cancela todas as inscrições confirmadas, esvazia a fila e notifica os atletas. | API (transação) |
+| RN13 | Eventos cancelados ou finalizados não podem ser editados nem receber inscrições. | API |
+| RN14 | Vagas disponíveis ficam sempre entre 0 e o total de vagas. | API + `CHECK` no banco |
+| RN15 | O atleta não pode estar inscrito em dois eventos no mesmo horário. | API |
+| RN16 | Não é possível cancelar a inscrição depois que o evento começou. | API |
+| RN17 | O check-in abre 1 hora antes do início e fecha no fim do evento. | API |
+| RN18 | O evento não pode ter mais vagas do que a capacidade do local. | API |
+
+## 🔒 Segurança e robustez
+
+- **Senhas** com hash bcrypt; nunca aparecem nas respostas. Senha mínima de 8 caracteres com letra e número.
+- **JWT** com expiração; o token é recusado se o usuário não existir mais.
+- **Autorização por dono**: organizador só mexe nos próprios eventos; usuário só na própria conta.
+- **Limite de tentativas** de login (10 falhas a cada 15 min por IP) e de cadastros.
+- **Concorrência**: inscrição, cancelamento e cancelamento de evento travam a linha do evento (`SELECT ... FOR UPDATE`) dentro de uma transação, então duas pessoas nunca pegam a mesma vaga ou a mesma posição na fila.
+- **Validação** de toda entrada com Zod (`.strict()` recusa campos extras, como tentar enviar `papel`). E-mails normalizados (sem espaços, minúsculos).
+- **Consultas parametrizadas** (Prisma e `$queryRaw` com template), `helmet`, CORS restrito, limite de 100 kB no corpo, JSON inválido responde 400 e erros 500 nunca expõem detalhes técnicos.
+- **Restrições no banco** (`CHECK`, `UNIQUE`, chaves estrangeiras) seguram as regras mesmo se a API falhar.
+
+## 🧩 Coleção do Insomnia
+
+Importe `docs/insomnia/arenapulse-api.insomnia.json` no Insomnia (*Import → From File*). São 56 requisições em 9 pastas, com ambientes **Local** e **Deploy**. Faça um dos logins, copie o `token` da resposta para a variável `token` do ambiente e use as demais rotas.
 
 ## 📦 Deploy (Render)
 
@@ -227,8 +267,9 @@ npx prisma migrate deploy
 
 ## 📄 Documentação Adicional
 
-- `docs/API_DOCUMENTATION.md` - Detalhes da API para Insomnia/Postman.
-- `docs/TEST_CASES.md` - Matriz de testes.
+- `docs/API_DOCUMENTATION.md` - Padrão de respostas, erros e códigos HTTP.
+- `docs/insomnia/arenapulse-api.insomnia.json` - Coleção exportada do Insomnia.
+- `docs/TEST_CASES.md` - Matriz de testes (109 casos) e cobertura das regras de negócio.
 
 ## 👥 Equipe
 

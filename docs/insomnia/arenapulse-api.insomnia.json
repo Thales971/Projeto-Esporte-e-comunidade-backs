@@ -1,0 +1,1042 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-11-29T13:37:57.720Z",
+  "__export_source": "insomnia.desktop.app:v2023.5.8",
+  "resources": [
+    {
+      "_id": "wrk_arenapulse",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "ArenaPulse API (Esporte e Comunidade)",
+      "description": "Coleção de rotas do back-end. Faça login, copie o token para a variável \"token\" do ambiente.",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_base",
+      "_type": "environment",
+      "parentId": "wrk_arenapulse",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:3001/api",
+        "token": ""
+      }
+    },
+    {
+      "_id": "env_local",
+      "_type": "environment",
+      "parentId": "env_base",
+      "name": "Local",
+      "data": {
+        "base_url": "http://localhost:3001/api"
+      }
+    },
+    {
+      "_id": "env_deploy",
+      "_type": "environment",
+      "parentId": "env_base",
+      "name": "Deploy (Render)",
+      "data": {
+        "base_url": "https://SEU-APP.onrender.com/api"
+      }
+    },
+    {
+      "_id": "fld_1",
+      "_type": "request_group",
+      "parentId": "wrk_arenapulse",
+      "name": "Autenticação",
+      "metaSortKey": 0
+    },
+    {
+      "_id": "req_001",
+      "_type": "request",
+      "parentId": "fld_1",
+      "name": "Cadastrar atleta",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/register",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Atleta Demo\",\n  \"email\": \"atleta.demo@esporte.com\",\n  \"senha\": \"senha123\",\n  \"telefone\": \"11999990000\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 0
+    },
+    {
+      "_id": "req_002",
+      "_type": "request",
+      "parentId": "fld_1",
+      "name": "Login organizador (Lucas)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"lucas@esporte.com\",\n  \"senha\": \"senha123\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_003",
+      "_type": "request",
+      "parentId": "fld_1",
+      "name": "Login atleta (Rodrigo)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"rodrigo@esporte.com\",\n  \"senha\": \"senha123\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 2
+    },
+    {
+      "_id": "req_004",
+      "_type": "request",
+      "parentId": "fld_1",
+      "name": "Login atleta (Mariana - fila)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"mariana@esporte.com\",\n  \"senha\": \"senha123\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 3
+    },
+    {
+      "_id": "req_005",
+      "_type": "request",
+      "parentId": "fld_1",
+      "name": "Meu usuário",
+      "method": "GET",
+      "url": "{{ _.base_url }}/auth/me",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 4
+    },
+    {
+      "_id": "req_006",
+      "_type": "request",
+      "parentId": "fld_1",
+      "name": "Atualizar meu perfil",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/auth/me",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"bio\": \"Jogo toda quinta\",\n  \"posicao\": \"Goleiro\",\n  \"vinculo\": \"MENSALISTA\",\n  \"bairro\": \"Parque Sul\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 5
+    },
+    {
+      "_id": "req_007",
+      "_type": "request",
+      "parentId": "fld_1",
+      "name": "Alterar senha",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/auth/password",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"senhaAtual\": \"senha123\",\n  \"novaSenha\": \"novaSenha123\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 6
+    },
+    {
+      "_id": "fld_2",
+      "_type": "request_group",
+      "parentId": "wrk_arenapulse",
+      "name": "Eventos",
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_008",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "Listar eventos (todos os filtros)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/eventos?q=futebol&periodo=futuros&vagas=com_vagas&ordenar=data&page=1&limit=10",
+      "body": {},
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": 0
+    },
+    {
+      "_id": "req_009",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "Listar por modalidade e bairro",
+      "method": "GET",
+      "url": "{{ _.base_url }}/eventos?categoria=1&bairro=Parque",
+      "body": {},
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_010",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "Listar lotados",
+      "method": "GET",
+      "url": "{{ _.base_url }}/eventos?vagas=lotados",
+      "body": {},
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": 2
+    },
+    {
+      "_id": "req_011",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "Listar gratuitos até R$ 30",
+      "method": "GET",
+      "url": "{{ _.base_url }}/eventos?precoMax=30&ordenar=preco",
+      "body": {},
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": 3
+    },
+    {
+      "_id": "req_012",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "Listar por período",
+      "method": "GET",
+      "url": "{{ _.base_url }}/eventos?dataInicio=2026-12-01&dataFim=2026-12-31",
+      "body": {},
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": 4
+    },
+    {
+      "_id": "req_013",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "Resumo da tela Explorar",
+      "method": "GET",
+      "url": "{{ _.base_url }}/eventos/resumo",
+      "body": {},
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": 5
+    },
+    {
+      "_id": "req_014",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "Detalhes do evento",
+      "method": "GET",
+      "url": "{{ _.base_url }}/eventos/1",
+      "body": {},
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": 6
+    },
+    {
+      "_id": "req_015",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "Meus eventos (organizador)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/eventos/minhas",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 7
+    },
+    {
+      "_id": "req_016",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "Criar evento",
+      "method": "POST",
+      "url": "{{ _.base_url }}/eventos",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"titulo\": \"Futebol Society Sábado\",\n  \"descricao\": \"Pelada de sábado à tarde\",\n  \"regras\": \"Chuteira society obrigatória\",\n  \"dataHora\": \"2026-12-20T19:30:00-03:00\",\n  \"duracaoMin\": 90,\n  \"vagasTotal\": 14,\n  \"preco\": 20,\n  \"genero\": \"MISTO\",\n  \"nivel\": \"INTERMEDIARIO\",\n  \"categoriaId\": 1,\n  \"localId\": 1\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 8
+    },
+    {
+      "_id": "req_017",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "Criar evento em horário ocupado (409)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/eventos",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"titulo\": \"Conflito\",\n  \"descricao\": \"Mesmo local e horário\",\n  \"dataHora\": \"2026-12-20T19:30:00-03:00\",\n  \"duracaoMin\": 60,\n  \"vagasTotal\": 10,\n  \"categoriaId\": 1,\n  \"localId\": 1\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 9
+    },
+    {
+      "_id": "req_018",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "Atualizar evento",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/eventos/1",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"titulo\": \"Futebol Society - Quarta 20h\",\n  \"descricao\": \"Horário atualizado\",\n  \"dataHora\": \"2026-12-20T19:30:00-03:00\",\n  \"duracaoMin\": 90,\n  \"vagasTotal\": 16,\n  \"preco\": 25,\n  \"categoriaId\": 1,\n  \"localId\": 1\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 10
+    },
+    {
+      "_id": "req_019",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "Cancelar evento",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/eventos/2/cancelar",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"motivo\": \"Previsão de chuva forte\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 11
+    },
+    {
+      "_id": "req_020",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "Finalizar evento",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/eventos/1/finalizar",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 12
+    },
+    {
+      "_id": "req_021",
+      "_type": "request",
+      "parentId": "fld_2",
+      "name": "Excluir evento",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/eventos/2",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 13
+    },
+    {
+      "_id": "fld_3",
+      "_type": "request_group",
+      "parentId": "wrk_arenapulse",
+      "name": "Inscrições e lista de espera",
+      "metaSortKey": 2
+    },
+    {
+      "_id": "req_022",
+      "_type": "request",
+      "parentId": "fld_3",
+      "name": "Inscrever-se (201 ou 202 na fila)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/inscricoes",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"eventoId\": 2\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 0
+    },
+    {
+      "_id": "req_023",
+      "_type": "request",
+      "parentId": "fld_3",
+      "name": "Inscrever-se no vôlei lotado (202)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/inscricoes",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"eventoId\": 3\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_024",
+      "_type": "request",
+      "parentId": "fld_3",
+      "name": "Minhas inscrições",
+      "method": "GET",
+      "url": "{{ _.base_url }}/inscricoes/minhas?status=CONFIRMADO&periodo=proximas",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 2
+    },
+    {
+      "_id": "req_025",
+      "_type": "request",
+      "parentId": "fld_3",
+      "name": "Minhas filas de espera",
+      "method": "GET",
+      "url": "{{ _.base_url }}/inscricoes/minhas/espera",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 3
+    },
+    {
+      "_id": "req_026",
+      "_type": "request",
+      "parentId": "fld_3",
+      "name": "Sair da lista de espera",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/inscricoes/espera/3",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 4
+    },
+    {
+      "_id": "req_027",
+      "_type": "request",
+      "parentId": "fld_3",
+      "name": "Participantes do evento (organizador)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/inscricoes/evento/1",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 5
+    },
+    {
+      "_id": "req_028",
+      "_type": "request",
+      "parentId": "fld_3",
+      "name": "Lista de espera do evento (organizador)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/inscricoes/evento/3/espera",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 6
+    },
+    {
+      "_id": "req_029",
+      "_type": "request",
+      "parentId": "fld_3",
+      "name": "Cancelar inscrição (promove a fila)",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/inscricoes/1/cancelar",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 7
+    },
+    {
+      "_id": "req_030",
+      "_type": "request",
+      "parentId": "fld_3",
+      "name": "Check-in (organizador)",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/inscricoes/1/checkin",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 8
+    },
+    {
+      "_id": "fld_4",
+      "_type": "request_group",
+      "parentId": "wrk_arenapulse",
+      "name": "Notificações",
+      "metaSortKey": 3
+    },
+    {
+      "_id": "req_031",
+      "_type": "request",
+      "parentId": "fld_4",
+      "name": "Minhas notificações não lidas",
+      "method": "GET",
+      "url": "{{ _.base_url }}/notificacoes?naoLidas=true",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 0
+    },
+    {
+      "_id": "req_032",
+      "_type": "request",
+      "parentId": "fld_4",
+      "name": "Marcar uma como lida",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/notificacoes/1/lida",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_033",
+      "_type": "request",
+      "parentId": "fld_4",
+      "name": "Marcar todas como lidas",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/notificacoes/lidas",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 2
+    },
+    {
+      "_id": "fld_5",
+      "_type": "request_group",
+      "parentId": "wrk_arenapulse",
+      "name": "Avaliações",
+      "metaSortKey": 4
+    },
+    {
+      "_id": "req_034",
+      "_type": "request",
+      "parentId": "fld_5",
+      "name": "Avaliar evento",
+      "method": "POST",
+      "url": "{{ _.base_url }}/avaliacoes",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"eventoId\": 4,\n  \"nota\": 5,\n  \"comentario\": \"Partida muito bem organizada\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 0
+    },
+    {
+      "_id": "req_035",
+      "_type": "request",
+      "parentId": "fld_5",
+      "name": "Avaliações do evento",
+      "method": "GET",
+      "url": "{{ _.base_url }}/avaliacoes/evento/4?ordenar=melhores",
+      "body": {},
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_036",
+      "_type": "request",
+      "parentId": "fld_5",
+      "name": "Consultar avaliação",
+      "method": "GET",
+      "url": "{{ _.base_url }}/avaliacoes/1",
+      "body": {},
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": 2
+    },
+    {
+      "_id": "req_037",
+      "_type": "request",
+      "parentId": "fld_5",
+      "name": "Atualizar avaliação",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/avaliacoes/1",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nota\": 4,\n  \"comentario\": \"Revisando a nota\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 3
+    },
+    {
+      "_id": "req_038",
+      "_type": "request",
+      "parentId": "fld_5",
+      "name": "Excluir avaliação",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/avaliacoes/1",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 4
+    },
+    {
+      "_id": "fld_6",
+      "_type": "request_group",
+      "parentId": "wrk_arenapulse",
+      "name": "Categorias (modalidades)",
+      "metaSortKey": 5
+    },
+    {
+      "_id": "req_039",
+      "_type": "request",
+      "parentId": "fld_6",
+      "name": "Listar categorias",
+      "method": "GET",
+      "url": "{{ _.base_url }}/categorias?ativo=true",
+      "body": {},
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": 0
+    },
+    {
+      "_id": "req_040",
+      "_type": "request",
+      "parentId": "fld_6",
+      "name": "Consultar categoria",
+      "method": "GET",
+      "url": "{{ _.base_url }}/categorias/1",
+      "body": {},
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_041",
+      "_type": "request",
+      "parentId": "fld_6",
+      "name": "Criar categoria",
+      "method": "POST",
+      "url": "{{ _.base_url }}/categorias",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Handebol\",\n  \"descricao\": \"Handebol de quadra\",\n  \"cor\": \"#EF4444\",\n  \"icone\": \"handebol\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 2
+    },
+    {
+      "_id": "req_042",
+      "_type": "request",
+      "parentId": "fld_6",
+      "name": "Atualizar categoria",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/categorias/6",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Handebol\",\n  \"descricao\": \"Handebol misto\",\n  \"cor\": \"#EF4444\",\n  \"icone\": \"handebol\",\n  \"ativo\": true\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 3
+    },
+    {
+      "_id": "req_043",
+      "_type": "request",
+      "parentId": "fld_6",
+      "name": "Excluir categoria",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/categorias/6",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 4
+    },
+    {
+      "_id": "fld_7",
+      "_type": "request_group",
+      "parentId": "wrk_arenapulse",
+      "name": "Locais (quadras)",
+      "metaSortKey": 6
+    },
+    {
+      "_id": "req_044",
+      "_type": "request",
+      "parentId": "fld_7",
+      "name": "Listar locais",
+      "method": "GET",
+      "url": "{{ _.base_url }}/locais?bairro=Parque&q=arena",
+      "body": {},
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": 0
+    },
+    {
+      "_id": "req_045",
+      "_type": "request",
+      "parentId": "fld_7",
+      "name": "Consultar local",
+      "method": "GET",
+      "url": "{{ _.base_url }}/locais/1",
+      "body": {},
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_046",
+      "_type": "request",
+      "parentId": "fld_7",
+      "name": "Agenda do local (horários ocupados)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/locais/1/agenda?data=2026-12-02",
+      "body": {},
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": 2
+    },
+    {
+      "_id": "req_047",
+      "_type": "request",
+      "parentId": "fld_7",
+      "name": "Criar local",
+      "method": "POST",
+      "url": "{{ _.base_url }}/locais",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Arena Centro - Quadra 2\",\n  \"endereco\": \"Rua Central, 10\",\n  \"bairro\": \"Centro\",\n  \"cidade\": \"Valinhos\",\n  \"cep\": \"13270-000\",\n  \"capacidade\": 14,\n  \"tipo\": \"Society\",\n  \"comodidades\": [\n    \"Vestiário\",\n    \"Iluminação LED\"\n  ],\n  \"precoHora\": 150\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 3
+    },
+    {
+      "_id": "req_048",
+      "_type": "request",
+      "parentId": "fld_7",
+      "name": "Atualizar local",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/locais/4",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Arena Centro - Quadra 2\",\n  \"endereco\": \"Rua Central, 10\",\n  \"bairro\": \"Centro\",\n  \"cidade\": \"Valinhos\",\n  \"cep\": \"13270-000\",\n  \"capacidade\": 14,\n  \"tipo\": \"Society\",\n  \"comodidades\": [\n    \"Vestiário\"\n  ],\n  \"precoHora\": 160,\n  \"ativo\": true\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 4
+    },
+    {
+      "_id": "req_049",
+      "_type": "request",
+      "parentId": "fld_7",
+      "name": "Excluir local",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/locais/4",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 5
+    },
+    {
+      "_id": "fld_8",
+      "_type": "request_group",
+      "parentId": "wrk_arenapulse",
+      "name": "Usuários",
+      "metaSortKey": 7
+    },
+    {
+      "_id": "req_050",
+      "_type": "request",
+      "parentId": "fld_8",
+      "name": "Listar usuários (organizador)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/usuarios?papel=PARTICIPANTE&vinculo=MENSALISTA",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 0
+    },
+    {
+      "_id": "req_051",
+      "_type": "request",
+      "parentId": "fld_8",
+      "name": "Perfil público do organizador",
+      "method": "GET",
+      "url": "{{ _.base_url }}/usuarios/1/perfil",
+      "body": {},
+      "headers": [],
+      "authentication": {},
+      "metaSortKey": 1
+    },
+    {
+      "_id": "req_052",
+      "_type": "request",
+      "parentId": "fld_8",
+      "name": "Consultar usuário",
+      "method": "GET",
+      "url": "{{ _.base_url }}/usuarios/1",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 2
+    },
+    {
+      "_id": "req_053",
+      "_type": "request",
+      "parentId": "fld_8",
+      "name": "Atualizar minha conta",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/usuarios/1",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Lucas Mendes\",\n  \"telefone\": \"11988887777\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 3
+    },
+    {
+      "_id": "req_054",
+      "_type": "request",
+      "parentId": "fld_8",
+      "name": "Excluir minha conta",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/usuarios/1",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 4
+    },
+    {
+      "_id": "fld_9",
+      "_type": "request_group",
+      "parentId": "wrk_arenapulse",
+      "name": "Dashboard (organizador)",
+      "metaSortKey": 8
+    },
+    {
+      "_id": "req_055",
+      "_type": "request",
+      "parentId": "fld_9",
+      "name": "Estatísticas dos meus eventos",
+      "method": "GET",
+      "url": "{{ _.base_url }}/dashboard/estatisticas",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 0
+    },
+    {
+      "_id": "req_056",
+      "_type": "request",
+      "parentId": "fld_9",
+      "name": "Meus eventos mais populares",
+      "method": "GET",
+      "url": "{{ _.base_url }}/dashboard/eventos-populares",
+      "body": {},
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": 1
+    }
+  ]
+}

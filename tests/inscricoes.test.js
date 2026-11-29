@@ -116,7 +116,8 @@ it('deve realizar check-in e impedir sua repetição', async () => {
   const cat = await criarCategoria();
   const loc = await criarLocal();
   const org = await criarOrganizador();
-  const evento = await criarEvento(cat, loc, org);
+  // Começa em 30 min: dentro da janela de check-in (abre 1h antes)
+  const evento = await criarEvento(cat, loc, org, { minutosAteInicio: 30 });
 
   await criarUsuario();
 

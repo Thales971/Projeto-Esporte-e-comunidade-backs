@@ -1,4 +1,4 @@
-import AvaliacaoModel, { avaliacaoSchema, atualizacaoAvaliacaoSchema } from '../models/AvaliacaoModel.js';
+import AvaliacaoModel, { avaliacaoSchema, atualizacaoAvaliacaoSchema, filtrosAvaliacaoSchema } from '../models/AvaliacaoModel.js';
 import { obterId, tratarErro } from '../lib/helpers/erros.js';
 
 const mensagens = {
@@ -32,7 +32,8 @@ export const listarPorEvento = async (req, res) => {
   }
 
   try {
-    const resultado = await AvaliacaoModel.buscarPorEvento(eventoId);
+    const filtros = filtrosAvaliacaoSchema.parse(req.query);
+    const resultado = await AvaliacaoModel.buscarPorEvento(eventoId, filtros);
 
     return res.json(resultado);
   } catch (error) {
