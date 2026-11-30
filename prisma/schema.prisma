@@ -48,6 +48,12 @@ enum Vinculo {
   AVULSO
 }
 
+enum ReservaStatus {
+  PENDENTE
+  CONFIRMADA
+  CANCELADA
+}
+
 enum TipoNotificacao {
   INSCRICAO_CONFIRMADA
   LISTA_ESPERA
@@ -77,6 +83,7 @@ model Usuario {
   avaliacoes           Avaliacao[]
   listaEspera          ListaEspera[]
   notificacoes         Notificacao[]
+  reservas             Reserva[]
 
   @@map("usuarios")
 }
@@ -110,7 +117,9 @@ model Local {
   precoHora   Decimal? @db.Decimal(10, 2)
   ativo       Boolean  @default(true)
   criadoEm    DateTime @default(now())
+  
   eventos     Evento[]
+  reservas    Reserva[]
 
   @@map("locais")
 }
@@ -213,4 +222,24 @@ model Notificacao {
 
   @@index([usuarioId, lidaEm])
   @@map("notificacoes")
+}
+
+model Reserva {
+  id             Int           @id @default(autoincrement())
+  localId        Int
+  usuarioId      Int
+  dataHoraInicio DateTime
+  dataHoraFim    DateTime
+  valorTotal     Decimal       @db.Decimal(10, 2)
+  status         ReservaStatus @default(PENDENTE)
+  observacao     String?
+  criadoEm       DateTime      @default(now())
+  atualizadoEm   DateTime     @updatedAt
+
+  local   Local   @relation(fields: [localId], references: [id])
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+
+  @@index([localId, dataHoraInicio, dataHoraFim])
+  @@index([usuarioId])
+  @@map("reservas")
 }
