@@ -29,6 +29,9 @@ async function main() {
     ['Beach Tennis', '#3B82F6', 'beach-tennis'],
     ['Basquete', '#6366F1', 'basquete'],
     ['Corrida', '#22C55E', 'corrida'],
+    ['Tênis', '#EF4444', 'tennis'],
+    ['Futsal', '#8B5CF6', 'futsal'],
+    ['Handebol', '#F97316', 'handball'],
   ]) {
     modalidades[nome] = await garantir('categoria', { nome }, { nome, cor, icone });
   }
@@ -50,6 +53,21 @@ async function main() {
       nome: 'Clube Pinheiros - Ginásio B', endereco: 'Rua Tucumã, 142', bairro: 'Jardim Europa',
       cidade: 'Valinhos', cep: '13270-200', capacidade: 12, tipo: 'Ginásio', precoHora: 160,
       comodidades: ['Piso flutuante', 'Ambiente climatizado', 'Placar eletrônico'],
+    },
+    {
+      nome: 'Centro Esportivo Norte - Quadra A', endereco: 'Rua das Flores, 500', bairro: 'Vila Nova',
+      cidade: 'Valinhos', cep: '13270-300', capacidade: 10, tipo: 'Quadra', precoHora: 150,
+      comodidades: ['Iluminação', 'Vestiário', 'Bebedouro'],
+    },
+    {
+      nome: 'Parque Municipal - Pista de Corrida', endereco: 'Av. Central, 1000', bairro: 'Centro',
+      cidade: 'Valinhos', cep: '13270-400', capacidade: 50, tipo: 'Pista', precoHora: 0,
+      comodidades: ['Pista de atletismo', 'Área verde', 'Bancos'],
+    },
+    {
+      nome: 'Tênis Club Valinhos - Quadra 2', endereco: 'Rua do Tênis, 88', bairro: 'Jardim Primavera',
+      cidade: 'Valinhos', cep: '13270-500', capacidade: 4, tipo: 'Quadra', precoHora: 100,
+      comodidades: ['Saibro', 'Iluminação noturna', 'Vestiário'],
     },
   ]) {
     locais[local.nome] = await garantir('local', { nome: local.nome }, local);
@@ -178,11 +196,43 @@ async function main() {
     }
   }
 
+  // ---------- Mais eventos futuros ----------
+  await eventoDemo({
+    titulo: 'Tênis de Mesa Noturno',
+    descricao: 'Simples e duplas, rodízio a cada 10 minutos.',
+    regras: 'Raquete própria. Calçado esportivo obrigatório.',
+    dataHora: dia(2, '19:00'), duracaoMin: 90, vagasTotal: 8, preco: 20,
+    nivel: 'LIVRE', genero: 'MISTO',
+    categoriaId: modalidades.Tênis.id, localId: locais['Tênis Club Valinhos - Quadra 2'].id,
+    inscritos: [a.camila, a.bruno, a.juliana],
+  });
+
+  await eventoDemo({
+    titulo: 'Corrida ao Ar Livre - Domingo',
+    descricao: 'Percurso de 5km pelo parque, nível iniciante.',
+    regras: 'Chegada com 15 min de antecedência. Garrafa de água obrigatória.',
+    dataHora: dia(5, '07:00'), duracaoMin: 60, vagasTotal: 50, preco: 0,
+    nivel: 'INICIANTE', genero: 'MISTO',
+    categoriaId: modalidades.Corrida.id, localId: locais['Parque Municipal - Pista de Corrida'].id,
+    inscritos: [a.rafael, a.thiago, a.camila, a.mariana, a.felipe, a.juliana],
+  });
+
+  await eventoDemo({
+    titulo: 'Futsal Sexta-feira',
+    descricao: 'Futsal 5x5, times sorteados na hora.',
+    regras: 'Chuteira de society. Sem contato físico excessivo.',
+    dataHora: dia(4, '21:00'), duracaoMin: 60, vagasTotal: 10, preco: 15,
+    nivel: 'INTERMEDIARIO', genero: 'MASCULINO',
+    categoriaId: modalidades.Futsal.id, localId: locais['Arena Parque Sul - Quadra 1'].id,
+    inscritos: [a.rodrigo, a.bruno, a.gabriel, a.pedro, a.diego],
+  });
+
   console.log('Seed concluído com sucesso!');
   console.log('Usuários de demonstração (senha: senha123):');
   console.log('  Organizador: lucas@esporte.com');
   console.log('  Atleta:      rodrigo@esporte.com (inscrito no vôlei lotado)');
   console.log('  Atleta:      mariana@esporte.com (1ª da fila do vôlei)');
+  console.log('  Mais eventos adicionados: Tênis de Mesa, Corrida, Futsal');
 }
 
 main()
