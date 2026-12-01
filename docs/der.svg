@@ -1,0 +1,368 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="1020" font-family="DejaVu Sans, Arial" font-size="12">
+<rect width="100%" height="100%" fill="#f8fafc"/>
+<text x="40" y="26" font-size="18" font-weight="bold" fill="#0f172a">Esporte e Comunidade - Modelo de dados (DER)</text>
+<path d="M940,883 C905,883 435,524 400,524" fill="none" stroke="#475569" stroke-width="1.4" opacity="0.75"/>
+<circle cx="400" cy="524" r="4.5" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<circle cx="940" cy="883" r="3" fill="#475569"/>
+<path d="M940,865 C905,865 885,75 850,75" fill="none" stroke="#475569" stroke-width="1.4" opacity="0.75"/>
+<circle cx="850" cy="75" r="4.5" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<circle cx="940" cy="865" r="3" fill="#475569"/>
+<path d="M490,309 C455,309 435,524 400,524" fill="none" stroke="#475569" stroke-width="1.4" opacity="0.75"/>
+<circle cx="400" cy="524" r="4.5" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<circle cx="490" cy="309" r="3" fill="#475569"/>
+<path d="M850,291 C885,291 905,75 940,75" fill="none" stroke="#475569" stroke-width="1.4" opacity="0.75"/>
+<circle cx="940" cy="75" r="4.5" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<circle cx="850" cy="291" r="3" fill="#475569"/>
+<path d="M490,273 C455,273 435,75 400,75" fill="none" stroke="#475569" stroke-width="1.4" opacity="0.75"/>
+<circle cx="400" cy="75" r="4.5" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<circle cx="490" cy="273" r="3" fill="#475569"/>
+<path d="M940,560 C905,560 435,524 400,524" fill="none" stroke="#475569" stroke-width="1.4" opacity="0.75"/>
+<circle cx="400" cy="524" r="4.5" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<circle cx="940" cy="560" r="3" fill="#475569"/>
+<path d="M1300,542 C1345,542 1345,75 1300,75" fill="none" stroke="#475569" stroke-width="1.4" opacity="0.75"/>
+<circle cx="1300" cy="75" r="4.5" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<circle cx="1300" cy="542" r="3" fill="#475569"/>
+<path d="M490,668 C455,668 435,524 400,524" fill="none" stroke="#475569" stroke-width="1.4" opacity="0.75"/>
+<circle cx="400" cy="524" r="4.5" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<circle cx="490" cy="668" r="3" fill="#475569"/>
+<path d="M490,560 C455,560 435,524 400,524" fill="none" stroke="#475569" stroke-width="1.4" opacity="0.75"/>
+<circle cx="400" cy="524" r="4.5" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<circle cx="490" cy="560" r="3" fill="#475569"/>
+<path d="M850,542 C895,542 895,75 850,75" fill="none" stroke="#475569" stroke-width="1.4" opacity="0.75"/>
+<circle cx="850" cy="75" r="4.5" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<circle cx="850" cy="542" r="3" fill="#475569"/>
+<path d="M490,883 C455,883 435,524 400,524" fill="none" stroke="#475569" stroke-width="1.4" opacity="0.75"/>
+<circle cx="400" cy="524" r="4.5" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<circle cx="490" cy="883" r="3" fill="#475569"/>
+<path d="M850,865 C895,865 895,75 850,75" fill="none" stroke="#475569" stroke-width="1.4" opacity="0.75"/>
+<circle cx="850" cy="75" r="4.5" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<circle cx="850" cy="865" r="3" fill="#475569"/>
+<path d="M400,883 C435,883 455,75 490,75" fill="none" stroke="#475569" stroke-width="1.4" opacity="0.75"/>
+<circle cx="490" cy="75" r="4.5" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<circle cx="400" cy="883" r="3" fill="#475569"/>
+<path d="M400,865 C445,865 445,524 400,524" fill="none" stroke="#475569" stroke-width="1.4" opacity="0.75"/>
+<circle cx="400" cy="524" r="4.5" fill="#fff" stroke="#475569" stroke-width="1.6"/>
+<circle cx="400" cy="865" r="3" fill="#475569"/>
+<rect x="40" y="40" width="360" height="192" rx="6" fill="#fff" stroke="#f59e0b" stroke-width="2"/>
+<path d="M40,66 v-20 a6,6 0 0 1 6,-6 h348 a6,6 0 0 1 6,6 v20 z" fill="#f59e0b"/>
+<text x="50" y="58" fill="#fff" font-weight="bold" font-size="13">categorias</text>
+<text x="50" y="79" fill="#0f172a" font-weight="bold">id *</text>
+<text x="205" y="79" fill="#64748b">int</text>
+<text x="392" y="79" fill="#f59e0b" font-size="9.5" font-weight="bold" text-anchor="end">PK</text>
+<text x="50" y="97" fill="#0f172a" font-weight="normal">nome *</text>
+<text x="205" y="97" fill="#64748b">text</text>
+<text x="392" y="97" fill="#f59e0b" font-size="9.5" font-weight="bold" text-anchor="end">UK</text>
+<text x="50" y="115" fill="#0f172a" font-weight="normal">descricao</text>
+<text x="205" y="115" fill="#64748b">text</text>
+<text x="392" y="115" fill="#f59e0b" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="133" fill="#0f172a" font-weight="normal">cor *</text>
+<text x="205" y="133" fill="#64748b">text</text>
+<text x="392" y="133" fill="#f59e0b" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="151" fill="#0f172a" font-weight="normal">icone *</text>
+<text x="205" y="151" fill="#64748b">text</text>
+<text x="392" y="151" fill="#f59e0b" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="169" fill="#0f172a" font-weight="normal">ativo *</text>
+<text x="205" y="169" fill="#64748b">boolean</text>
+<text x="392" y="169" fill="#f59e0b" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="187" fill="#0f172a" font-weight="normal">criadoEm *</text>
+<text x="205" y="187" fill="#64748b">timestamp</text>
+<text x="392" y="187" fill="#f59e0b" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="205" fill="#0f172a" font-weight="normal">imagemUrl</text>
+<text x="205" y="205" fill="#64748b">text</text>
+<text x="392" y="205" fill="#f59e0b" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="223" fill="#0f172a" font-weight="normal">atualizadoEm *</text>
+<text x="205" y="223" fill="#64748b">timestamp</text>
+<text x="392" y="223" fill="#f59e0b" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<rect x="490" y="40" width="360" height="390" rx="6" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+<path d="M490,66 v-20 a6,6 0 0 1 6,-6 h348 a6,6 0 0 1 6,6 v20 z" fill="#dc2626"/>
+<text x="500" y="58" fill="#fff" font-weight="bold" font-size="13">eventos</text>
+<text x="500" y="79" fill="#0f172a" font-weight="bold">id *</text>
+<text x="655" y="79" fill="#64748b">int</text>
+<text x="842" y="79" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end">PK</text>
+<text x="500" y="97" fill="#0f172a" font-weight="normal">titulo *</text>
+<text x="655" y="97" fill="#64748b">text</text>
+<text x="842" y="97" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="115" fill="#0f172a" font-weight="normal">descricao *</text>
+<text x="655" y="115" fill="#64748b">text</text>
+<text x="842" y="115" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="133" fill="#0f172a" font-weight="normal">regras</text>
+<text x="655" y="133" fill="#64748b">text</text>
+<text x="842" y="133" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="151" fill="#0f172a" font-weight="normal">dataHora *</text>
+<text x="655" y="151" fill="#64748b">timestamp</text>
+<text x="842" y="151" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="169" fill="#0f172a" font-weight="normal">duracaoMin *</text>
+<text x="655" y="169" fill="#64748b">int</text>
+<text x="842" y="169" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="187" fill="#0f172a" font-weight="normal">vagasTotal *</text>
+<text x="655" y="187" fill="#64748b">int</text>
+<text x="842" y="187" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="205" fill="#0f172a" font-weight="normal">vagasDisponiveis *</text>
+<text x="655" y="205" fill="#64748b">int</text>
+<text x="842" y="205" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="223" fill="#0f172a" font-weight="normal">preco *</text>
+<text x="655" y="223" fill="#64748b">decimal</text>
+<text x="842" y="223" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="241" fill="#0f172a" font-weight="normal">genero *</text>
+<text x="655" y="241" fill="#64748b">Genero</text>
+<text x="842" y="241" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="259" fill="#0f172a" font-weight="normal">nivel *</text>
+<text x="655" y="259" fill="#64748b">Nivel</text>
+<text x="842" y="259" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="277" fill="#0f172a" font-weight="normal">categoriaId *</text>
+<text x="655" y="277" fill="#64748b">int</text>
+<text x="842" y="277" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end">FK→categorias · RESTRICT</text>
+<text x="500" y="295" fill="#0f172a" font-weight="normal">localId *</text>
+<text x="655" y="295" fill="#64748b">int</text>
+<text x="842" y="295" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end">FK→locais · RESTRICT</text>
+<text x="500" y="313" fill="#0f172a" font-weight="normal">organizadorId *</text>
+<text x="655" y="313" fill="#64748b">int</text>
+<text x="842" y="313" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end">FK→usuarios · RESTRICT</text>
+<text x="500" y="331" fill="#0f172a" font-weight="normal">status *</text>
+<text x="655" y="331" fill="#64748b">EventStatus</text>
+<text x="842" y="331" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="349" fill="#0f172a" font-weight="normal">motivoCancelamento</text>
+<text x="655" y="349" fill="#64748b">text</text>
+<text x="842" y="349" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="367" fill="#0f172a" font-weight="normal">canceladoEm</text>
+<text x="655" y="367" fill="#64748b">timestamp</text>
+<text x="842" y="367" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="385" fill="#0f172a" font-weight="normal">imagemUrl</text>
+<text x="655" y="385" fill="#64748b">text</text>
+<text x="842" y="385" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="403" fill="#0f172a" font-weight="normal">criadoEm *</text>
+<text x="655" y="403" fill="#64748b">timestamp</text>
+<text x="842" y="403" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="421" fill="#0f172a" font-weight="normal">atualizadoEm *</text>
+<text x="655" y="421" fill="#64748b">timestamp</text>
+<text x="842" y="421" fill="#dc2626" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<rect x="940" y="40" width="360" height="282" rx="6" fill="#fff" stroke="#059669" stroke-width="2"/>
+<path d="M940,66 v-20 a6,6 0 0 1 6,-6 h348 a6,6 0 0 1 6,6 v20 z" fill="#059669"/>
+<text x="950" y="58" fill="#fff" font-weight="bold" font-size="13">locais</text>
+<text x="950" y="79" fill="#0f172a" font-weight="bold">id *</text>
+<text x="1105" y="79" fill="#64748b">int</text>
+<text x="1292" y="79" fill="#059669" font-size="9.5" font-weight="bold" text-anchor="end">PK</text>
+<text x="950" y="97" fill="#0f172a" font-weight="normal">nome *</text>
+<text x="1105" y="97" fill="#64748b">text</text>
+<text x="1292" y="97" fill="#059669" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="115" fill="#0f172a" font-weight="normal">endereco *</text>
+<text x="1105" y="115" fill="#64748b">text</text>
+<text x="1292" y="115" fill="#059669" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="133" fill="#0f172a" font-weight="normal">bairro</text>
+<text x="1105" y="133" fill="#64748b">text</text>
+<text x="1292" y="133" fill="#059669" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="151" fill="#0f172a" font-weight="normal">cidade *</text>
+<text x="1105" y="151" fill="#64748b">text</text>
+<text x="1292" y="151" fill="#059669" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="169" fill="#0f172a" font-weight="normal">cep *</text>
+<text x="1105" y="169" fill="#64748b">text</text>
+<text x="1292" y="169" fill="#059669" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="187" fill="#0f172a" font-weight="normal">capacidade</text>
+<text x="1105" y="187" fill="#64748b">int</text>
+<text x="1292" y="187" fill="#059669" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="205" fill="#0f172a" font-weight="normal">tipo *</text>
+<text x="1105" y="205" fill="#64748b">text</text>
+<text x="1292" y="205" fill="#059669" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="223" fill="#0f172a" font-weight="normal">comodidades</text>
+<text x="1105" y="223" fill="#64748b">text[]</text>
+<text x="1292" y="223" fill="#059669" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="241" fill="#0f172a" font-weight="normal">fotoUrl</text>
+<text x="1105" y="241" fill="#64748b">text</text>
+<text x="1292" y="241" fill="#059669" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="259" fill="#0f172a" font-weight="normal">precoHora</text>
+<text x="1105" y="259" fill="#64748b">decimal</text>
+<text x="1292" y="259" fill="#059669" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="277" fill="#0f172a" font-weight="normal">ativo *</text>
+<text x="1105" y="277" fill="#64748b">boolean</text>
+<text x="1292" y="277" fill="#059669" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="295" fill="#0f172a" font-weight="normal">criadoEm *</text>
+<text x="1105" y="295" fill="#64748b">timestamp</text>
+<text x="1292" y="295" fill="#059669" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="313" fill="#0f172a" font-weight="normal">atualizadoEm *</text>
+<text x="1105" y="313" fill="#64748b">timestamp</text>
+<text x="1292" y="313" fill="#059669" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<rect x="40" y="489" width="360" height="264" rx="6" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+<path d="M40,515 v-20 a6,6 0 0 1 6,-6 h348 a6,6 0 0 1 6,6 v20 z" fill="#2563eb"/>
+<text x="50" y="507" fill="#fff" font-weight="bold" font-size="13">usuarios</text>
+<text x="50" y="528" fill="#0f172a" font-weight="bold">id *</text>
+<text x="205" y="528" fill="#64748b">int</text>
+<text x="392" y="528" fill="#2563eb" font-size="9.5" font-weight="bold" text-anchor="end">PK</text>
+<text x="50" y="546" fill="#0f172a" font-weight="normal">nome *</text>
+<text x="205" y="546" fill="#64748b">text</text>
+<text x="392" y="546" fill="#2563eb" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="564" fill="#0f172a" font-weight="normal">email *</text>
+<text x="205" y="564" fill="#64748b">text</text>
+<text x="392" y="564" fill="#2563eb" font-size="9.5" font-weight="bold" text-anchor="end">UK</text>
+<text x="50" y="582" fill="#0f172a" font-weight="normal">senha *</text>
+<text x="205" y="582" fill="#64748b">text</text>
+<text x="392" y="582" fill="#2563eb" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="600" fill="#0f172a" font-weight="normal">telefone</text>
+<text x="205" y="600" fill="#64748b">text</text>
+<text x="392" y="600" fill="#2563eb" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="618" fill="#0f172a" font-weight="normal">papel *</text>
+<text x="205" y="618" fill="#64748b">Role</text>
+<text x="392" y="618" fill="#2563eb" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="636" fill="#0f172a" font-weight="normal">fotoUrl</text>
+<text x="205" y="636" fill="#64748b">text</text>
+<text x="392" y="636" fill="#2563eb" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="654" fill="#0f172a" font-weight="normal">bio</text>
+<text x="205" y="654" fill="#64748b">text</text>
+<text x="392" y="654" fill="#2563eb" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="672" fill="#0f172a" font-weight="normal">bairro</text>
+<text x="205" y="672" fill="#64748b">text</text>
+<text x="392" y="672" fill="#2563eb" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="690" fill="#0f172a" font-weight="normal">posicao</text>
+<text x="205" y="690" fill="#64748b">text</text>
+<text x="392" y="690" fill="#2563eb" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="708" fill="#0f172a" font-weight="normal">vinculo *</text>
+<text x="205" y="708" fill="#64748b">Vinculo</text>
+<text x="392" y="708" fill="#2563eb" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="726" fill="#0f172a" font-weight="normal">criadoEm *</text>
+<text x="205" y="726" fill="#64748b">timestamp</text>
+<text x="392" y="726" fill="#2563eb" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="744" fill="#0f172a" font-weight="normal">atualizadoEm *</text>
+<text x="205" y="744" fill="#64748b">timestamp</text>
+<text x="392" y="744" fill="#2563eb" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<rect x="490" y="489" width="360" height="228" rx="6" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+<path d="M490,515 v-20 a6,6 0 0 1 6,-6 h348 a6,6 0 0 1 6,6 v20 z" fill="#7c3aed"/>
+<text x="500" y="507" fill="#fff" font-weight="bold" font-size="13">inscricoes</text>
+<text x="500" y="528" fill="#0f172a" font-weight="bold">id *</text>
+<text x="655" y="528" fill="#64748b">int</text>
+<text x="842" y="528" fill="#7c3aed" font-size="9.5" font-weight="bold" text-anchor="end">PK</text>
+<text x="500" y="546" fill="#0f172a" font-weight="normal">eventoId *</text>
+<text x="655" y="546" fill="#64748b">int</text>
+<text x="842" y="546" fill="#7c3aed" font-size="9.5" font-weight="bold" text-anchor="end">FK→eventos · CASCADE</text>
+<text x="500" y="564" fill="#0f172a" font-weight="normal">usuarioId *</text>
+<text x="655" y="564" fill="#64748b">int</text>
+<text x="842" y="564" fill="#7c3aed" font-size="9.5" font-weight="bold" text-anchor="end">FK→usuarios · RESTRICT</text>
+<text x="500" y="582" fill="#0f172a" font-weight="normal">status *</text>
+<text x="655" y="582" fill="#64748b">InscricaoStatus</text>
+<text x="842" y="582" fill="#7c3aed" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="600" fill="#0f172a" font-weight="normal">origem *</text>
+<text x="655" y="600" fill="#64748b">OrigemInscricao</text>
+<text x="842" y="600" fill="#7c3aed" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="618" fill="#0f172a" font-weight="normal">dataInscricao *</text>
+<text x="655" y="618" fill="#64748b">timestamp</text>
+<text x="842" y="618" fill="#7c3aed" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="636" fill="#0f172a" font-weight="normal">checkinEm</text>
+<text x="655" y="636" fill="#64748b">timestamp</text>
+<text x="842" y="636" fill="#7c3aed" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="654" fill="#0f172a" font-weight="normal">canceladaEm</text>
+<text x="655" y="654" fill="#64748b">timestamp</text>
+<text x="842" y="654" fill="#7c3aed" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="672" fill="#0f172a" font-weight="normal">canceladaPorId</text>
+<text x="655" y="672" fill="#64748b">int</text>
+<text x="842" y="672" fill="#7c3aed" font-size="9.5" font-weight="bold" text-anchor="end">FK→usuarios · SET NULL</text>
+<text x="500" y="690" fill="#0f172a" font-weight="normal">observacao</text>
+<text x="655" y="690" fill="#64748b">text</text>
+<text x="842" y="690" fill="#7c3aed" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="708" fill="#0f172a" font-weight="normal">atualizadoEm *</text>
+<text x="655" y="708" fill="#64748b">timestamp</text>
+<text x="842" y="708" fill="#7c3aed" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<rect x="940" y="489" width="360" height="210" rx="6" fill="#fff" stroke="#ea580c" stroke-width="2"/>
+<path d="M940,515 v-20 a6,6 0 0 1 6,-6 h348 a6,6 0 0 1 6,6 v20 z" fill="#ea580c"/>
+<text x="950" y="507" fill="#fff" font-weight="bold" font-size="13">reservas</text>
+<text x="950" y="528" fill="#0f172a" font-weight="bold">id *</text>
+<text x="1105" y="528" fill="#64748b">int</text>
+<text x="1292" y="528" fill="#ea580c" font-size="9.5" font-weight="bold" text-anchor="end">PK</text>
+<text x="950" y="546" fill="#0f172a" font-weight="normal">localId *</text>
+<text x="1105" y="546" fill="#64748b">int</text>
+<text x="1292" y="546" fill="#ea580c" font-size="9.5" font-weight="bold" text-anchor="end">FK→locais · RESTRICT</text>
+<text x="950" y="564" fill="#0f172a" font-weight="normal">usuarioId *</text>
+<text x="1105" y="564" fill="#64748b">int</text>
+<text x="1292" y="564" fill="#ea580c" font-size="9.5" font-weight="bold" text-anchor="end">FK→usuarios · RESTRICT</text>
+<text x="950" y="582" fill="#0f172a" font-weight="normal">dataHoraInicio *</text>
+<text x="1105" y="582" fill="#64748b">timestamp</text>
+<text x="1292" y="582" fill="#ea580c" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="600" fill="#0f172a" font-weight="normal">dataHoraFim *</text>
+<text x="1105" y="600" fill="#64748b">timestamp</text>
+<text x="1292" y="600" fill="#ea580c" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="618" fill="#0f172a" font-weight="normal">valorTotal *</text>
+<text x="1105" y="618" fill="#64748b">decimal</text>
+<text x="1292" y="618" fill="#ea580c" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="636" fill="#0f172a" font-weight="normal">status *</text>
+<text x="1105" y="636" fill="#64748b">ReservaStatus</text>
+<text x="1292" y="636" fill="#ea580c" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="654" fill="#0f172a" font-weight="normal">observacao</text>
+<text x="1105" y="654" fill="#64748b">text</text>
+<text x="1292" y="654" fill="#ea580c" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="672" fill="#0f172a" font-weight="normal">criadoEm *</text>
+<text x="1105" y="672" fill="#64748b">timestamp</text>
+<text x="1292" y="672" fill="#ea580c" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="690" fill="#0f172a" font-weight="normal">atualizadoEm *</text>
+<text x="1105" y="690" fill="#64748b">timestamp</text>
+<text x="1292" y="690" fill="#ea580c" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<rect x="40" y="812" width="360" height="174" rx="6" fill="#fff" stroke="#475569" stroke-width="2"/>
+<path d="M40,838 v-20 a6,6 0 0 1 6,-6 h348 a6,6 0 0 1 6,6 v20 z" fill="#475569"/>
+<text x="50" y="830" fill="#fff" font-weight="bold" font-size="13">notificacoes</text>
+<text x="50" y="851" fill="#0f172a" font-weight="bold">id *</text>
+<text x="205" y="851" fill="#64748b">int</text>
+<text x="392" y="851" fill="#475569" font-size="9.5" font-weight="bold" text-anchor="end">PK</text>
+<text x="50" y="869" fill="#0f172a" font-weight="normal">usuarioId *</text>
+<text x="205" y="869" fill="#64748b">int</text>
+<text x="392" y="869" fill="#475569" font-size="9.5" font-weight="bold" text-anchor="end">FK→usuarios · CASCADE</text>
+<text x="50" y="887" fill="#0f172a" font-weight="normal">eventoId</text>
+<text x="205" y="887" fill="#64748b">int</text>
+<text x="392" y="887" fill="#475569" font-size="9.5" font-weight="bold" text-anchor="end">FK→eventos · SET NULL</text>
+<text x="50" y="905" fill="#0f172a" font-weight="normal">tipo *</text>
+<text x="205" y="905" fill="#64748b">TipoNotificacao</text>
+<text x="392" y="905" fill="#475569" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="923" fill="#0f172a" font-weight="normal">titulo *</text>
+<text x="205" y="923" fill="#64748b">text</text>
+<text x="392" y="923" fill="#475569" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="941" fill="#0f172a" font-weight="normal">mensagem *</text>
+<text x="205" y="941" fill="#64748b">text</text>
+<text x="392" y="941" fill="#475569" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="959" fill="#0f172a" font-weight="normal">lidaEm</text>
+<text x="205" y="959" fill="#64748b">timestamp</text>
+<text x="392" y="959" fill="#475569" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="50" y="977" fill="#0f172a" font-weight="normal">criadoEm *</text>
+<text x="205" y="977" fill="#64748b">timestamp</text>
+<text x="392" y="977" fill="#475569" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<rect x="490" y="812" width="360" height="156" rx="6" fill="#fff" stroke="#db2777" stroke-width="2"/>
+<path d="M490,838 v-20 a6,6 0 0 1 6,-6 h348 a6,6 0 0 1 6,6 v20 z" fill="#db2777"/>
+<text x="500" y="830" fill="#fff" font-weight="bold" font-size="13">avaliacoes</text>
+<text x="500" y="851" fill="#0f172a" font-weight="bold">id *</text>
+<text x="655" y="851" fill="#64748b">int</text>
+<text x="842" y="851" fill="#db2777" font-size="9.5" font-weight="bold" text-anchor="end">PK</text>
+<text x="500" y="869" fill="#0f172a" font-weight="normal">eventoId *</text>
+<text x="655" y="869" fill="#64748b">int</text>
+<text x="842" y="869" fill="#db2777" font-size="9.5" font-weight="bold" text-anchor="end">FK→eventos · CASCADE</text>
+<text x="500" y="887" fill="#0f172a" font-weight="normal">usuarioId *</text>
+<text x="655" y="887" fill="#64748b">int</text>
+<text x="842" y="887" fill="#db2777" font-size="9.5" font-weight="bold" text-anchor="end">FK→usuarios · RESTRICT</text>
+<text x="500" y="905" fill="#0f172a" font-weight="normal">nota *</text>
+<text x="655" y="905" fill="#64748b">int</text>
+<text x="842" y="905" fill="#db2777" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="923" fill="#0f172a" font-weight="normal">comentario</text>
+<text x="655" y="923" fill="#64748b">text</text>
+<text x="842" y="923" fill="#db2777" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="941" fill="#0f172a" font-weight="normal">criadoEm *</text>
+<text x="655" y="941" fill="#64748b">timestamp</text>
+<text x="842" y="941" fill="#db2777" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="500" y="959" fill="#0f172a" font-weight="normal">atualizadoEm *</text>
+<text x="655" y="959" fill="#64748b">timestamp</text>
+<text x="842" y="959" fill="#db2777" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<rect x="940" y="812" width="360" height="138" rx="6" fill="#fff" stroke="#0891b2" stroke-width="2"/>
+<path d="M940,838 v-20 a6,6 0 0 1 6,-6 h348 a6,6 0 0 1 6,6 v20 z" fill="#0891b2"/>
+<text x="950" y="830" fill="#fff" font-weight="bold" font-size="13">lista_espera</text>
+<text x="950" y="851" fill="#0f172a" font-weight="bold">id *</text>
+<text x="1105" y="851" fill="#64748b">int</text>
+<text x="1292" y="851" fill="#0891b2" font-size="9.5" font-weight="bold" text-anchor="end">PK</text>
+<text x="950" y="869" fill="#0f172a" font-weight="normal">eventoId *</text>
+<text x="1105" y="869" fill="#64748b">int</text>
+<text x="1292" y="869" fill="#0891b2" font-size="9.5" font-weight="bold" text-anchor="end">FK→eventos · CASCADE</text>
+<text x="950" y="887" fill="#0f172a" font-weight="normal">usuarioId *</text>
+<text x="1105" y="887" fill="#64748b">int</text>
+<text x="1292" y="887" fill="#0891b2" font-size="9.5" font-weight="bold" text-anchor="end">FK→usuarios · RESTRICT</text>
+<text x="950" y="905" fill="#0f172a" font-weight="normal">posicao *</text>
+<text x="1105" y="905" fill="#64748b">int</text>
+<text x="1292" y="905" fill="#0891b2" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="923" fill="#0f172a" font-weight="normal">dataEntrada *</text>
+<text x="1105" y="923" fill="#64748b">timestamp</text>
+<text x="1292" y="923" fill="#0891b2" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="950" y="941" fill="#0f172a" font-weight="normal">notificadoEm</text>
+<text x="1105" y="941" fill="#64748b">timestamp</text>
+<text x="1292" y="941" fill="#0891b2" font-size="9.5" font-weight="bold" text-anchor="end"></text>
+<text x="40" y="1008" font-size="10" fill="#475569">* = NOT NULL · PK chave primária · FK→tabela · regra ON DELETE (ponto cheio = coluna FK, ponto vazio = id referenciado) · UK única. Também há UNIQUE (eventoId, usuarioId) em inscrições, avaliações e lista de espera.</text>
+</svg>

@@ -5,8 +5,9 @@ import { z } from 'zod';
 export const categoriaSchema = z.object({
   nome: z.string().min(3),
   descricao: z.string().optional(),
-  cor: z.string().default('#3B82F6'),
+  cor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Use uma cor hexadecimal, ex.: #3B82F6').default('#3B82F6'),
   icone: z.string().default('sport'),
+  imagemUrl: z.string().url().optional(),
   ativo: z.boolean().default(true),
 });
 

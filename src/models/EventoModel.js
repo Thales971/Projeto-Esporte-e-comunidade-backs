@@ -410,10 +410,10 @@ export default class EventoModel {
     if (vagas === 'lotados') where.vagasDisponiveis = 0;
     if (vagasMin !== undefined) where.vagasDisponiveis = { gte: vagasMin };
 
-    if (gratuito === 'true') condicoes.push({ OR: [{ preco: 0 }, { preco: null }] });
+    if (gratuito === 'true') condicoes.push({ preco: 0 });
     if (gratuito === 'false') condicoes.push({ preco: { gt: 0 } });
     if (precoMin !== undefined) condicoes.push({ preco: { gte: precoMin } });
-    if (precoMax !== undefined) condicoes.push({ OR: [{ preco: { lte: precoMax } }, { preco: null }] });
+    if (precoMax !== undefined) condicoes.push({ preco: { lte: precoMax } });
 
     // Busca por título, descrição, organizador ou local (campo de busca do Figma)
     if (q) {

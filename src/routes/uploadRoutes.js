@@ -73,6 +73,38 @@ router.post('/locais/:id', authenticate, authorize('ORGANIZADOR'), receberImagem
 
 /**
  * @swagger
+ * /uploads/categorias/{id}:
+ *   post:
+ *     summary: Envia a imagem de capa de uma categoria/modalidade
+ *     tags: [Uploads]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: integer }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required: [imagem]
+ *             properties:
+ *               imagem: { type: string, format: binary }
+ *     responses:
+ *       200: { description: Imagem salva; devolve a URL pública e a categoria atualizada }
+ *       400: { description: Arquivo ausente, inválido ou de tipo não permitido }
+ *       401: { description: Sem token }
+ *       403: { description: Apenas organizadores }
+ *       404: { description: Categoria não encontrada }
+ *       413: { description: Arquivo maior que 5 MB }
+ */
+router.post('/categorias/:id', authenticate, authorize('ORGANIZADOR'), receberImagem, controller.imagemCategoria);
+
+/**
+ * @swagger
  * /uploads/perfil:
  *   post:
  *     summary: Enviar foto de perfil do usuário logado
@@ -91,6 +123,7 @@ router.post('/locais/:id', authenticate, authorize('ORGANIZADOR'), receberImagem
  *       400: { description: Arquivo ausente ou inválido }
  *       401: { description: Token não fornecido ou inválido }
  */
+
 router.post('/perfil', authenticate, receberImagem, controller.fotoPerfil);
 
 export default router;

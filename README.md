@@ -106,7 +106,7 @@ Todos os usuários fictícios usam a senha `senha123`.
 | Rodrigo Silva | rodrigo@esporte.com | PARTICIPANTE | Inscrito no vôlei lotado (cancele para promover a fila) |
 | Mariana Costa | mariana@esporte.com | PARTICIPANTE | 1ª da fila do vôlei (recebe a notificação) |
 
-O seed cria 5 modalidades, 3 quadras, 16 usuários e 4 eventos: futebol com check-ins, beach tennis com vagas, vôlei **lotado com 3 na fila** e um basquete já finalizado com avaliações.
+O seed cria uma base completa e realista (pt-BR, região de Campinas/Valinhos/Vinhedo): 15 modalidades, 17 locais, 44 usuários (4 organizadores e 40 atletas), 50 eventos (ativos, lotados com fila, finalizados e cancelados), ~420 inscrições com check-ins, avaliações, reservas e notificações, todos com imagem (fotos de licença livre e avatares ilustrados no Supabase Storage). Os usuários e senhas originais são preservados e o seed é idempotente (pode rodar várias vezes sem duplicar). Para popular o banco de um deploy uma única vez, defina `SEED_COMPLETAR=true` (o script `prestart` roda o seed antes de `npm start`) e depois volte para `false`.
 
 **Importante:** o cadastro público cria contas com o papel `PARTICIPANTE`. Contas de `ORGANIZADOR` são criadas por um processo controlado, como o seed.
 
@@ -212,6 +212,7 @@ Envio em `multipart/form-data`, campo **`imagem`** (JPG, PNG, WEBP ou GIF, até 
 
 - `POST /api/uploads/eventos/:id` - Capa do evento (organizador dono) → atualiza `imagemUrl`
 - `POST /api/uploads/locais/:id` - Foto do local (organizador) → atualiza `fotoUrl`
+- `POST /api/uploads/categorias/:id` - Imagem de capa da modalidade (organizador) → atualiza `imagemUrl`
 - `POST /api/uploads/perfil` - Foto de perfil do usuário logado → atualiza `fotoUrl`
 
 ### Dashboard (organizador)
@@ -224,7 +225,7 @@ Envio em `multipart/form-data`, campo **`imagem`** (JPG, PNG, WEBP ou GIF, até 
 | ID | Regra | Onde é garantida |
 |----|-------|------------------|
 | RN01 | Somente eventos ativos e futuros aceitam inscrições. | API |
-| RN02 | Sem vagas, o atleta entra na lista de espera com a próxima posição. | API (transação) |
+| RN02 | Sem vagas, o atleta entra na lista de espera com a próxima posição (única por evento). | API (transação) + `UNIQUE (eventoId, posicao)` |
 | RN03 | Um atleta não pode ter duas inscrições ativas no mesmo evento. | API + `UNIQUE` no banco |
 | RN04 | O organizador só edita, cancela, exclui, faz check-in e vê inscritos dos **próprios** eventos. | API |
 | RN05 | Ao cancelar uma inscrição, o 1º da fila é promovido e notificado; sem fila, a vaga é liberada. | API (transação) |
@@ -233,7 +234,7 @@ Envio em `multipart/form-data`, campo **`imagem`** (JPG, PNG, WEBP ou GIF, até 
 | RN08 | Não é possível excluir evento com inscrições ativas (deve ser cancelado). | API |
 | RN09 | Eventos não podem ser criados ou atualizados com data no passado. | API |
 | RN10 | Cada usuário só altera ou exclui a própria conta. | API |
-| RN11 | O mesmo local não pode ter dois eventos em horários que se sobreponham. | API |
+| RN11 | O mesmo local não pode ter dois eventos em horários que se sobreponham. | API + `EXCLUDE` (GiST) no banco |
 | RN12 | Cancelar um evento cancela todas as inscrições confirmadas, esvazia a fila e notifica os atletas. | API (transação) |
 | RN13 | Eventos cancelados ou finalizados não podem ser editados nem receber inscrições. | API |
 | RN14 | Vagas disponíveis ficam sempre entre 0 e o total de vagas. | API + `CHECK` no banco |
@@ -241,6 +242,12 @@ Envio em `multipart/form-data`, campo **`imagem`** (JPG, PNG, WEBP ou GIF, até 
 | RN16 | Não é possível cancelar a inscrição depois que o evento começou. | API |
 | RN17 | O check-in abre 1 hora antes do início e fecha no fim do evento. | API |
 | RN18 | O evento não pode ter mais vagas do que a capacidade do local. | API |
+
+### Modelo de dados e imagens
+
+- Diagrama do modelo de dados (DER) e regras garantidas pelo banco (UNIQUE, CHECK, EXCLUDE, ON DELETE, índices, gatilhos de `atualizadoEm`, RLS): [`docs/DER.md`](docs/DER.md)
+- Origem, autor e licença de cada foto: [`docs/creditos-imagens.md`](docs/creditos-imagens.md)
+- Conferência das regras no banco por SQL: `scripts/verificar-regras.sql`
 
 ## 🔒 Segurança e robustez
 

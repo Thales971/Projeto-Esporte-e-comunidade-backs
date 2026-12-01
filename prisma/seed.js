@@ -1,5 +1,6 @@
 import { prisma } from '../src/lib/services/prismaClient.js';
 import bcrypt from 'bcryptjs';
+import { complementar } from './seed-complemento.js';
 
 // Dados FICTÍCIOS para a demonstração na feira (espelham as telas do Figma).
 // Pode ser executado várias vezes: o que já existe não é duplicado nem apagado.
@@ -227,12 +228,12 @@ async function main() {
     inscritos: [a.rodrigo, a.bruno, a.gabriel, a.pedro, a.diego],
   });
 
+  await complementar({ senhaHash, lucas, atletas });
+
   console.log('Seed concluído com sucesso!');
   console.log('Usuários de demonstração (senha: senha123):');
-  console.log('  Organizador: lucas@esporte.com');
-  console.log('  Atleta:      rodrigo@esporte.com (inscrito no vôlei lotado)');
-  console.log('  Atleta:      mariana@esporte.com (1ª da fila do vôlei)');
-  console.log('  Mais eventos adicionados: Tênis de Mesa, Corrida, Futsal');
+  console.log('  Organizadores: lucas@esporte.com, patricia@esporte.com, marcos@esporte.com, renata@esporte.com');
+  console.log('  Atletas:       rodrigo@esporte.com (vôlei lotado), mariana@esporte.com (1ª da fila do vôlei), rafael@esporte.com (avaliações)');
 }
 
 main()
