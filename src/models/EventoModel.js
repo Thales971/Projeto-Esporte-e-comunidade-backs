@@ -37,6 +37,9 @@ export const cancelamentoSchema = z.object({
 export const filtrosEventoSchema = z.object({
   q: z.string().optional(),
   categoria: z.coerce.number().int().positive().optional(),
+  // Várias modalidades de uma vez: ?categorias=1,3,5
+  categorias: z.string().regex(/^\d+(,\d+)*$/, 'Use IDs separados por vírgula (ex.: 1,3)').optional(),
+  cidade: z.string().optional(),
   local: z.coerce.number().int().positive().optional(),
   organizador: z.coerce.number().int().positive().optional(),
   bairro: z.string().optional(),
@@ -45,16 +48,21 @@ export const filtrosEventoSchema = z.object({
   nivel: z.enum(['LIVRE', 'INICIANTE', 'INTERMEDIARIO', 'AVANCADO']).optional(),
   genero: z.enum(['MISTO', 'FEMININO', 'MASCULINO']).optional(),
   status: z.enum(['ATIVO', 'CANCELADO', 'FINALIZADO']).optional(),
-  periodo: z.enum(['futuros', 'passados']).optional(),
+  periodo: z.enum(['futuros', 'passados', 'hoje', 'semana']).optional(),
   dataInicio: dataValida.optional(),
   dataFim: dataValida.optional(),
+  precoMin: z.coerce.number().nonnegative().optional(),
   precoMax: z.coerce.number().nonnegative().optional(),
+  vagasMin: z.coerce.number().int().positive().optional(),
   gratuito: z.enum(['true', 'false']).optional(),
-  ordenar: z.enum(['data', 'recentes', 'vagas', 'preco']).default('data'),
+  ordenar: z.enum(['data', 'recentes', 'vagas', 'preco', 'preco_desc', 'populares', 'titulo']).default('data'),
   ...paginacaoCampos,
 }).refine(
   (filtros) => !filtros.dataInicio || !filtros.dataFim || filtros.dataInicio <= filtros.dataFim,
   { message: 'dataInicio deve ser anterior ou igual a dataFim', path: ['dataFim'] }
+).refine(
+  (filtros) => filtros.precoMin === undefined || filtros.precoMax === undefined || filtros.precoMin <= filtros.precoMax,
+  { message: 'precoMin deve ser menor ou igual a precoMax', path: ['precoMax'] }
 );
 
 // Ordenações aceitas em ?ordenar= (o id desempata para a paginação ficar estável)
@@ -63,6 +71,9 @@ const ORDENACOES = {
   recentes: [{ criadoEm: 'desc' }, { id: 'desc' }],
   vagas: [{ vagasDisponiveis: 'desc' }, { dataHora: 'asc' }],
   preco: [{ preco: 'asc' }, { dataHora: 'asc' }],
+  preco_desc: [{ preco: 'desc' }, { dataHora: 'asc' }],
+  populares: [{ inscricoes: { _count: 'desc' } }, { dataHora: 'asc' }],
+  titulo: [{ titulo: 'asc' }, { id: 'asc' }],
 };
 
 const calcularFim = (dataHora, duracaoMin) =>
@@ -359,21 +370,25 @@ export default class EventoModel {
 
   static async buscarTodos(filtros = {}) {
     const {
-      q, categoria, local, organizador, bairro, data, vagas, nivel, genero, status,
-      periodo, dataInicio, dataFim, precoMax, gratuito, ordenar = 'data', page, limit,
+      q, categoria, categorias, cidade, local, organizador, bairro, data, vagas, nivel, genero, status,
+      periodo, dataInicio, dataFim, precoMin, precoMax, vagasMin, gratuito, ordenar = 'data', page, limit,
     } = filtros;
     const where = {};
     const condicoes = [];
 
     if (categoria) where.categoriaId = categoria;
+    if (categorias) where.categoriaId = { in: categorias.split(',').map(Number) };
     if (local) where.localId = local;
     if (organizador) where.organizadorId = organizador;
     if (status) where.status = status;
     if (nivel) where.nivel = nivel;
     if (genero) where.genero = genero;
 
-    if (bairro) {
-      where.local = { bairro: { contains: bairro, mode: 'insensitive' } };
+    if (bairro || cidade) {
+      where.local = {
+        ...(bairro && { bairro: { contains: bairro, mode: 'insensitive' } }),
+        ...(cidade && { cidade: { contains: cidade, mode: 'insensitive' } }),
+      };
     }
 
     // Filtros de data podem ser combinados (cada um vira uma condição do AND)
@@ -382,12 +397,22 @@ export default class EventoModel {
     if (dataFim) condicoes.push({ dataHora: { lt: fimDoDia(dataFim) } });
     if (periodo === 'futuros') condicoes.push({ dataHora: { gt: new Date() } });
     if (periodo === 'passados') condicoes.push({ dataHora: { lte: new Date() } });
+    if (periodo === 'hoje') {
+      const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+      condicoes.push({ dataHora: { gte: inicioDoDia(hoje), lt: fimDoDia(hoje) } });
+    }
+    if (periodo === 'semana') {
+      const agora = new Date();
+      condicoes.push({ dataHora: { gte: agora, lt: new Date(agora.getTime() + 7 * 24 * 60 * 60 * 1000) } });
+    }
 
     if (vagas === 'com_vagas') where.vagasDisponiveis = { gt: 0 };
     if (vagas === 'lotados') where.vagasDisponiveis = 0;
+    if (vagasMin !== undefined) where.vagasDisponiveis = { gte: vagasMin };
 
     if (gratuito === 'true') condicoes.push({ OR: [{ preco: 0 }, { preco: null }] });
     if (gratuito === 'false') condicoes.push({ preco: { gt: 0 } });
+    if (precoMin !== undefined) condicoes.push({ preco: { gte: precoMin } });
     if (precoMax !== undefined) condicoes.push({ OR: [{ preco: { lte: precoMax } }, { preco: null }] });
 
     // Busca por título, descrição, organizador ou local (campo de busca do Figma)

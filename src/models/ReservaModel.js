@@ -14,6 +14,11 @@ export const reservaSchema = z.object({
   { message: 'O horário final deve ser posterior ao inicial' }
 );
 
+export const filtrosReservaSchema = z.object({
+  status: z.enum(['PENDENTE', 'CONFIRMADA', 'CANCELADA']).optional(),
+  periodo: z.enum(['proximas', 'passadas']).optional(),
+}).strict();
+
 const calcularFimEvento = (evento) =>
   new Date(evento.dataHora.getTime() + evento.duracaoMin * MINUTO);
 
@@ -109,9 +114,14 @@ export default class ReservaModel {
   }
 
   // Listar reservas do usuário
-  static async buscarPorUsuario(usuarioId) {
+  static async buscarPorUsuario(usuarioId, { status, periodo } = {}) {
+    const where = { usuarioId };
+    if (status) where.status = status;
+    if (periodo === 'proximas') where.dataHoraInicio = { gt: new Date() };
+    if (periodo === 'passadas') where.dataHoraInicio = { lte: new Date() };
+
     return prisma.reserva.findMany({
-      where: { usuarioId },
+      where,
       include: { local: true },
       orderBy: { dataHoraInicio: 'asc' },
     });
