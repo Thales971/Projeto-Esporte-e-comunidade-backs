@@ -75,7 +75,7 @@ model Usuario {
   posicao      String?
   vinculo      Vinculo  @default(AVULSO)
   criadoEm     DateTime @default(now())
-  atualizadoEm DateTime @updatedAt
+  atualizadoEm DateTime @default(now()) @updatedAt
 
   eventos              Evento[]
   inscricoes           Inscricao[]   @relation("InscricoesDoUsuario")
@@ -85,6 +85,7 @@ model Usuario {
   notificacoes         Notificacao[]
   reservas             Reserva[]
 
+  @@index([papel])
   @@map("usuarios")
 }
 
@@ -95,9 +96,11 @@ model Categoria {
   descricao String?
   cor       String   @default("#3B82F6")
   icone     String   @default("sport")
-  ativo     Boolean  @default(true)
-  criadoEm  DateTime @default(now())
-  eventos   Evento[]
+  imagemUrl    String?
+  ativo        Boolean  @default(true)
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @default(now()) @updatedAt
+  eventos      Evento[]
 
   @@map("categorias")
 }
@@ -115,12 +118,15 @@ model Local {
   comodidades String[] @default([])
   fotoUrl     String?
   precoHora   Decimal? @db.Decimal(10, 2)
-  ativo       Boolean  @default(true)
-  criadoEm    DateTime @default(now())
-  
+  ativo        Boolean  @default(true)
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @default(now()) @updatedAt
+
   eventos     Evento[]
   reservas    Reserva[]
 
+  @@index([cidade, bairro])
+  @@index([comodidades], type: Gin)
   @@map("locais")
 }
 
@@ -133,7 +139,7 @@ model Evento {
   duracaoMin         Int         @default(60)
   vagasTotal         Int
   vagasDisponiveis   Int
-  preco              Decimal?    @default(0) @db.Decimal(10, 2)
+  preco              Decimal     @default(0) @db.Decimal(10, 2)
   genero             Genero      @default(MISTO)
   nivel              Nivel       @default(LIVRE)
   categoriaId        Int
@@ -144,7 +150,7 @@ model Evento {
   canceladoEm        DateTime?
   imagemUrl          String?
   criadoEm           DateTime    @default(now())
-  atualizadoEm       DateTime    @updatedAt
+  atualizadoEm       DateTime    @default(now()) @updatedAt
 
   categoria    Categoria     @relation(fields: [categoriaId], references: [id])
   local        Local         @relation(fields: [localId], references: [id])
@@ -156,6 +162,9 @@ model Evento {
 
   @@index([localId, dataHora])
   @@index([dataHora])
+  @@index([categoriaId])
+  @@index([organizadorId])
+  @@index([status, dataHora])
   @@map("eventos")
 }
 
@@ -170,12 +179,16 @@ model Inscricao {
   canceladaEm    DateTime?
   canceladaPorId Int?
   observacao     String?
+  atualizadoEm   DateTime        @default(now()) @updatedAt
 
   evento       Evento   @relation(fields: [eventoId], references: [id], onDelete: Cascade)
   usuario      Usuario  @relation("InscricoesDoUsuario", fields: [usuarioId], references: [id])
   canceladaPor Usuario? @relation("InscricoesCanceladasPor", fields: [canceladaPorId], references: [id], onDelete: SetNull)
 
   @@unique([eventoId, usuarioId])
+  @@index([usuarioId])
+  @@index([eventoId, status])
+  @@index([canceladaPorId])
   @@map("inscricoes")
 }
 
@@ -184,12 +197,14 @@ model Avaliacao {
   eventoId   Int
   usuarioId  Int
   nota       Int
-  comentario String?
-  criadoEm   DateTime @default(now())
-  evento     Evento   @relation(fields: [eventoId], references: [id], onDelete: Cascade)
-  usuario    Usuario  @relation(fields: [usuarioId], references: [id])
+  comentario   String?
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @default(now()) @updatedAt
+  evento       Evento   @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  usuario      Usuario  @relation(fields: [usuarioId], references: [id])
 
   @@unique([eventoId, usuarioId])
+  @@index([usuarioId])
   @@map("avaliacoes")
 }
 
@@ -204,6 +219,8 @@ model ListaEspera {
   usuario      Usuario   @relation(fields: [usuarioId], references: [id])
 
   @@unique([eventoId, usuarioId])
+  @@index([usuarioId])
+  // + UNIQUE ("eventoId", "posicao") DEFERRABLE, criada na migration 3_robustez
   @@map("lista_espera")
 }
 
@@ -221,6 +238,7 @@ model Notificacao {
   evento    Evento?         @relation(fields: [eventoId], references: [id], onDelete: SetNull)
 
   @@index([usuarioId, lidaEm])
+  @@index([eventoId])
   @@map("notificacoes")
 }
 
@@ -234,12 +252,13 @@ model Reserva {
   status         ReservaStatus @default(PENDENTE)
   observacao     String?
   criadoEm       DateTime      @default(now())
-  atualizadoEm   DateTime     @updatedAt
+  atualizadoEm   DateTime      @default(now()) @updatedAt
 
   local   Local   @relation(fields: [localId], references: [id])
   usuario Usuario @relation(fields: [usuarioId], references: [id])
 
   @@index([localId, dataHoraInicio, dataHoraFim])
-  @@index([usuarioId])
+  @@index([usuarioId, status])
+  // + EXCLUDE (sem horários sobrepostos na mesma quadra), criada na migration 3_robustez
   @@map("reservas")
 }

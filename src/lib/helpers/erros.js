@@ -14,6 +14,12 @@ export const obterId = (valor) => {
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 };
 
+// Código do Postgres por trás de um erro do Prisma (ex.: 23P01 = sobreposição de horário)
+const codigoPostgres = (error) => error?.meta?.driverAdapterError?.cause?.originalCode
+  || error?.cause?.originalCode
+  || error?.meta?.code
+  || (String(error?.message).match(/\b(23P01|23514)\b/) || [])[1];
+
 // Tratamento padronizado dos erros usado por todos os controllers
 export const tratarErro = (res, error, operacao, mensagens = {}) => {
   if (error instanceof z.ZodError) {
@@ -46,6 +52,15 @@ export const tratarErro = (res, error, operacao, mensagens = {}) => {
     return res.status(409).json({
       error: mensagens.vinculado || 'Não é possível realizar esta operação devido a registros vinculados',
     });
+  }
+
+  // Restrições do banco (rede de segurança caso duas requisições cheguem juntas)
+  const codigo = codigoPostgres(error);
+  if (codigo === '23P01' || /sobreposicao/.test(String(error?.message))) {
+    return res.status(409).json({ error: 'Horário indisponível: já existe outro agendamento neste local' });
+  }
+  if (codigo === '23514') {
+    return res.status(400).json({ error: 'Dados violam uma regra do sistema' });
   }
 
   console.error(`Erro ao ${operacao}:`, error);

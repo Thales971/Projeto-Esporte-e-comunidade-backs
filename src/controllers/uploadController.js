@@ -36,6 +36,29 @@ export const imagemEvento = async (req, res) => {
   }
 };
 
+// Imagem de capa da modalidade/categoria (organizador)
+export const imagemCategoria = async (req, res) => {
+  const id = obterId(req.params.id);
+  if (!id) return res.status(400).json({ error: 'ID de categoria inválido' });
+
+  try {
+    const categoria = await prisma.categoria.findUnique({ where: { id }, select: { id: true } });
+    if (!categoria) return res.status(404).json({ error: 'Categoria não encontrada' });
+    if (!exigirArquivo(req, res)) return undefined;
+
+    const imagem = await salvarImagem(req.file, 'categorias', `categoria-${id}`);
+    const atualizado = await prisma.categoria.update({
+      where: { id },
+      data: { imagemUrl: imagem.url },
+      select: { id: true, nome: true, imagemUrl: true },
+    });
+
+    return res.json({ message: 'Imagem da categoria atualizada', data: { ...imagem, categoria: atualizado } });
+  } catch (error) {
+    return tratarErro(res, error, 'enviar imagem da categoria');
+  }
+};
+
 // Foto do local/quadra (organizador)
 export const fotoLocal = async (req, res) => {
   const id = obterId(req.params.id);
