@@ -290,7 +290,7 @@ Depois de configurar a chave secreta no Render, remova a policy: `drop policy "a
 
 - `docs/postman/` — coleção Postman v2.1 com todas as rotas, exemplos de resposta reais e ambientes Local/Produção.
 - `docs/relatorio-testes/` — PDF com a documentação das rotas e o resultado da bateria de testes executada contra o Supabase real.
-- `scripts/testes-api/run-tests.mjs` — script que executa a bateria (`BASE_URL=https://.../api node scripts/testes-api/run-tests.mjs saida.json`).
+- `scripts/testes-api/run-tests.mjs` — script que executa a bateria (`BASE_URL=https://.../api TESTAR_UPLOAD=1 node scripts/testes-api/run-tests.mjs saida.json`). Resultado real de 01/12/2026 em produção: 168/168 casos aprovados (`scripts/testes-api/resultados/`).
 
 ## 📄 Documentação Adicional
 
