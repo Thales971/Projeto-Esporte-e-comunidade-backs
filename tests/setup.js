@@ -7,6 +7,7 @@ export async function limparBanco() {
     throw new Error('limparBanco() bloqueado: rode os testes com um .env.test próprio (npm test).');
   }
 
+  await prisma.reserva.deleteMany();
   await prisma.notificacao.deleteMany();
   await prisma.avaliacao.deleteMany();
   await prisma.inscricao.deleteMany();
