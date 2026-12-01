@@ -33,57 +33,43 @@ Este projeto usa **PostgreSQL via Supabase**. O `pgAdmin` é apenas uma interfac
 
 ### 3.1 Opções de banco
 
-Você tem duas escolhas:
+**Opção A — Usar o banco do grupo (Supabase já configurado):**
+Peça a senha do banco ao responsável pelo projeto (ela **não** fica no GitHub). O banco já tem o schema e os dados de demonstração.
 
-**Opção A — Usar o banco existente (mais rápido, sem criar conta):**
-Use as credenciais abaixo diretamente no `.env` (passo 3.2). O banco já está ativo no Supabase e tem o schema + dados de demonstração:
-
-**Opção B — Criar seu próprio projeto Supabase (recomendado para produção):**
-Acesse https://supabase.com, crie conta e um projeto novo, depois anote a connection string.
+**Opção B — Criar seu próprio projeto Supabase:**
+Acesse https://supabase.com, crie um projeto e copie as connection strings em **Connect → ORMs / Connection string**.
 
 ---
 
 ### 3.2 Criar o arquivo `.env`
 
-Na raiz do projeto, crie o arquivo `.env` com o seguinte conteúdo:
+Copie o modelo e preencha os valores:
 
-**Se usar o banco existente (Opção A):**
+```bash
+cp .env.example .env
+```
+
 ```env
 PORT=3001
 NODE_ENV=development
 
-# Conexão com PostgreSQL (Supabase existente - pooler)
-DATABASE_URL="postgresql://postgres.crpnbayywurhplblnnfm:Sabor67JamalAurx@aws-2-us-east-1.pooler.supabase.com:6543/postgres?pgbouncer=true"
-DIRECT_URL="postgresql://postgres:Sabor67JamalAurx@db.crpnbayywurhplblnnfm.supabase.co:5432/postgres?sslmode=require"
+# Pooler do Supabase (funciona em IPv4 — use este também no Render)
+DATABASE_URL="postgresql://postgres.SEU-PROJECT-REF:SUA-SENHA@aws-X-REGIAO.pooler.supabase.com:6543/postgres?pgbouncer=true"
+DIRECT_URL="postgresql://postgres.SEU-PROJECT-REF:SUA-SENHA@aws-X-REGIAO.pooler.supabase.com:5432/postgres"
 
-# JWT
-JWT_SECRET="sua-chave-secreta-super-segura-mudar-em-producao"
+JWT_SECRET="uma-chave-longa-e-aleatoria"
 JWT_EXPIRES_IN="7d"
-
-# Bcrypt
 BCRYPT_SALT_ROUNDS=10
-
-# Frontend
 FRONTEND_URL="http://localhost:5173"
 
-# Uploads
-UPLOAD_DIR=./uploads
-MAX_FILE_SIZE=5242880
-
-# SSL (desenvolvimento local)
-NODE_TLS_REJECT_UNAUTHORIZED=0
+# Upload de imagens (Supabase Storage)
+SUPABASE_URL="https://SEU-PROJECT-REF.supabase.co"
+SUPABASE_BUCKET="imagens"
+SUPABASE_SERVICE_ROLE_KEY="(chave secreta, só no servidor)"
 ```
 
-**Se criar seu próprio Supabase (Opção B):**
-Substitua `SEU-PROJETO-REF` e `SUA-SENHA` pelos dados do seu projeto:
-```env
-DATABASE_URL="postgresql://postgres.SEU-PROJETO-REF:SUA-SENHA@aws-2-us-east-1.pooler.supabase.com:6543/postgres?pgbouncer=true"
-DIRECT_URL="postgresql://postgres:SUA-SENHA@db.SEU-PROJETO-REF.supabase.co:5432/postgres?sslmode=require"
-```
-
-> 💡 **Dica:** Se a conexão direta (porta 5432) der erro de DNS, use apenas o pooler (porta 6543) no `DATABASE_URL`.
-
----
+> 💡 **Dica:** o host direto `db.<ref>.supabase.co` só responde em IPv6. Em redes/servidores só IPv4 (como o Render), use sempre o **pooler**.
+> Para Postgres local sem SSL, adicione `DATABASE_SSL=false`.
 
 ---
 
@@ -282,7 +268,7 @@ npm start
 
 **Causa:** SSL do Supabase não é confiável localmente.
 
-**Solução:** O arquivo `.env` já inclui `NODE_TLS_REJECT_UNAUTHORIZED=0` para desenvolvimento.
+**Solução:** não coloque `?sslmode=require` na `DATABASE_URL` — o `prismaClient.js` já liga o SSL sozinho para o Supabase (ou force com `DATABASE_SSL=true`). Não use `NODE_TLS_REJECT_UNAUTHORIZED=0`.
 
 ### ❌ Erro: "PrismaClient was instantiated without any options"
 
