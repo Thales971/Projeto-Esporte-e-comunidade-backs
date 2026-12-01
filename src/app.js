@@ -11,6 +11,7 @@ import localRoutes from './routes/localRoutes.js';
 import eventoRoutes from './routes/eventoRoutes.js';
 import inscricaoRoutes from './routes/inscricaoRoutes.js';
 import reservaRoutes from './routes/reservaRoutes.js';
+import uploadRoutes from './routes/uploadRoutes.js';
 import avaliacaoRoutes from './routes/avaliacaoRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import notificacaoRoutes from './routes/notificacaoRoutes.js';
@@ -23,14 +24,22 @@ const app = express();
 // Necessário no Render/Supabase (proxy) para o limite de login enxergar o IP real
 app.set('trust proxy', 1);
 
+// FRONTEND_URL aceita várias origens separadas por vírgula (ex.: produção + preview)
 const allowedOrigins = [
     'http://localhost:5173',
     'http://127.0.0.1:5173',
-    process.env.FRONTEND_URL,
+    'http://localhost:4173',
+    ...(process.env.FRONTEND_URL || '').split(',').map((url) => url.trim().replace(/\/$/, '')),
 ].filter(Boolean);
 
-app.use(cors({ origin: allowedOrigins, credentials: true }));
-app.use(helmet());
+app.use(cors({
+    origin: allowedOrigins,
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+}));
+// Permite que o front (outro domínio) exiba respostas/imagens servidas pela API
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(express.json({ limit: '100kb' }));
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
@@ -45,6 +54,7 @@ app.use('/api/locais', localRoutes);
 app.use('/api/eventos', eventoRoutes);
 app.use('/api/inscricoes', inscricaoRoutes);
 app.use('/api/reservas', reservaRoutes);
+app.use('/api/uploads', uploadRoutes);
 app.use('/api/avaliacoes', avaliacaoRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/notificacoes', notificacaoRoutes);

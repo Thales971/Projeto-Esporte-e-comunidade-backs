@@ -9,6 +9,9 @@ const options = {
       description: 'API REST para plataforma de eventos esportivos e comunitários - SENAI Valinhos Desafio Tech 2026',
     },
     servers: [
+      ...(process.env.RENDER_EXTERNAL_URL
+        ? [{ url: `${process.env.RENDER_EXTERNAL_URL}/api`, description: 'Produção (Render)' }]
+        : []),
       { url: 'http://localhost:3001/api', description: 'Desenvolvimento local' },
     ],
     components: {
