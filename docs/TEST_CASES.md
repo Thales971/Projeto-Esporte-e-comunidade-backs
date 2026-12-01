@@ -5,7 +5,7 @@ Cada caso apaga e recria os dados que usa, então a ordem não importa.
 
 **Como executar:** `npm run test:preparar` (uma vez, cria as tabelas no banco de teste) e depois `npm test`.
 
-**Resultado da última execução (01/12/2026):** 123 testes, **123 aprovados**, 0 falhas (`npm test`, banco PostgreSQL descartável).
+**Resultado da última execução (01/12/2026):** 127 testes, **127 aprovados**, 0 falhas (`npm test`, banco PostgreSQL descartável).
 
 **Como preencher:** depois de rodar, troque "A executar" por **Passou** ou **Falhou** e coloque o print/log na coluna Evidência. Reexecute após cada correção.
 
@@ -27,7 +27,7 @@ Cada caso apaga e recria os dados que usa, então a ordem não importa.
 | RN18 - vagas até a capacidade do local | robustez |
 | Segurança (hash, token, JSON inválido, senha forte, e-mail normalizado) | auth, robustez |
 
-## Casos de teste (123)
+## Casos de teste (127)
 
 | ID | Arquivo | Caso | Status | Evidência |
 |----|---------|------|--------|-----------|
@@ -153,10 +153,14 @@ Cada caso apaga e recria os dados que usa, então a ordem não importa.
 | T120 | uploads.test.js | Evento inexistente retorna 404 | Passou | Jest 01/12/2026: passed |
 | T121 | filtros.test.js | Eventos: categorias múltiplas, precoMin/precoMax, vagasMin e ordenação | Passou | Jest 01/12/2026: passed |
 | T122 | filtros.test.js | Locais: capacidadeMin, precoMax, comodidade e ordenação | Passou | Jest 01/12/2026: passed |
+| T123 | banco.test.js | O banco deve recusar duas reservas ativas sobrepostas na mesma quadra | Passou | Jest 01/12/2026: passed |
+| T124 | banco.test.js | O banco deve recusar cor de categoria fora do formato hexadecimal e a API deve responder 400 | Passou | Jest 01/12/2026: passed |
+| T125 | banco.test.js | atualizadoEm deve ser renovado automaticamente em updates | Passou | Jest 01/12/2026: passed |
+| T126 | banco.test.js | Upload de imagem de categoria deve exigir token, papel de organizador e categoria existente | Passou | Jest 01/12/2026: passed |
 
 ## Bateria de rotas contra a API em produção (Render + Supabase)
 
-Além do Jest, o script `scripts/testes-api/run-tests.mjs` chama **todas as rotas** da API publicada, em ordem, com dados identificados pelo prefixo "TESTE" (removidos ao final). Execução de 01/12/2026 em https://esporte-comunidade-api.onrender.com: **168 requisições, 168 com o resultado esperado, 0 falhas**.
+Além do Jest, o script `scripts/testes-api/run-tests.mjs` chama **todas as rotas** da API publicada, em ordem, com dados identificados pelo prefixo "TESTE" (removidos ao final). Execução de 01/12/2026 em https://esporte-comunidade-api.onrender.com: **172 requisições, 172 com o resultado esperado, 0 falhas**.
 
 Como rodar: `BASE_URL=https://esporte-comunidade-api.onrender.com/api TESTAR_UPLOAD=1 node scripts/testes-api/run-tests.mjs saida.json`
 
