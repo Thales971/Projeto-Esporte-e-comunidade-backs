@@ -1,5 +1,5 @@
 
-import ReservaModel, { reservaSchema } from '../models/ReservaModel.js';
+import ReservaModel, { reservaSchema, filtrosReservaSchema } from '../models/ReservaModel.js';
 import { obterId, tratarErro } from '../lib/helpers/erros.js';
 
 const mensagens = {
@@ -23,7 +23,8 @@ export const criar = async (req, res) => {
 
 export const listarMinhas = async (req, res) => {
   try {
-    const reservas = await ReservaModel.buscarPorUsuario(req.usuario.id);
+    const filtros = filtrosReservaSchema.parse(req.query);
+    const reservas = await ReservaModel.buscarPorUsuario(req.usuario.id, filtros);
 
     return res.json({ data: reservas });
   } catch (error) {

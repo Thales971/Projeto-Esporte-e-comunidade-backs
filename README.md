@@ -27,7 +27,7 @@ O sistema trabalha com dois tipos de usuários:
 ```text
 backend/
 ├── prisma/
-│   ├── schema.prisma          # 8 tabelas: usuarios, categorias, locais, eventos, inscricoes, lista_espera, avaliacoes, notificacoes
+│   ├── schema.prisma          # 9 tabelas: usuarios, categorias, locais, eventos, inscricoes, lista_espera, avaliacoes, notificacoes, reservas
 │   ├── migrations/            # Scripts SQL de criação (tabelas, chaves e restrições CHECK)
 │   └── seed.js                # Dados fictícios para demonstração
 ├── src/
@@ -140,7 +140,7 @@ Todas as rotas protegidas exigem autenticação JWT (`Authorization: Bearer <tok
 
 ### Usuários
 
-- `GET /api/usuarios` - Listar usuários (organizador) — filtros: `papel`, `vinculo`, `bairro`, `q`
+- `GET /api/usuarios` - Listar usuários (organizador) — filtros: `papel`, `vinculo`, `bairro`, `posicao`, `q`, `ordenar` (`nome` | `recentes`)
 - `GET /api/usuarios/:id/perfil` - **Público.** Perfil do atleta ou organizador (sem e-mail/telefone), com estatísticas, média de avaliações e histórico
 - `GET /api/usuarios/:id` - Consultar usuário (próprio usuário ou organizador)
 - `PUT /api/usuarios/:id` - Atualizar usuário (somente a própria conta)
@@ -148,7 +148,7 @@ Todas as rotas protegidas exigem autenticação JWT (`Authorization: Bearer <tok
 
 ### Eventos (atividades/partidas)
 
-- `GET /api/eventos` - **Público.** Listar eventos. Filtros: `q` (título, descrição, organizador ou local), `categoria`, `local`, `organizador`, `bairro`, `data` (AAAA-MM-DD), `vagas` (`com_vagas` | `lotados`), `nivel`, `genero`, `status`, `periodo` (`futuros` | `passados`), `dataInicio`/`dataFim`, `precoMax`, `gratuito`, `ordenar` (`data` | `recentes` | `vagas` | `preco`), `page`, `limit`. Cada evento traz `vagasOcupadas`, `lotado`, `naListaEspera` e `fimEm`
+- `GET /api/eventos` - **Público.** Listar eventos. Filtros: `q` (título, descrição, organizador ou local), `categoria`, `categorias` (vários: `1,3,5`), `local`, `organizador`, `bairro`, `cidade`, `data` (AAAA-MM-DD), `vagas` (`com_vagas` | `lotados`), `vagasMin`, `nivel`, `genero`, `status`, `periodo` (`futuros` | `passados` | `hoje` | `semana`), `dataInicio`/`dataFim`, `precoMin`/`precoMax`, `gratuito`, `ordenar` (`data` | `recentes` | `vagas` | `preco` | `preco_desc` | `populares` | `titulo`), `page`, `limit`. Cada evento traz `vagasOcupadas`, `lotado`, `naListaEspera` e `fimEm`
 - `GET /api/eventos/resumo` - **Público.** Atividades hoje e vagas abertas (topo da tela "Explorar")
 - `GET /api/eventos/:id` - **Público.** Detalhes de um evento
 - `GET /api/eventos/minhas` - Eventos do organizador logado
@@ -168,7 +168,7 @@ Todas as rotas protegidas exigem autenticação JWT (`Authorization: Bearer <tok
 
 ### Locais (quadras e espaços)
 
-- `GET /api/locais` - **Público.** Listar locais — filtros: `ativo`, `tipo`, `cidade`, `bairro`, `q`
+- `GET /api/locais` - **Público.** Listar locais — filtros: `ativo`, `tipo`, `cidade`, `bairro`, `q`, `capacidadeMin`, `precoMax`, `comodidade`, `ordenar` (`nome` | `preco` | `capacidade` | `recentes`)
 - `GET /api/locais/:id` - **Público.** Consultar local (bairro, comodidades, foto, preço/hora)
 - `GET /api/locais/:id/agenda?data=AAAA-MM-DD` - **Público.** Horários ocupados no dia (o restante é horário livre)
 - `POST /api/locais` - Criar local (organizador)
@@ -199,6 +199,20 @@ Todas as rotas protegidas exigem autenticação JWT (`Authorization: Bearer <tok
 - `GET /api/avaliacoes/:id` - **Público.** Consultar avaliação
 - `PUT /api/avaliacoes/:id` - Atualizar avaliação (somente o autor)
 - `DELETE /api/avaliacoes/:id` - Excluir avaliação (autor ou organizador dono do evento)
+
+### Reservas de quadra
+
+- `POST /api/reservas` - Reservar um local (`localId`, `dataHoraInicio`, `dataHoraFim`); valor calculado pelo preço/hora; bloqueia choque com reservas e eventos
+- `GET /api/reservas/minhas` - Minhas reservas — filtros: `status` (`PENDENTE` | `CONFIRMADA` | `CANCELADA`), `periodo` (`proximas` | `passadas`)
+- `PATCH /api/reservas/:id/cancelar` - Cancelar reserva própria (antes do início)
+
+### Upload de imagens (Supabase Storage)
+
+Envio em `multipart/form-data`, campo **`imagem`** (JPG, PNG, WEBP ou GIF, até 5 MB). A imagem é redimensionada (máx. 1200 px), convertida para WebP com `sharp` e salva no bucket público `imagens`. A URL pública é gravada no registro.
+
+- `POST /api/uploads/eventos/:id` - Capa do evento (organizador dono) → atualiza `imagemUrl`
+- `POST /api/uploads/locais/:id` - Foto do local (organizador) → atualiza `fotoUrl`
+- `POST /api/uploads/perfil` - Foto de perfil do usuário logado → atualiza `fotoUrl`
 
 ### Dashboard (organizador)
 
@@ -245,31 +259,44 @@ Importe `docs/insomnia/arenapulse-api.insomnia.json` no Insomnia (*Import → Fr
 
 ## 📦 Deploy (Render)
 
-1. Conecte o repositório ao Render.
-2. Configure as variáveis de ambiente (`DATABASE_URL`, `JWT_SECRET` etc.).
-3. Build Command:
+API em produção: **https://projeto-esporte-e-comunidade-backs.onrender.com** (Swagger em `/api-docs`).
 
-```bash
-npm install && npx prisma generate
+1. Web Service Node conectado ao repositório.
+2. Build Command: `npm install` (o `postinstall` já roda `prisma generate`).
+3. Start Command: `npx prisma migrate deploy && npm start` (aplica migrations pendentes e sobe a API).
+4. Health check: `/health`.
+5. Variáveis de ambiente (veja `.env.example`):
+   - `DATABASE_URL` — **pooler** do Supabase, porta 6543, `?pgbouncer=true` (o host direto `db.<ref>.supabase.co` é só IPv6 e não funciona no Render)
+   - `DIRECT_URL` — pooler em modo sessão (porta 5432), usado pelas migrations
+   - `JWT_SECRET` (longa e aleatória), `JWT_EXPIRES_IN`, `BCRYPT_SALT_ROUNDS`, `NODE_ENV=production`
+   - `FRONTEND_URL` — URL(s) do front separadas por vírgula (CORS)
+   - `SUPABASE_URL`, `SUPABASE_BUCKET=imagens` e a chave do Storage (`SUPABASE_SERVICE_ROLE_KEY`, ou `SUPABASE_PUBLISHABLE_KEY` com a policy abaixo)
+
+> No plano gratuito o Render "dorme" após 15 min sem acesso: a primeira requisição pode levar ~50 s.
+
+### Storage (bucket de imagens)
+
+O bucket `imagens` é público para leitura. O ideal é o back usar a chave secreta (`SUPABASE_SERVICE_ROLE_KEY`). Sem ela, o back usa a chave publishable e o bucket precisa desta policy (somente INSERT, somente no bucket `imagens`, que aceita só imagens até 5 MB):
+
+```sql
+create policy "api_upload_imagens" on storage.objects
+  for insert to anon, authenticated
+  with check (bucket_id = 'imagens');
 ```
 
-4. Start Command:
+Depois de configurar a chave secreta no Render, remova a policy: `drop policy "api_upload_imagens" on storage.objects;`
 
-```bash
-npm start
-```
+## 🧾 Documentação e testes reais
 
-5. Execute as migrações:
-
-```bash
-npx prisma migrate deploy
-```
+- `docs/postman/` — coleção Postman v2.1 com todas as rotas, exemplos de resposta reais e ambientes Local/Produção.
+- `docs/relatorio-testes/` — PDF com a documentação das rotas e o resultado da bateria de testes executada contra o Supabase real.
+- `scripts/testes-api/run-tests.mjs` — script que executa a bateria (`BASE_URL=https://.../api TESTAR_UPLOAD=1 node scripts/testes-api/run-tests.mjs saida.json`). Resultado real de 01/12/2026 em produção: 168/168 casos aprovados (`scripts/testes-api/resultados/`).
 
 ## 📄 Documentação Adicional
 
 - `docs/API_DOCUMENTATION.md` - Padrão de respostas, erros e códigos HTTP.
 - `docs/insomnia/arenapulse-api.insomnia.json` - Coleção exportada do Insomnia.
-- `docs/TEST_CASES.md` - Matriz de testes (109 casos) e cobertura das regras de negócio.
+- `docs/TEST_CASES.md` - Matriz de testes automatizados (Jest) e da bateria de testes reais da API.
 
 ## 👥 Equipe
 

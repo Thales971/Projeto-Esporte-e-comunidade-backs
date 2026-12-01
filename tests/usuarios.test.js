@@ -91,15 +91,26 @@ describe('Usuários', () => {
         expect(res.status).toBe(400);
     });
 
-    it('deve retornar 404 para usuário inexistente', async () => {
-        const usuario = await criarUsuario();
-        const token = await fazerLogin('usuario@teste.com');
+    it('deve retornar 404 para usuário inexistente (organizador)', async () => {
+        await criarUsuario(true);
+        const token = await fazerLogin('organizador@teste.com');
 
         const res = await request(app)
             .get('/api/usuarios/99999')
             .set('Authorization', `Bearer ${token}`);
 
         expect(res.status).toBe(404);
+    });
+
+    it('participante consultando outro ID recebe 403 (não revela se o usuário existe)', async () => {
+        await criarUsuario();
+        const token = await fazerLogin('usuario@teste.com');
+
+        const res = await request(app)
+            .get('/api/usuarios/99999')
+            .set('Authorization', `Bearer ${token}`);
+
+        expect(res.status).toBe(403);
     });
 
     it('deve atualizar o próprio perfil', async () => {

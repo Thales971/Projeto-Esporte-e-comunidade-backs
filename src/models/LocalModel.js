@@ -24,8 +24,20 @@ export const filtrosLocalSchema = z.object({
   cidade: z.string().optional(),
   bairro: z.string().optional(),
   q: z.string().optional(),
+  capacidadeMin: z.coerce.number().int().positive().optional(),
+  precoMax: z.coerce.number().nonnegative().optional(),
+  // Comodidade exata (ex.: ?comodidade=Vestiário)
+  comodidade: z.string().min(2).optional(),
+  ordenar: z.enum(['nome', 'preco', 'capacidade', 'recentes']).default('nome'),
   ...paginacaoCampos,
 });
+
+const ORDENACOES_LOCAL = {
+  nome: [{ nome: 'asc' }],
+  preco: [{ precoHora: 'asc' }, { nome: 'asc' }],
+  capacidade: [{ capacidade: 'desc' }, { nome: 'asc' }],
+  recentes: [{ criadoEm: 'desc' }],
+};
 
 export const agendaSchema = z.object({
   data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use o formato AAAA-MM-DD'),
@@ -82,7 +94,9 @@ export default class LocalModel {
   }
 
   static async buscarTodos(filtros = {}) {
-    const { ativo, tipo, cidade, bairro, q, page, limit } = filtros;
+    const {
+      ativo, tipo, cidade, bairro, q, capacidadeMin, precoMax, comodidade, ordenar = 'nome', page, limit,
+    } = filtros;
     const where = {};
 
     if (ativo !== undefined) {
@@ -90,7 +104,19 @@ export default class LocalModel {
     }
 
     if (tipo) {
-      where.tipo = tipo;
+      where.tipo = { equals: tipo, mode: 'insensitive' };
+    }
+
+    if (capacidadeMin !== undefined) {
+      where.capacidade = { gte: capacidadeMin };
+    }
+
+    if (precoMax !== undefined) {
+      where.precoHora = { lte: precoMax };
+    }
+
+    if (comodidade) {
+      where.comodidades = { has: comodidade };
     }
 
     if (cidade) {
@@ -113,7 +139,7 @@ export default class LocalModel {
       prisma.local.findMany({
         where,
         ...paginate(page, limit),
-        orderBy: { nome: 'asc' },
+        orderBy: ORDENACOES_LOCAL[ordenar],
       }),
       prisma.local.count({ where }),
     ]);

@@ -180,13 +180,36 @@ it("deve manter as vagas ocupadas ao atualizar o total de vagas", async () => {
   expect(atualizacao.status).toBe(200);
   expect(atualizacao.body.data.vagasDisponiveis).toBe(14);
 
+  // Reduzir até exatamente a quantidade ocupada é permitido (1 ocupada -> total 1, 0 livres)
+  const reducaoNoLimite = await request(app)
+    .put(`/api/eventos/${evento.id}`)
+    .set("Authorization", `Bearer ${loginOrg.body.token}`)
+    .send({ ...dadosEvento, vagasTotal: 1 });
+
+  expect(reducaoNoLimite.status).toBe(200);
+  expect(reducaoNoLimite.body.data.vagasDisponiveis).toBe(0);
+
+  // Com 2 vagas ocupadas, reduzir o total para 1 deve ser bloqueado
+  await request(app)
+    .put(`/api/eventos/${evento.id}`)
+    .set("Authorization", `Bearer ${loginOrg.body.token}`)
+    .send({ ...dadosEvento, vagasTotal: 5 });
+
+  await criarUsuario(false, "usuario2@teste.com");
+  const login2 = await request(app)
+    .post("/api/auth/login")
+    .send({ email: "usuario2@teste.com", senha: "senha123" });
+
+  const inscricao2 = await request(app)
+    .post("/api/inscricoes")
+    .set("Authorization", `Bearer ${login2.body.token}`)
+    .send({ eventoId: evento.id });
+  expect(inscricao2.status).toBe(201);
+
   const tentativaReducao = await request(app)
     .put(`/api/eventos/${evento.id}`)
     .set("Authorization", `Bearer ${loginOrg.body.token}`)
-    .send({
-      ...dadosEvento,
-      vagasTotal: 1,
-    });
+    .send({ ...dadosEvento, vagasTotal: 1 });
 
   expect(tentativaReducao.status).toBe(400);
 });

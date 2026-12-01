@@ -57,7 +57,9 @@ export const filtrosUsuarioSchema = z.object({
   papel: z.enum(['ORGANIZADOR', 'PARTICIPANTE']).optional(),
   vinculo: z.enum(['MENSALISTA', 'AVULSO']).optional(),
   bairro: z.string().optional(),
+  posicao: z.string().optional(),
   q: z.string().optional(),
+  ordenar: z.enum(['nome', 'recentes']).default('nome'),
   ...paginacaoCampos,
 }).strict();
 
@@ -152,7 +154,7 @@ export default class UsuarioModel {
   }
 
   static async buscarTodos(filtros = {}) {
-    const { papel, vinculo, bairro, q, page, limit } = filtros;
+    const { papel, vinculo, bairro, posicao, q, ordenar = 'nome', page, limit } = filtros;
     const where = {};
 
     if (papel) {
@@ -167,6 +169,10 @@ export default class UsuarioModel {
       where.bairro = { contains: bairro, mode: 'insensitive' };
     }
 
+    if (posicao) {
+      where.posicao = { contains: posicao, mode: 'insensitive' };
+    }
+
     if (q) {
       where.OR = [
         { nome: { contains: q, mode: 'insensitive' } },
@@ -178,7 +184,7 @@ export default class UsuarioModel {
       prisma.usuario.findMany({
         where,
         ...paginate(page, limit),
-        orderBy: { nome: 'asc' },
+        orderBy: ordenar === 'recentes' ? { criadoEm: 'desc' } : { nome: 'asc' },
         select: camposPublicos,
       }),
       prisma.usuario.count({ where }),
