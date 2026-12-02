@@ -67,7 +67,7 @@ model Usuario {
   nome         String
   email        String   @unique
   senha        String
-  telefone     String?
+  telefone     String?  @unique
   papel        Role     @default(PARTICIPANTE)
   fotoUrl      String?
   bio          String?

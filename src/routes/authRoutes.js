@@ -86,14 +86,17 @@ const router = express.Router();
  *         application/json:
  *           schema:
  *             type: object
+ *             description: Informe o e-mail ou o telefone (só dígitos, com DDD) e a senha
  *             required:
- *               - email
  *               - senha
  *             properties:
  *               email:
  *                 type: string
  *                 format: email
  *                 example: joao@email.com
+ *               telefone:
+ *                 type: string
+ *                 example: 11999990001
  *               senha:
  *                 type: string
  *                 example: senha123
