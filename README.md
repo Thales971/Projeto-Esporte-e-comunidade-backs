@@ -100,6 +100,13 @@ Documentação: `http://localhost:3001/api-docs`
 
 Todos os usuários fictícios usam a senha `senha123`.
 
+Contas fáceis para o grupo testar (senha `123456`). O login aceita **e-mail ou telefone** (`{ "email": ... }` ou `{ "telefone": ... }`):
+
+| E-mail | Telefone | Papel |
+|--------|----------|-------|
+| atleta@teste.com | 11999990001 | PARTICIPANTE |
+| organizador@teste.com | 11999990002 | ORGANIZADOR |
+
 | Usuário | E-mail | Papel | Para demonstrar |
 |---------|--------|-------|-----------------|
 | Lucas Mendes | lucas@esporte.com | ORGANIZADOR | Painel, participantes, check-in, cancelar evento |

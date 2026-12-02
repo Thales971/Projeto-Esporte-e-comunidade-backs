@@ -9,7 +9,7 @@ import { tratarErro } from '../lib/helpers/erros.js';
 
 const mensagens = {
   naoEncontrado: 'Usuário não encontrado',
-  duplicado: 'E-mail já cadastrado',
+  duplicado: 'E-mail ou telefone já cadastrado',
 };
 
 // Cadastro público (sempre como PARTICIPANTE)
@@ -22,6 +22,10 @@ export const register = async (req, res) => {
       return res.status(409).json({ error: 'E-mail já cadastrado' });
     }
 
+    if (dados.telefone && await UsuarioModel.buscarComSenha({ telefone: dados.telefone })) {
+      return res.status(409).json({ error: 'Telefone já cadastrado' });
+    }
+
     const usuario = await new UsuarioModel(dados).criar();
 
     return res.status(201).json({ message: 'Usuário cadastrado com sucesso', data: usuario });
@@ -32,10 +36,10 @@ export const register = async (req, res) => {
 
 export const login = async (req, res) => {
   try {
-    const { email, senha } = loginSchema.parse(req.body);
-    const usuario = await UsuarioModel.buscarComSenha({ email });
+    const { email, telefone, senha } = loginSchema.parse(req.body);
+    const usuario = await UsuarioModel.buscarComSenha({ email, telefone });
 
-    // Mesma mensagem para e-mail ou senha errados (não revela qual dos dois)
+    // Mesma mensagem para e-mail/telefone ou senha errados (não revela qual dos dois)
     if (!usuario || !(await UsuarioModel.compararSenha(senha, usuario.senha))) {
       return res.status(401).json({ error: 'Credenciais inválidas' });
     }

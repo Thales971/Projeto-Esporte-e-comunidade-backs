@@ -13,7 +13,11 @@ const senhaForte = z.string()
   .regex(/[A-Za-z]/, 'A senha deve ter pelo menos uma letra')
   .regex(/\d/, 'A senha deve ter pelo menos um número');
 
-const telefone = z.string().trim().regex(/^[\d\s()+-]{8,20}$/, 'Telefone inválido');
+// Telefone é salvo só com dígitos (com DDD), assim '(11) 99999-0001' e '11999990001' são o mesmo número
+const telefone = z.string().trim()
+  .regex(/^[\d\s()+-]{8,20}$/, 'Telefone inválido')
+  .transform((valor) => valor.replace(/\D/g, ''))
+  .refine((digitos) => digitos.length >= 8, 'Telefone inválido');
 
 export const registerSchema = z.object({
   nome: z.string().trim().min(3, 'Nome deve ter pelo menos 3 caracteres').max(120),
@@ -22,10 +26,12 @@ export const registerSchema = z.object({
   telefone: telefone.optional(),
 }).strict();
 
+// Login com e-mail ou com telefone (um dos dois) e senha
 export const loginSchema = z.object({
-  email,
+  email: email.optional(),
+  telefone: telefone.optional(),
   senha: z.string().min(1, 'Informe a senha'),
-});
+}).refine((dados) => dados.email || dados.telefone, { message: 'Informe o e-mail ou o telefone' });
 
 // Campos do perfil que o próprio usuário pode editar (telas de perfil do Figma)
 const camposPerfil = {
@@ -257,8 +263,9 @@ export default class UsuarioModel {
   }
 
   // Usado só no login e na troca de senha (retorna o hash para comparar)
-  static async buscarComSenha({ id, email }) {
-    return prisma.usuario.findUnique({ where: id ? { id } : { email } });
+  static async buscarComSenha({ id, email, telefone }) {
+    const where = id ? { id } : email ? { email } : { telefone };
+    return prisma.usuario.findUnique({ where });
   }
 
   static async compararSenha(senha, hash) {

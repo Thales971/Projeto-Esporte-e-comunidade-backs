@@ -86,6 +86,19 @@ async function main() {
     bio: 'Organizador de peladas semanais e torneios amadores. Foco em pontualidade e respeito mútuo em quadra.',
   });
 
+  // Contas fáceis para o grupo testar o login (e-mail ou telefone, senha 123456)
+  const senhaFacil = await bcrypt.hash('123456', Number(process.env.BCRYPT_SALT_ROUNDS) || 10);
+  for (const [email, nome, papel, telefone] of [
+    ['atleta@teste.com', 'Atleta Teste', 'PARTICIPANTE', '11999990001'],
+    ['organizador@teste.com', 'Organizador Teste', 'ORGANIZADOR', '11999990002'],
+  ]) {
+    await prisma.usuario.upsert({
+      where: { email },
+      update: {},
+      create: { email, senha: senhaFacil, nome, papel, telefone, bairro: 'Centro' },
+    });
+  }
+
   const atletas = {};
   for (const [apelido, nome, posicao, vinculo] of [
     ['rafael', 'Rafael Monteiro', 'Goleiro', 'MENSALISTA'],
@@ -231,6 +244,7 @@ async function main() {
   await complementar({ senhaHash, lucas, atletas });
 
   console.log('Seed concluído com sucesso!');
+  console.log('Contas fáceis (senha: 123456): atleta@teste.com (11999990001) e organizador@teste.com (11999990002)');
   console.log('Usuários de demonstração (senha: senha123):');
   console.log('  Organizadores: lucas@esporte.com, patricia@esporte.com, marcos@esporte.com, renata@esporte.com');
   console.log('  Atletas:       rodrigo@esporte.com (vôlei lotado), mariana@esporte.com (1ª da fila do vôlei), rafael@esporte.com (avaliações)');
