@@ -8,7 +8,7 @@ Sistema que resolve a dificuldade de organizadores em reunir participantes e res
 
 O sistema trabalha com dois tipos de usuários:
 
-- **ORGANIZADOR:** possui permissões administrativas para gerenciar eventos, usuários, categorias, locais, inscrições e avaliações.
+- **ORGANIZADOR:** cadastra categorias (modalidades) e locais, cria eventos e gerencia apenas os **próprios** eventos: edita, cancela, faz check-in, vê inscritos e a lista de espera (RN04).
 - **PARTICIPANTE:** pode consultar eventos, realizar inscrições, cancelar suas próprias inscrições e avaliar eventos após confirmar presença.
 
 ## 🛠️ Tecnologias

@@ -169,10 +169,33 @@ export default class LocalModel {
       select: { id: true, titulo: true, dataHora: true, duracaoMin: true, status: true },
     });
 
-    const ocupados = eventos.map((evento) => ({
-      ...evento,
-      fimEm: new Date(evento.dataHora.getTime() + evento.duracaoMin * 60 * 1000),
-    }));
+    // Reservas ativas que encostam no dia também ocupam a quadra
+    const reservas = await prisma.reserva.findMany({
+      where: {
+        localId: id,
+        status: { in: ['PENDENTE', 'CONFIRMADA'] },
+        dataHoraInicio: { lt: fimDoDia(data) },
+        dataHoraFim: { gt: inicioDoDia(data) },
+      },
+      orderBy: { dataHoraInicio: 'asc' },
+      select: { id: true, dataHoraInicio: true, dataHoraFim: true, status: true },
+    });
+
+    const ocupados = [
+      ...eventos.map((evento) => ({
+        ...evento,
+        tipo: 'EVENTO',
+        fimEm: new Date(evento.dataHora.getTime() + evento.duracaoMin * 60 * 1000),
+      })),
+      ...reservas.map((reserva) => ({
+        id: reserva.id,
+        tipo: 'RESERVA',
+        titulo: 'Horário reservado',
+        status: reserva.status,
+        dataHora: reserva.dataHoraInicio,
+        fimEm: reserva.dataHoraFim,
+      })),
+    ].sort((a, b) => a.dataHora - b.dataHora);
 
     return { local: { id: local.id, nome: local.nome }, data, ocupados };
   }

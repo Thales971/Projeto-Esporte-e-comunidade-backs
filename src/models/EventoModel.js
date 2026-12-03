@@ -212,6 +212,24 @@ export default class EventoModel {
         `Este local já está reservado para "${conflito.titulo}" das ${formatarHora(conflito.dataHora)} às ${formatarHora(fimConflito)}`
       );
     }
+
+    // A quadra também pode estar reservada por alguém (tela Espaços & Quadras)
+    const reserva = await prisma.reserva.findFirst({
+      where: {
+        localId: this.localId,
+        status: { in: ['PENDENTE', 'CONFIRMADA'] },
+        dataHoraInicio: { lt: fim },
+        dataHoraFim: { gt: inicio },
+      },
+      select: { dataHoraInicio: true, dataHoraFim: true },
+    });
+
+    if (reserva) {
+      throw criarErro(
+        409,
+        `Este local já tem uma reserva das ${formatarHora(reserva.dataHoraInicio)} às ${formatarHora(reserva.dataHoraFim)}`
+      );
+    }
   }
 
   async criar() {
