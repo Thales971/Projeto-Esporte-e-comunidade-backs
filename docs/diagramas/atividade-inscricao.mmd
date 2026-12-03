@@ -1,0 +1,15 @@
+%%{init: {'flowchart': {'rankSpacing': 26, 'nodeSpacing': 16, 'wrappingWidth': 330, 'padding': 6, 'curve': 'basis'}, 'themeVariables': {'fontSize': '18px'}}}%%
+flowchart TD
+  S([Atleta escolhe uma partida e clica em Garantir vaga]) --> A{"Evento ativo e futuro? Sem duplicidade e sem conflito de horário?"}
+  A -- Não --> E1[/"Rejeita: 400 evento inativo/passado 409 já inscrito ou conflito"/]
+  A -- Sim --> D{Há vagas?}
+  D -- Sim --> F["Cria inscrição CONFIRMADA vagasDisponíveis − 1 e notifica o atleta"]
+  D -- Não --> G["Entra na lista de espera (próxima posição única) e notifica o atleta"]
+  F --> R(["201 Inscrição confirmada"])
+  G --> R2(["202 Lista de espera"])
+  R --> H{"Cancelar?"}
+  R2 --> H
+  H -- "Depois do início" --> E4[/"400 Não é possível cancelar"/]
+  H -- "Antes do início" --> I{"Há fila de espera?"}
+  I -- Sim --> J["Promove o 1º da fila a CONFIRMADO e o notifica (mesma transação)"]
+  I -- Não --> K["Libera 1 vaga"]

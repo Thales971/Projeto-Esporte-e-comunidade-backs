@@ -1,0 +1,18 @@
+flowchart LR
+  U(["Usuário<br/>navegador / celular"])
+  subgraph RF["Render — Static Site"]
+    FE["Front-end<br/>React 19 + Vite + Tailwind<br/>react-router-dom, zod, lucide-react, react-icons"]
+  end
+  subgraph RA["Render — Web Service (plano gratuito)"]
+    API["API REST — Node.js + Express 5<br/>rotas → controllers → models (MVC)<br/>JWT, bcrypt, Zod, rate limit, Swagger"]
+    ORM["Prisma ORM + migrations"]
+  end
+  subgraph SB["Supabase (projeto crpnbayywurhplblnnfm)"]
+    PG[("PostgreSQL 17<br/>UNIQUE · CHECK · EXCLUDE · RLS")]
+    ST[("Storage — bucket público 'imagens'")]
+  end
+  U -- "HTTPS" --> FE
+  FE -- "fetch JSON + Bearer JWT<br/>(CORS por FRONTEND_URL)" --> API
+  API --> ORM -- "pooler pgbouncer :6543" --> PG
+  API -- "upload multer + sharp (WebP)" --> ST
+  U -- "carrega imagens (URL pública)" --> ST

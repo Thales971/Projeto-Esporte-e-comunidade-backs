@@ -65,7 +65,7 @@ async function main() {
   // ---------- Autenticação ----------
   const email1 = `teste.atleta1.${STAMP}@teste.com`, email2 = `teste.atleta2.${STAMP}@teste.com`, email3 = `teste.atleta3.${STAMP}@teste.com`;
   const senha = 'Teste1234';
-  let r = await req({ grupo: G.auth, titulo: 'Cadastro de participante', metodo: 'POST', rota: '/auth/register', body: { nome: 'TESTE Atleta Um', email: email1, senha, telefone: '(19) 99999-0001' }, esperado: 201 });
+  let r = await req({ grupo: G.auth, titulo: 'Cadastro de participante', metodo: 'POST', rota: '/auth/register', body: { nome: 'TESTE Atleta Um', email: email1, senha, telefone: `(19) 98${STAMP.slice(0, 3)}-${STAMP.slice(3)}0` }, esperado: 201 });
   ctx.u1 = r?.data?.id ?? r?.usuario?.id;
   r = await req({ grupo: G.auth, titulo: 'Cadastro do 2º participante', metodo: 'POST', rota: '/auth/register', body: { nome: 'TESTE Atleta Dois', email: email2, senha }, esperado: 201 });
   ctx.u2 = r?.data?.id ?? r?.usuario?.id;
@@ -85,6 +85,13 @@ async function main() {
   tokens.org = r?.token; ctx.org = r?.usuario?.id;
   r = await req({ grupo: G.auth, titulo: 'Login de participante do seed (presente no futebol)', metodo: 'POST', rota: '/auth/login', body: { email: 'rafael@esporte.com', senha: SENHA_SEED }, corpoDoc: { email: 'rafael@esporte.com', senha: '********' }, esperado: 200 });
   tokens.rafael = r?.token;
+  r = await req({ grupo: G.auth, titulo: 'Login da conta de demonstração (atleta) por e-mail', metodo: 'POST', rota: '/auth/login', body: { email: 'atleta@teste.com', senha: '123456' }, corpoDoc: { email: 'atleta@teste.com', senha: '********' }, esperado: 200 });
+  r = await req({ grupo: G.auth, titulo: 'Login da conta de demonstração (atleta) por telefone', metodo: 'POST', rota: '/auth/login', body: { telefone: '11999990001', senha: '123456' }, corpoDoc: { telefone: '11999990001', senha: '********' }, esperado: 200 });
+  r = await req({ grupo: G.auth, titulo: 'Login da conta de demonstração (organizador) por e-mail', metodo: 'POST', rota: '/auth/login', body: { email: 'organizador@teste.com', senha: '123456' }, corpoDoc: { email: 'organizador@teste.com', senha: '********' }, esperado: 200 });
+  r = await req({ grupo: G.auth, titulo: 'Login da conta de demonstração (organizador) por telefone formatado', metodo: 'POST', rota: '/auth/login', body: { telefone: '(11) 99999-0002', senha: '123456' }, corpoDoc: { telefone: '(11) 99999-0002', senha: '********' }, esperado: 200 });
+  await req({ grupo: G.auth, titulo: 'Erro: login por telefone com senha errada', metodo: 'POST', rota: '/auth/login', body: { telefone: '11999990001', senha: 'Errada999' }, corpoDoc: { telefone: '11999990001', senha: '********' }, esperado: 401 });
+  await req({ grupo: G.auth, titulo: 'Erro: login por telefone inexistente', metodo: 'POST', rota: '/auth/login', body: { telefone: '11900000000', senha: '123456' }, corpoDoc: { telefone: '11900000000', senha: '********' }, esperado: 401 });
+  await req({ grupo: G.auth, titulo: 'Erro: login sem e-mail e sem telefone', metodo: 'POST', rota: '/auth/login', body: { senha: '123456' }, corpoDoc: { senha: '********' }, esperado: 400 });
   await req({ grupo: G.auth, titulo: 'Erro: senha errada', metodo: 'POST', rota: '/auth/login', body: { email: email1, senha: 'Errada999' }, corpoDoc: { email: email1, senha: '********' }, esperado: 401 });
   await req({ grupo: G.auth, titulo: 'Usuário autenticado (me)', metodo: 'GET', rota: '/auth/me', auth: 'p1', esperado: 200 });
   await req({ grupo: G.auth, titulo: 'Erro: sem token', metodo: 'GET', rota: '/auth/me', esperado: 401 });
@@ -186,13 +193,16 @@ async function main() {
   await req({ grupo: G.ins, titulo: 'Erro: cancelar inscrição já cancelada', metodo: 'PATCH', rota: `/inscricoes/${ctx.insc1}/cancelar`, auth: 'p1', esperado: [400, 409] });
   r = await req({ grupo: G.ins, titulo: '2º participante agora confirmado (promovido da fila)', metodo: 'GET', rota: '/inscricoes/minhas', auth: 'p2', esperado: 200 });
   ctx.insc2 = r?.data?.find((i) => i.eventoId === ctx.evt)?.id;
-  // check-in real no evento do seed que começa hoje (revertido na limpeza)
-  r = await req({ grupo: G.ins, titulo: 'Participantes do evento do seed (futebol de hoje)', metodo: 'GET', rota: '/inscricoes/evento/1', auth: 'org', esperado: 200 });
-  const alvo = r?.data?.find((i) => i.status === 'CONFIRMADO');
-  if (alvo) {
-    ctx.checkinRevert = alvo.id;
-    await req({ grupo: G.ins, titulo: 'Check-in de participante (janela aberta)', metodo: 'PATCH', rota: `/inscricoes/${alvo.id}/checkin`, auth: 'org', esperado: 200 });
-    await req({ grupo: G.ins, titulo: 'Erro: check-in repetido', metodo: 'PATCH', rota: `/inscricoes/${alvo.id}/checkin`, auth: 'org', esperado: [400, 409] });
+  // check-in real: cria um evento que começa em 30 min (dentro da janela de 1 h) no local de teste,
+  // sem alterar nenhum dado do seed. O evento é cancelado no fim da bateria.
+  r = await req({ grupo: G.evt, titulo: 'Criar evento que começa em 30 min (para o check-in)', metodo: 'POST', rota: '/eventos', auth: 'org', body: evtBody({ titulo: `TESTE Partida Agora ${STAMP}`, dataHora: new Date(Date.now() + 30 * 60000).toISOString(), vagasTotal: 2 }), esperado: 201 });
+  ctx.evtAgora = r?.data?.id;
+  r = await req({ grupo: G.ins, titulo: 'Inscrever participante no evento de agora', metodo: 'POST', rota: '/inscricoes', auth: 'p3', body: { eventoId: ctx.evtAgora }, esperado: 201 });
+  r = await req({ grupo: G.ins, titulo: 'Participantes do evento de agora', metodo: 'GET', rota: `/inscricoes/evento/${ctx.evtAgora}`, rotaDoc: '/inscricoes/evento/:eventoId', auth: 'org', esperado: 200 });
+  const alvoId = r?.data?.find((i) => i.status === 'CONFIRMADO')?.id;
+  if (alvoId) {
+    await req({ grupo: G.ins, titulo: 'Check-in de participante (janela aberta)', metodo: 'PATCH', rota: `/inscricoes/${alvoId}/checkin`, rotaDoc: '/inscricoes/:id/checkin', auth: 'org', esperado: 200 });
+    await req({ grupo: G.ins, titulo: 'Erro: check-in repetido', metodo: 'PATCH', rota: `/inscricoes/${alvoId}/checkin`, rotaDoc: '/inscricoes/:id/checkin', auth: 'org', esperado: [400, 409] });
   }
 
   // ---------- Notificações ----------
@@ -286,6 +296,7 @@ async function main() {
   await req({ grupo: G.evt, titulo: 'Erro: cancelar evento já cancelado', metodo: 'PATCH', rota: `/eventos/${ctx.evt}/cancelar`, auth: 'org', body: {}, esperado: 400 });
   await req({ grupo: G.evt, titulo: 'Erro: editar evento cancelado', metodo: 'PUT', rota: `/eventos/${ctx.evt}`, auth: 'org', body: evtBody(), esperado: 400 });
   await req({ grupo: G.ins, titulo: 'Erro: inscrever em evento cancelado', metodo: 'POST', rota: '/inscricoes', auth: 'p1', body: { eventoId: ctx.evt }, esperado: 400 });
+  if (ctx.evtAgora) await req({ grupo: G.evt, titulo: 'Cancelar o evento de agora (limpeza)', metodo: 'PATCH', rota: `/eventos/${ctx.evtAgora}/cancelar`, rotaDoc: '/eventos/:id/cancelar', auth: 'org', body: { motivo: 'TESTE limpeza' }, esperado: 200 });
   await req({ grupo: G.cat, titulo: 'Erro: excluir categoria com eventos vinculados', metodo: 'DELETE', rota: `/categorias/${ctx.cat}`, auth: 'org', esperado: 409 });
   await req({ grupo: G.loc, titulo: 'Erro: excluir local com eventos vinculados', metodo: 'DELETE', rota: `/locais/${ctx.loc}`, auth: 'org', esperado: 409 });
   r = await req({ grupo: G.cat, titulo: 'Criar categoria temporária', metodo: 'POST', rota: '/categorias', auth: 'org', body: { nome: `TESTE Temporaria ${STAMP}` }, esperado: 201 });

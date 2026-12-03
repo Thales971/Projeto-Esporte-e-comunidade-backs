@@ -1,0 +1,13 @@
+%%{init: {'flowchart': {'rankSpacing': 26, 'nodeSpacing': 16, 'wrappingWidth': 330, 'padding': 6, 'curve': 'basis'}, 'themeVariables': {'fontSize': '18px'}}}%%
+flowchart TD
+  S([Usuário escolhe quadra, data e horário em Espaços]) --> A{"Data futura e duração até 24 h?"}
+  A -- Não --> E1[/"400 Data ou duração inválida"/]
+  A -- Sim --> B{"Quadra existe e está ativa?"}
+  B -- Não --> E2[/"404 / 400 Quadra indisponível"/]
+  B -- Sim --> C{"Horário livre de reservas e de eventos?"}
+  C -- Não --> E3[/"409 Horário já reservado ou ocupado por um evento"/]
+  C -- Sim --> F["Grava a reserva valorTotal = preço/hora × duração (EXCLUDE no banco bloqueia sobreposição)"]
+  F --> G(["201 Reserva criada"])
+  G --> H{"Cancelar?"}
+  H -- "Antes de começar" --> I["Status CANCELADA e horário liberado"]
+  H -- "Já começou" --> E5[/"400 Não é possível cancelar"/]

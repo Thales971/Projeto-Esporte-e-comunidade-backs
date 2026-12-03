@@ -1,0 +1,280 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { execSync } from 'node:child_process';
+import { GRUPOS, ROTAS } from '../docs-gen/catalogo.mjs';
+import { PG, GRUPO, RF, RNF, RN, HISTORIAS, DESC, PAGINAS } from './conteudo.mjs';
+
+const BACK = '/workspace/esporte-comunidade/Projeto-Esporte-e-comunidade-backs';
+const FRONT = '/workspace/esporte-comunidade/front-esporte-comunidade';
+const ENTREGA = '/workspace/esporte-comunidade/entrega';
+const T = '/workspace/esporte-comunidade/testes';
+const OUT = `${T}/dossie/out`; fs.mkdirSync(OUT, { recursive: true });
+const DIAG = `${BACK}/docs/diagramas`;
+const SHOTS = `${ENTREGA}/manual-prints`;
+const res = JSON.parse(fs.readFileSync(`${T}/fase3/producao.json`, 'utf8'));
+const R = res.resultados, resumo = res.resumo;
+const carga = JSON.parse(fs.readFileSync(`${T}/fase3/carga.json`, 'utf8'));
+const a11y = JSON.parse(fs.readFileSync(`${T}/fase3/a11y.json`, 'utf8'));
+const ovf = JSON.parse(fs.readFileSync(`${T}/fase3/overflow-360.json`, 'utf8'));
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const dt = (iso) => new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' });
+const PROD = 'https://esporte-comunidade-api.onrender.com';
+const FRONTURL = 'https://esporte-comunidade-front.onrender.com';
+const BK = 'https://github.com/Thales971/Projeto-Esporte-e-comunidade-backs';
+const FK = 'https://github.com/nunezada08/front-esporte-comunidade';
+
+const tab = (cab, linhas, cls = 'grid', cru = false) => `<table class="${cls}"><thead><tr>${cab.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${linhas.map((l) => `<tr>${l.map((c) => `<td>${cru || String(c).includes('class="preencher"') ? c : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const tabx = (cab, linhas, cls) => tab(cab, linhas, cls, true); // células com HTML
+const img = (f, cls = 'fig') => `<img class="${cls}" src="file://${f}">`;
+const secoes = []; let corpo = '';
+const h1 = (id, t) => { secoes.push({ n: 1, id, t }); corpo += `<h1 id="${id}">${t}</h1>`; };
+const h2 = (id, t) => { secoes.push({ n: 2, id, t }); corpo += `<h2 id="${id}">${t}</h2>`; };
+const p = (t) => { corpo += `<p>${t}</p>`; };
+const add = (t) => { corpo += t; };
+const aviso = (t) => { corpo += `<div class="aviso">${t}</div>`; };
+const badge = (s) => { const c = /^(validado|implementado|atendido)/.test(s) ? 'ok' : /^(parcial|atendido \(com)/.test(s) ? 'parc' : 'no'; return `<span class="b ${c}">${esc(s)}</span>`; };
+
+// ---- evidências da bateria ----
+const idsDe = (metodoRota) => { const [m, ...r] = metodoRota.split(' '); const rota = r.join(' '); return R.filter((x) => x.metodo === m && x.rota === rota && x.ok).map((x) => x.id); };
+const total = R.length, passou = R.filter((r) => r.ok).length, falhou = total - passou;
+const porGrupo = GRUPOS.map((g) => { const c = R.filter((r) => r.grupo === g.nome); return { nome: g.nome, total: c.length, ok: c.filter((x) => x.ok).length }; });
+const msMed = Math.round(R.reduce((a, r) => a + r.ms, 0) / total);
+
+// ================= 1. IDENTIFICAÇÃO =================
+h1('s1', '1. Identificação');
+add(`<table class="kv">
+<tr><th>Instituição</th><td>SENAI Valinhos</td></tr>
+<tr><th>Curso</th><td>Técnico em Desenvolvimento de Sistemas</td></tr>
+<tr><th>Desafio</th><td>Desafio Tech — “Da dor ao código” · Edição 2026</td></tr>
+<tr><th>Tema escolhido</th><td>09 — Esporte e comunidade (produto: <b>ArenaPulse</b>)</td></tr>
+<tr><th>Equipe</th><td>${GRUPO.map((g) => esc(g.nome)).join('; ')}</td></tr>
+<tr><th>Turma</th><td>${PG}</td></tr>
+<tr><th>Professor(a)</th><td>${PG}</td></tr>
+<tr><th>Ano</th><td>2026</td></tr>
+<tr><th>Feira de projetos</th><td>Segunda-feira, 07/12/2026, das 13h às 16h, no SENAI Valinhos</td></tr>
+<tr><th>Versão do dossiê</th><td>1.0 — gerado em ${dt(new Date().toISOString())} (horário de Brasília)</td></tr></table>`);
+h2('s1-leg', 'Como ler este dossiê');
+p('Este documento segue a estrutura de nove seções pedida no regulamento do desafio. Tudo o que pôde ser extraído do projeto real (código, banco, testes, histórico do Git, sistema publicado) já está preenchido. O que <b>só o grupo pode informar</b> (entrevistas, Trello/Scrum, papéis, testes de usabilidade, evidências individuais, protótipo) aparece em quadros marcados com <span class="preencher">[PREENCHER PELO GRUPO]</span>, sem dados inventados.');
+add(tab(['Marcação', 'Significado'], [['validado', 'Implementado e comprovado por teste (bateria em produção e/ou Jest).'], ['implementado', 'Existe e funciona, com evidência de execução.'], ['parcial', 'Existe, mas incompleto (explicado na linha).'], ['não disponível na tela', 'Existe e foi testado na API; ainda não tem tela no front-end.'], ['[PREENCHER PELO GRUPO]', 'Informação que depende do grupo.']], 'grid small'));
+h2('s1-links', 'Links do projeto');
+add(tab(['Item', 'Endereço'], [['Aplicação (front-end)', FRONTURL], ['API REST', `${PROD}/api`], ['Documentação interativa (Swagger)', `${PROD}/api-docs`], ['Health check', `${PROD}/health`], ['Repositório do back-end', BK], ['Repositório do front-end', FK], ['Banco de dados', 'Supabase — projeto crpnbayywurhplblnnfm (PostgreSQL 17 + Storage)'], ['Trello', PG], ['Protótipo (Figma ou similar)', PG], ['Slides da apresentação', PG]], 'grid small'));
+
+// ================= 2. DIAGNÓSTICO =================
+h1('s2', '2. Diagnóstico');
+h2('s2-prob', '2.1 Problema e justificativa');
+p('<b>Dor (catálogo do desafio, tema 09):</b> organizadores têm dificuldade em reunir participantes e reservar atividades. No dia a dia de peladas, treinos e campeonatos amadores isso costuma acontecer por grupos de mensagens: ninguém sabe quantas vagas restam, quem confirmou, quem desistiu, quem está esperando e se a quadra está livre no horário.');
+p('<b>Justificativa:</b> um sistema que concentre eventos, vagas, lista de espera, presença e reserva de quadra substitui a conversa dispersa por um fluxo único, com regras aplicadas pelo servidor (por exemplo, não vender a mesma vaga duas vezes e não reservar o mesmo horário duas vezes). A descrição acima parte do tema do catálogo e do que o produto resolve; as evidências de campo estão na seção 2.4.');
+h2('s2-obj', '2.2 Objetivos');
+add('<ul><li><b>Geral:</b> permitir que organizadores divulguem partidas e que a comunidade se inscreva, entre na fila quando lotar, confirme presença e reserve quadras.</li><li>Garantir consistência de vagas, fila e horários por regras no servidor e no banco.</li><li>Oferecer API documentada e testada, interface web responsiva publicada e dados de demonstração realistas.</li><li>Documentar o processo para que outra equipe consiga executar e manter a solução.</li></ul>');
+h2('s2-pub', '2.3 Público-alvo');
+add(tab(['Perfil', 'Necessidade', 'Como o sistema atende'], [['Atleta amador (papel PARTICIPANTE)', 'Achar partidas, garantir vaga, saber da fila, reservar quadra.', 'Minhas Atividades, Minha Partida, Espaços, Comunidade.'], ['Organizador de partidas (papel ORGANIZADOR)', 'Reunir gente, controlar vagas, presença e agenda das quadras.', 'Participantes (inscritos, fila, check-in), Espaços, regras na API.'], ['Gestor de quadra/espaço', 'Evitar conflito de horário e aproveitar a agenda.', 'Agenda por local, reserva com bloqueio de conflito, preço/hora.']], 'grid small'));
+p('<i>Os perfis acima descrevem os papéis do sistema. A caracterização real dos usuários entrevistados deve vir da pesquisa (seção 2.4).</i>');
+h2('s2-ev', '2.4 Evidências de investigação e validação do escopo');
+aviso('O regulamento exige <b>pelo menos três entrevistas ou observações documentadas</b>, com consentimento quando necessário, sem coletar dados pessoais desnecessários, e a síntese dos achados justificando as prioridades do MVP. Nada disso consta nos repositórios; preencha com a pesquisa real do grupo.');
+add(`<h3>Ficha de escolha do grupo</h3>` + tab(['Item da ficha', 'Preenchimento'], [['Nome da equipe e integrantes', `Integrantes: ${GRUPO.map((g) => g.nome).join(', ')}. Nome da equipe: ${PG}`], ['Tema escolhido e duas alternativas', `Tema: 09 — Esporte e comunidade. Alternativas: ${PG}`], ['Público-alvo e contexto do problema', 'Ver 2.1 e 2.3 (confirmar com as entrevistas).'], ['Evidências iniciais da dor (observação ou entrevistas)', PG], ['Proposta de solução e diferencial', 'Ver seção 3 (fluxo inscrição → lista de espera → check-in + reserva de quadra com bloqueio de conflitos).'], ['Fluxo principal do MVP e fora do escopo', 'Ver seção 3.1 (escopo) e 4.2 (fluxos).'], ['Tecnologias, riscos e divisão inicial de responsabilidades', `Tecnologias: seção 5.1. Riscos e divisão: ${PG}`]], 'grid small'));
+add('<h3>Registro das entrevistas / observações</h3>' + tabx(['#', 'Data', 'Perfil do entrevistado (sem dados pessoais)', 'Consentimento', 'Principais achados'], [1, 2, 3].map((n) => [n, PG, PG, PG, PG]), 'grid small'));
+add('<h3>Síntese dos achados e prioridades do MVP</h3><div class="quadro">' + PG + ' — resumir o que as entrevistas mostraram e como isso justifica as prioridades (Alta/Média) dos requisitos da seção 3.</div>');
+
+// ================= 3. ESPECIFICAÇÃO =================
+h1('s3', '3. Especificação');
+h2('s3-esc', '3.1 Escopo e exclusões');
+add('<div class="duas"><div><h3>Incluído</h3><ul><li>Cadastro, login por e-mail ou telefone e perfil com foto.</li><li>Eventos: consulta pública, filtros, detalhe, criação, edição, cancelamento e exclusão (API).</li><li>Inscrição com controle de vagas, lista de espera com promoção automática, cancelamento e check-in.</li><li>Avaliações com presença confirmada.</li><li>Reserva de quadra com bloqueio de conflitos e cálculo de valor.</li><li>Notificações dentro do sistema.</li><li>Upload de imagens no Supabase Storage.</li><li>Painel de indicadores do organizador (API).</li></ul></div><div><h3>Fora do escopo desta versão</h3><ul><li>Pagamentos e reembolsos.</li><li>Notificações por SMS, e-mail ou push (inclui verificação por código via SMS).</li><li>Aplicativo mobile / PWA.</li><li>Papel de administrador (removido em 27/11/2026; as ações restritas ficam com o organizador).</li><li>Recuperação de senha por e-mail.</li><li>Telas de criar/editar evento, avaliar e gerenciar categorias/locais (existem na API, ainda sem tela).</li></ul></div></div>');
+aviso('Mudanças de escopo precisam de aprovação do professor. O quadro de controle de mudanças está na seção 6.6.');
+h2('s3-rf', '3.2 Requisitos funcionais (RF)');
+p('Prioridades: <b>Alta</b> = essencial ao fluxo principal; <b>Média</b> = administração ou complemento. A coluna “Situação” usa a nomenclatura do regulamento e separa a API (back-end) da interface (front-end). Os RF01–RF18 vêm da ERS do repositório (<code>docs/CRUD_SPECIFICATION.md</code>); RF19–RF23 foram acrescentados conforme o produto cresceu (reservas, notificações, upload, painel, perfil público).');
+add(tabx(['ID', 'Ator', 'Requisito', 'Prior.', 'Critério de aceite', 'API', 'Interface'], RF.map((r) => [r[0], esc(r[1]), esc(r[2]), r[3], esc(r[4]), badge(r[8]), badge(r[9])]), 'grid mini'));
+h2('s3-rnf', '3.3 Requisitos não funcionais (RNF)');
+add(tabx(['ID', 'Tipo', 'Requisito verificável', 'Verificação e resultado', 'Situação'], RNF.map((r) => [r[0], r[1], esc(r[2]), esc(r[3]), badge(r[4])]), 'grid mini'));
+h2('s3-rn', '3.4 Regras de negócio (RN)');
+add(tab(['ID', 'Regra', 'Onde é garantida'], RN, 'grid mini'));
+p('As regras estão implementadas em <code>src/models</code> e, quando possível, reforçadas por restrições do banco (UNIQUE, CHECK, EXCLUDE). Os testes que as cobrem estão em <code>docs/TEST_CASES.md</code>.');
+h2('s3-hist', '3.5 Histórias de usuário e critérios de aceite');
+add(tab(['História', 'Cenários de aceite (sucesso e falha)', 'Requisitos'], HISTORIAS, 'grid mini'));
+h2('s3-rastr', '3.6 Matriz de rastreabilidade');
+p(`Relaciona requisito → rota da API → página do front-end → testes → situação. Os identificadores <b>R###</b> são casos da bateria de testes contra produção (${dt(resumo.inicio)}); “Jest” indica o arquivo de teste automatizado em <code>tests/</code>.`);
+const linhasR = RF.map((r) => { const ids = r[5].flatMap(idsDe); const lista = [...new Set(ids)].slice(0, 6).join(', ') + (ids.length > 6 ? ` +${ids.length - 6}` : ''); return [r[0], esc(r[5].join('; ')), esc(r[6]), `Jest: ${esc(r[7])}<br>Bateria: ${lista || '—'}`, badge(r[8]), badge(r[9])]; });
+add(tabx(['Requisito', 'Rotas (implementação na API)', 'Página (front-end)', 'Testes', 'API', 'Interface'], linhasR, 'grid mini'));
+add(tab(['Regra', 'Implementação / teste'], [['RN01, RN13, RN16', 'InscricaoModel — inscricoes.test.js, regras.test.js, robustez.test.js'], ['RN02, RN05', 'InscricaoModel (transação) — inscricoes.test.js, regras.test.js'], ['RN03, RN15', 'UNIQUE + InscricaoModel — inscricoes.test.js, robustez.test.js'], ['RN04, RN10', 'role/auth + models — eventos, inscricoes, usuarios, avaliacoes'], ['RN06, RN07', 'AvaliacaoModel — avaliacoes.test.js'], ['RN08, RN09', 'EventoModel — eventos.test.js'], ['RN11, RN19', 'EXCLUDE (GiST) — regras.test.js, reservas.test.js, banco.test.js'], ['RN12, RN14, RN17, RN18', 'EventoModel / InscricaoModel — regras.test.js, robustez.test.js'], ['RN20', 'authController — auth.test.js']], 'grid mini'));
+
+// ================= 4. PROJETO =================
+h1('s4', '4. Projeto');
+h2('s4-uc', '4.1 Diagrama de casos de uso');
+add(`<div class="figbox">${img(`${DIAG}/casos-de-uso.png`, 'figalta')}</div>`);
+p('Casos de uso do organizador “Criar, editar e cancelar partidas”, “Gerenciar modalidades e locais” e “Ver painel” e do atleta “Avaliar partida” existem na API e ainda não possuem tela (ver 3.2). O papel de administrador foi removido do escopo.');
+h2('s4-fl', '4.2 Fluxos principais (diagramas de atividades)');
+add(`<h3>Inscrição, lista de espera e cancelamento</h3><div class="figbox">${img(`${DIAG}/atividade-inscricao.png`, 'figalta')}</div>`);
+add(`<h3>Check-in do organizador</h3><div class="figbox">${img(`${DIAG}/atividade-checkin.png`, 'figalta')}</div>`);
+add(`<h3>Reserva de quadra</h3><div class="figbox">${img(`${DIAG}/atividade-reserva.png`, 'figalta')}</div>`);
+h2('s4-nav', '4.3 Fluxo de navegação, protótipo e identidade visual');
+add(`<div class="figbox">${img(`${DIAG}/fluxo-navegacao.png`, 'figalta')}</div>`);
+add(tab(['Rota', 'Página', 'Perfil', 'Função'], PAGINAS, 'grid mini'));
+p('<b>Identidade visual:</b> nome ArenaPulse; verde esportivo como cor principal (botões e destaques em tons de #056839 e #10B981), fundo claro azul-acinzentado e interface em Tailwind CSS, com ícones lucide-react e react-icons. Os campos do banco foram modelados a partir do protótipo do grupo (há referências ao Figma nos comentários do <code>schema.prisma</code>).');
+add('<div class="quadro">Protótipo navegável (link do Figma ou similar) e evidências da validação com usuários: ' + PG + '</div>');
+h2('s4-der', '4.4 Modelo de dados (DER)');
+p('Diagrama gerado a partir do banco real (PostgreSQL no Supabase): 9 tabelas, chaves primárias e estrangeiras com cardinalidades. Arquivos editáveis: <code>docs/der.svg</code>, <code>docs/der.png</code> e <code>docs/DER.md</code> (Mermaid).');
+add(`<div class="figbox">${img(`${BACK}/docs/der.png`, 'figalta')}</div>`);
+add('<h3>Regras garantidas pelo próprio banco</h3><ul><li><b>UNIQUE:</b> e-mail e telefone de usuários, nome de categoria, (evento, usuário) em inscrições, avaliações e fila, (evento, posição) na fila (adiada até o fim da transação).</li><li><b>EXCLUDE (GiST):</b> sem eventos sobrepostos no mesmo local; sem reservas sobrepostas na mesma quadra.</li><li><b>CHECK:</b> e-mail em minúsculas, tamanhos de texto, cor #RRGGBB, nota 1–5, vagas entre 0 e o total, preço ≥ 0, datas de cancelamento coerentes com o status.</li><li><b>ON DELETE:</b> filhos de um evento em cascata; usuários, locais e categorias com histórico não podem ser apagados (RESTRICT).</li><li><b>Índices</b> em todas as chaves estrangeiras e nos filtros; gatilho de <code>atualizadoEm</code>; <b>RLS</b> ligado em todas as tabelas, bloqueando <code>anon</code> e <code>authenticated</code> na API REST do Supabase (só a API Node acessa os dados).</li></ul>');
+h2('s4-dic', '4.5 Dicionário de dados');
+{
+  const sc = fs.readFileSync(`${BACK}/prisma/schema.prisma`, 'utf8');
+  const enums = [...sc.matchAll(/^enum (\w+) \{([^}]*)\}/gm)].map((m) => m[1]);
+  const modelos = [...sc.matchAll(/^model (\w+) \{([\s\S]*?)^\}/gm)];
+  for (const m of modelos) {
+    const corpoM = m[2]; const tabela = (corpoM.match(/@@map\("(\w+)"\)/) || [])[1];
+    const linhas = [];
+    for (const ln of corpoM.split('\n')) {
+      const t = ln.trim(); if (!t || t.startsWith('//') || t.startsWith('@@')) continue;
+      const mm = t.match(/^(\w+)\s+([\w\[\]]+)(\?)?\s*(.*)$/); if (!mm) continue;
+      const [, nome, tipo, opc, resto] = mm;
+      if (/@relation/.test(resto) || /^[A-Z]/.test(tipo.replace(/\[\]/g, '')) && !enums.includes(tipo.replace(/\[\]/g, '')) && !['String', 'Int', 'Boolean', 'DateTime', 'Decimal', 'Float'].includes(tipo.replace(/\[\]/g, ''))) continue;
+      const restr = [];
+      if (/@id/.test(resto)) restr.push('PK'); if (/@unique/.test(resto)) restr.push('único');
+      if (!opc && !/@id/.test(resto)) restr.push('obrigatório');
+      const def = resto.match(/@default\(([^)]*\)?)\)/); if (def && !/autoincrement/.test(def[1])) restr.push('padrão ' + def[1].replace(/"/g, ''));
+      if (/Fk|Id$/.test(nome) && nome !== 'id' && !/canceladaPorId/.test(nome) ) restr.push('FK');
+      if (nome === 'canceladaPorId') restr.push('FK (SET NULL)');
+      const tipoPg = { String: 'texto', Int: 'inteiro', Boolean: 'booleano', DateTime: 'data/hora', Decimal: 'decimal(10,2)' }[tipo.replace(/\[\]/g, '')] || `enum ${tipo}`;
+      linhas.push([nome, tipoPg + (tipo.includes('[]') ? '[]' : ''), restr.join(', ') || '—', DESC[`${tabela}.${nome}`] || DESC[nome] || '']);
+    }
+    add(`<h3>Tabela <code>${tabela}</code> <span class="mut">(modelo ${m[1]})</span></h3>` + tab(['Coluna', 'Tipo', 'Restrições', 'Descrição'], linhas, 'grid mini'));
+  }
+  add('<p>Enumerações: <b>Role</b> (ORGANIZADOR, PARTICIPANTE); <b>EventStatus</b> (ATIVO, CANCELADO, FINALIZADO); <b>InscricaoStatus</b> (CONFIRMADO, CANCELADO, PRESENTE); <b>OrigemInscricao</b> (DIRETA, LISTA_ESPERA); <b>Genero</b> (MISTO, FEMININO, MASCULINO); <b>Nivel</b> (LIVRE, INICIANTE, INTERMEDIARIO, AVANCADO); <b>Vinculo</b> (MENSALISTA, AVULSO); <b>ReservaStatus</b> (PENDENTE, CONFIRMADA, CANCELADA); <b>TipoNotificacao</b> (INSCRICAO_CONFIRMADA, LISTA_ESPERA, PROMOVIDO_DA_FILA, INSCRICAO_CANCELADA, EVENTO_CANCELADO). As restrições CHECK, EXCLUDE, a unicidade da posição na fila e o RLS estão nas migrations <code>2_checks_e_rls</code> e <code>3_robustez</code>.</p>');
+}
+h2('s4-arq', '4.6 Arquitetura');
+add(`<div class="figbox">${img(`${DIAG}/arquitetura.png`, 'figlarga')}</div>`);
+add(tab(['Camada', 'Tecnologia', 'Hospedagem'], [['Interface', 'React 19 + Vite 8, Tailwind CSS 4, react-router-dom, zod, lucide-react, react-icons; chamadas com fetch', 'Render — Static Site (com regra de rewrite /* → /index.html)'], ['API', 'Node.js + Express 5; Prisma ORM; JWT; bcryptjs; Zod; express-rate-limit; multer + sharp; Swagger', 'Render — Web Service (plano gratuito)'], ['Banco', 'PostgreSQL 17 (pooler pgbouncer na porta 6543; DIRECT_URL na 5432 para migrations)', 'Supabase'], ['Imagens', 'Supabase Storage — bucket público “imagens” (até 5 MB; convertidas para WebP)', 'Supabase']], 'grid small'));
+
+// ================= 5. DESENVOLVIMENTO =================
+h1('s5', '5. Desenvolvimento');
+h2('s5-tec', '5.1 Tecnologias e organização MVC');
+add('<pre>Projeto-Esporte-e-comunidade-backs/\n├── prisma/            schema.prisma, migrations/ (0_init … 4_login_telefone), seeds\n├── src/\n│   ├── app.js / server.js\n│   ├── routes/        rotas + documentação Swagger (authRoutes, eventoRoutes, …)\n│   ├── controllers/   recebem a requisição, chamam o model e respondem\n│   ├── models/        regras de negócio e acesso ao banco (Prisma)\n│   └── lib/           middlewares (auth, role, validate, rateLimit, fileGate,\n│                      errorHandler), helpers e serviços (prismaClient, storage)\n├── tests/             Jest + Supertest (13 arquivos)\n├── scripts/           testes-api/ (bateria real), verificar-regras.sql\n└── docs/              ERS, DER, diagramas, Postman/Insomnia, relatório de testes\n\nfront-esporte-comunidade/\n├── src/pages/         Atleta/ e Organizador/ + Login\n├── src/components/    Header, SideBar, Footer, Layout, RotaProtegida, ui/\n└── src/services/      api.js (fetch + token), authService.js, esporteService.js</pre>');
+h2('s5-dec', '5.2 Decisões técnicas e justificativas');
+add(tab(['Decisão', 'Justificativa'], [['Prisma ORM com migrations versionadas', 'Consultas parametrizadas (segurança), esquema versionado e reproduzível (scripts de criação) e tipos consistentes.'], ['Regras no servidor e também no banco (UNIQUE, CHECK, EXCLUDE)', 'A API impede a operação mesmo que a interface permita a tentativa; o banco protege contra concorrência (duas requisições simultâneas).'], ['JWT + papéis (ORGANIZADOR/PARTICIPANTE) e bcrypt', 'Autenticação sem estado e senhas sempre em hash; autorização por papel e por dono do recurso.'], ['Zod para validar entradas', 'Mensagens de erro claras (400) e nenhum registro inválido gravado.'], ['Lista de espera com promoção em transação', 'Evita liberar ou consumir a mesma vaga duas vezes (RNF05).'], ['Supabase (Postgres + Storage) via pooler', 'Banco gerenciado, acessível por IPv4 no Render; imagens em bucket público com URL estável.'], ['Login por e-mail ou telefone; SMS fora do escopo', 'Telefone + senha atende a demonstração; verificação por SMS exige provedor pago.'], ['Front só com Tailwind, zod, react-icons, react-router-dom e lucide-react (e fetch)', 'Regra do grupo para manter o código enxuto e explicável; sem axios.'], ['Render (gratuito) para API e front', 'Deploy contínuo a partir do GitHub; limitação conhecida: “partida a frio” de 30–60 s.']], 'grid small'));
+h2('s5-sql', '5.3 Scripts SQL (migrations)');
+add(tab(['Migration', 'Conteúdo'], [['0_init', 'Tabelas base, enums, chaves e índices.'], ['1_reservas', 'Tabela de reservas de quadra.'], ['2_checks_e_rls', 'Restrições CHECK e RLS nas tabelas públicas.'], ['3_robustez', 'EXCLUDE (btree_gist), UNIQUE deferível da fila, gatilhos de atualizadoEm, índices e FKs.'], ['4_login_telefone', 'Telefone único para o login por telefone.']], 'grid small') + '<p>Execução: <code>npx prisma migrate deploy</code> e <code>npx prisma db seed</code> (seed idempotente: 15 modalidades, 17 locais, 44 usuários, 50 eventos, ~420 inscrições com check-ins, avaliações, reservas e notificações, todos com imagem). Conferência das regras por SQL em <code>scripts/verificar-regras.sql</code>.</p>');
+h2('s5-api', '5.4 Documentação REST');
+p(`Documentação interativa em <code>${PROD}/api-docs</code> (Swagger), documentação de erros e códigos HTTP em <code>docs/API_DOCUMENTATION.md</code>, coleção <b>Insomnia</b> em <code>docs/insomnia/arenapulse-api.insomnia.json</code> e coleção <b>Postman v2.1</b> com ambientes Local e Produção em <code>docs/postman/</code>. O relatório completo (cada rota com parâmetros, exemplos de requisição/resposta e resultado real) é o PDF “Relatório de testes da API”. Padrão de respostas: 201 criação, 200 consulta/atualização, 400 validação, 401 autenticação, 403 autorização, 404 não encontrado, 409 conflito, 429 limite de tentativas.`);
+add(tab(['Método e rota', 'Grupo', 'Acesso'], ROTAS.filter((r) => !r.k.includes('rota-que-nao-existe') && !r.k.startsWith('GET (URL')).map((r) => [r.k, r.g, (r.auth || '').replace('Token JWT — ', 'JWT, ').replace('Pública (sem token)', 'pública')]), 'grid mini'));
+
+// ================= 6. GESTÃO =================
+h1('s6', '6. Gestão');
+aviso('Scrum e Trello são obrigatórios. Os repositórios não contêm registros de Trello, reuniões ou sprints; os quadros abaixo estão prontos para o grupo preencher com os registros reais. O que veio do GitHub (commits, PRs, histórico) já está preenchido.');
+h2('s6-bk', '6.1 Backlog do produto');
+add(tabx(['ID', 'Item (requisito)', 'Prioridade', 'Situação na API', 'Situação na interface', 'Cartão Trello'], RF.map((r) => [r[0], esc(r[2]), r[3], badge(r[8]), badge(r[9]), PG]), 'grid mini'));
+h2('s6-trello', '6.2 Quadro Trello');
+add(tabx(['Item', 'Preenchimento'], [['Link do quadro compartilhado (professor com acesso)', PG], ['Listas mínimas: Backlog · A fazer · Em andamento · Em revisão/teste · Concluído', PG], ['Cada cartão: ID, descrição, responsável, colaboradores, prazo, critérios de aceite, evidência, vínculo com requisito/commit', PG]], 'grid small'));
+h2('s6-scrum', '6.3 Registros Scrum');
+add(tabx(['Sprint', 'Objetivo', 'Período', 'Planejamento', 'Revisão', 'Retrospectiva'], [1, 2, 3].map((n) => [`Sprint ${n}`, PG, PG, PG, PG, PG]), 'grid small'));
+add(tabx(['Data', 'Tipo (diária/planejamento/revisão/retro)', 'Participantes', 'Decisões', 'Impedimentos', 'Ações de melhoria'], [1, 2, 3].map(() => [PG, PG, PG, PG, PG, PG]), 'grid mini'));
+p(`Linha do tempo real do repositório (para apoiar os registros): primeiro commit do back em 27/11/2026 09:24; primeiro commit do front em 30/11/2026 11:06; back-end com 23 pull requests e front-end com 13 pull requests integrados à <code>main</code> até 03/12/2026.`);
+h2('s6-pap', '6.4 Matriz de responsabilidades');
+add(tabx(['Integrante', 'Conta GitHub (inferida pelos commits)', 'Papel principal', 'Responsabilidades', 'Substituto'], GRUPO.map((g) => [esc(g.nome), esc(g.git), PG, PG, PG]), 'grid small'));
+p('Papéis de referência do regulamento: Product Owner, Scrum Master, Front-end e UX/UI, Back-end e API, Banco de dados e integração, Qualidade e documentação. Em equipes de cinco, combinam-se duas responsabilidades. Todos revisam código, testam e documentam.');
+h2('s6-ind', '6.5 Evidências individuais');
+p('Commits não-merge por autor em todas as branches (levantamento do Git em 03/12/2026). Os nomes de autor aparecem como configurados em cada máquina; a associação entre nome e integrante deve ser confirmada pelo grupo.');
+add(tabx(['Integrante', 'Commits no back-end', 'Commits no front-end', 'Tarefas, PRs e cartões Trello', 'Ajuda prestada', 'Participação nas reuniões e na feira'], GRUPO.map((g) => [esc(g.nome), g.backs, g.front, PG, PG, PG]), 'grid mini'));
+add(tab(['Exemplos reais de contribuição (back-end)', 'Autor'], [['Validações, tratamento de erros, regras de inscrição/check-in e testes de lista de espera', 'Victor Boehm'], ['CRUD de avaliações (consulta, atualização, exclusão)', 'kaikez'], ['Correções de testes e do servidor', 'lucas'], ['Camada de models (MVC), migrations, notificações, reservas, banco robusto, Storage, login por telefone, documentação', 'Thales971']], 'grid mini'));
+h2('s6-mud', '6.6 Controle de mudanças');
+p('Histórico levantado do Git. A coluna de aprovação do professor deve ser preenchida pelo grupo.');
+add(tabx(['Data', 'Requisito afetado', 'Mudança e motivo', 'Impacto', 'Responsável', 'Aprovação do professor'], [
+  ['27/11/2026', 'Papéis', 'Remoção do papel ADMIN; ações restritas passam ao ORGANIZADOR. Simplifica permissões do MVP.', 'ERS antiga cita “administrador”; API usa ORGANIZADOR.', 'Victor Boehm', PG],
+  ['27–28/11/2026', 'RF01–RF18', 'Primeiras versões da API (inscrição, check-in, avaliações) e camada de models (MVC).', 'Base do back-end.', 'Thales971, Victor Boehm, kaikez, lucas', PG],
+  ['29/11/2026', 'RF11, RF20, RN12', 'Lista de espera, notificações e cancelamento de evento com notificação de inscritos.', 'Novos requisitos e regras.', 'Thales971', PG],
+  ['30/11/2026', 'Front-end', 'Início do front (login, header, footer, sidebar) e páginas do atleta e do organizador.', 'Interface criada em paralelo ao back.', 'Vitor Nunes, Henrico, Kaike, Lucas', PG],
+  ['01/12/2026', 'RF19, RN19', 'Reservas de quadra, filtros novos e upload de imagens para o Supabase Storage.', 'Novos requisitos (RF19, RF21).', 'Thales971', PG],
+  ['01/12/2026', 'Banco', 'Migration de robustez (EXCLUDE, CHECK, RLS), seed completo com imagens e DER.', 'Banco com regras próprias.', 'Thales971', PG],
+  ['01/12/2026', 'Front-end', 'Conexão das páginas à API real (login, atividades, espaços, participantes, perfil) sem alterar o layout dos colegas.', 'Fluxos principais integrados.', 'Thales971', PG],
+  ['01/12/2026', 'RF02', 'Login por e-mail ou telefone (PR #23 back / #13 front); contas de demonstração.', 'RF02 ampliado; SMS fora do escopo.', 'Thales971', PG],
+  ['03/12/2026', 'Documentação', 'Dossiê, manual do usuário, README do front, diagramas e plano de apresentação.', 'Entrega final.', 'Thales971', PG],
+], 'grid mini'));
+h2('s6-pr', '6.7 Pull requests integrados (GitHub)');
+add(tab(['Repositório', 'PRs mesclados na main', 'Período'], [['Back-end (Thales971/Projeto-Esporte-e-comunidade-backs)', '#1 a #23 (branches boehm-v1, boehm-v2, lucas-1, kaike-v01, kaike-v02, thales-v1, swagger, melhorias-final, login-por-telefone)', '27/11 a 01/12/2026'], ['Front-end (nunezada08/front-esporte-comunidade)', '#1 a #13 (branches cria-components, SideBar, kaike-v1, Thalesv1, info-atleta, espacosOrganizador, minhasAtividadesAtleta, kaike-v2, ThalesV3, melhorias-final, login-telefone-e-foto)', '30/11 a 01/12/2026']], 'grid small') + '<p>Evidências de revisão por colegas (comentários e aprovações nas PRs): ' + PG + '</p>');
+
+// ================= 7. QUALIDADE =================
+h1('s7', '7. Qualidade');
+h2('s7-plano', '7.1 Plano de testes');
+p(`Três camadas: <b>(1)</b> testes automatizados de API com Jest + Supertest em banco exclusivo (13 arquivos: auth, usuarios, categoria, locais, eventos, inscricoes, avaliacoes, reservas, filtros, regras, robustez, uploads, banco; última execução documentada em 01/12/2026: 127 de 127 aprovados — a PR #23 acrescentou casos de login por telefone em <code>tests/auth.test.js</code>); <b>(2)</b> bateria de ${total} requisições reais contra a API publicada (script <code>scripts/testes-api/run-tests.mjs</code>); <b>(3)</b> verificações do front-end publicado (login, perfil e upload com Playwright; medição em 360 px e de acessibilidade em 03/12/2026).`);
+h2('s7-res', '7.2 Resultados da bateria em produção');
+add(`<div class="cards"><div class="card"><span>${total}</span>requisições</div><div class="card ${falhou ? 'bad' : 'ok'}"><span>${passou}</span>com o resultado esperado</div><div class="card ${falhou ? 'bad' : 'ok'}"><span>${falhou}</span>falhas</div><div class="card"><span>${msMed} ms</span>tempo médio</div></div>`);
+p(`Execução em ${dt(resumo.inicio)} contra <code>${PROD}/api</code> (horário de Brasília). Tokens e senhas são mascarados no relatório.`);
+add(tab(['Grupo de rotas', 'Casos', 'Aprovados'], porGrupo.map((g) => [g.nome, g.total, g.ok]), 'grid small'));
+if (falhou) add('<div class="aviso"><b>Casos que não passaram nesta execução:</b><ul>' + R.filter((r) => !r.ok).map((r) => `<li>${r.id} — ${esc(r.titulo)}: esperado ${r.esperado.join('/')}, recebido ${r.status}</li>`).join('') + '</ul></div>');
+h2('s7-casos', '7.3 Casos de teste relevantes (T01 em diante)');
+p('Fluxos felizes, entradas inválidas, registros inexistentes, violações de regra, permissões e persistência. “Evidência” é o identificador do caso no relatório completo (PDF) e no JSON de resultados. A coluna “Responsável” deve ser preenchida pelo grupo.');
+const pick = [['Cadastrar com dados válidos', /^Cadastro de participante$/], ['Enviar campo obrigatório inválido (cadastro)', /^Erro: cadastro sem/i], ['Login com e-mail e senha corretos', /^Login do participante$/], ['Login por telefone (conta de demonstração)', /por telefone$/], ['Login com senha errada', /^Erro: senha errada$/], ['Acessar rota protegida sem token', /^Erro: sem token$/], ['Buscar ID inexistente', /Erro: evento inexistente/], ['Participante tenta criar evento (permissão)', /Erro: participante não pode criar evento/], ['Evento com data no passado', /Erro: data no passado/], ['Choque de horário no mesmo local (regra)', /Erro: choque de horário/], ['Vagas acima da capacidade (regra)', /Erro: vagas acima/], ['Inscrição com vaga disponível', /^Inscrever/], ['Inscrição duplicada', /duplicad|já inscrito/i], ['Entrar na lista de espera (evento lotado)', /Voltar para a lista de espera|lista de espera/], ['Cancelar inscrição promove o 1º da fila', /promove o 1º da fila/], ['Check-in dentro da janela', /Check-in de participante \(janela aberta\)/], ['Check-in fora da janela', /Erro: check-in fora da janela/], ['Avaliar sem presença', /Erro: avaliar sem/i], ['Reserva de quadra válida', /^Criar reserva|^Reservar/i], ['Reserva em horário já ocupado', /Erro: reserva.*(conflito|ocupad|sobrep)/i], ['Excluir evento com inscritos', /Erro: excluir evento com inscritos/], ['Upload de imagem para o Storage', /Upload.*(perfil|evento)|enviar imagem/i]];
+const linhasT = []; let n = 1;
+for (const [acao, re] of pick) { const c = R.find((x) => re.test(x.titulo)); if (!c) continue; linhasT.push([`T${String(n++).padStart(2, '0')}`, acao, `${c.metodo} ${c.rota}`, c.esperado.join(' ou '), String(c.status), c.ok ? 'Passou' : 'Falhou', c.id, PG]); }
+add(tabx(['Caso', 'Ação', 'Rota', 'Esperado', 'Obtido', 'Status', 'Evidência', 'Responsável'], linhasT.map((l) => l.map((x, i) => (i === 5 ? `<b class="${x === 'Passou' ? 'okt' : 'bad'}">${x}</b>` : esc(x === PG ? '@@PG@@' : x)).replace('@@PG@@', PG))), 'grid mini'));
+h2('s7-carga', '7.4 Desempenho (RNF03)');
+add(tab(['Item', 'Valor'], [['Ambiente', 'API em produção (Render plano gratuito) a partir da mesma rede em que a bateria foi executada'], ['Rota', 'GET /api/eventos?page=1&limit=10'], ['Carga', `${carga.simultaneas} requisições simultâneas × ${carga.rodadas} rodadas = ${carga.total} requisições (após uma requisição de aquecimento)`], ['Erros', String(carga.erros)], ['Mediana (p50)', `${carga.p50_ms} ms`], ['Percentil 95 (p95)', `${carga.p95_ms} ms (meta: até 2000 ms)`], ['Máximo', `${carga.max_ms} ms`], ['Data/hora', dt(carga.quando)]], 'grid small') + `<p><b>Resultado:</b> ${carga.p95_ms <= 2000 ? 'meta atendida' : 'meta não atendida'}. Os números dependem do plano gratuito e da rede; repita o teste no dia da feira (script <code>testes/fase3/carga.mjs</code> no repositório de apoio do grupo).</p>`);
+h2('s7-usa', '7.5 Responsividade e acessibilidade (RNF02 e RNF04)');
+const linhasO = [['Login', ovf['login-360']], ['Minhas Atividades', ovf['01-atleta-atividades-360']], ['Minha Partida', ovf['02-atleta-quadra-360']], ['Espaços', ovf['03-atleta-espacos-360']], ['Comunidade', ovf['04-atleta-comunidades-360']], ['Perfil (atleta)', ovf['05-atleta-perfil-360']], ['Esportes (organizador)', ovf['06-org-esportes-360']], ['Participantes (organizador)', ovf['08-org-participantes-360']], ['Perfil (organizador)', ovf['09-org-perfil-360']]];
+add('<p>Largura de 360 px × 740 px no site publicado (Chrome); “excesso” é quanto a página ultrapassa a largura da tela (0 = sem rolagem horizontal).</p>' + tabx(['Página', 'Excesso horizontal (px)', 'Resultado'], linhasO.map(([a, b]) => [a, b, b === 0 ? '<b class="okt">sem rolagem horizontal</b>' : '<b class="bad">rolagem horizontal</b>']), 'grid small'));
+add(tab(['Verificação de acessibilidade', 'Resultado (03/12/2026)'], [['Login operado só com teclado (Tab, Enter)', a11y.login_so_com_teclado === 'ok' ? 'OK' : 'Falhou'], ['Ordem de Tab no login', 'e-mail → “Esqueceu a senha?” → senha → mostrar senha → Entrar → Cadastre-se → rodapé'], ['Rótulos associados aos campos', `Login: ${a11y.login_campos.com_rotulo}/${a11y.login_campos.total}; Cadastro: ${a11y.cadastro_campos.com_rotulo}/${a11y.cadastro_campos.total}; Perfil: ${a11y['campos/atleta/perfil'].com_rotulo}/${a11y['campos/atleta/perfil'].total}; Espaços: ${a11y['campos/atleta/espacos'].com_rotulo}/${a11y['campos/atleta/espacos'].total}`], ['Atributo lang do documento', `“${a11y.lang}” (o conteúdo é em português)`], ['Foco visível', 'Anel verde nos campos (classes focus:ring)']], 'grid small'));
+h2('s7-uso', '7.6 Teste de usabilidade com usuários');
+aviso('O regulamento pede <b>pelo menos três participantes</b> e o registro das melhorias. A tabela abaixo é o modelo (tarefas já sugeridas); nada foi inventado.');
+add(tabx(['Participante', 'Tarefa', 'Concluiu?', 'Tempo', 'Dificuldade observada', 'Melhoria aplicada'], [['P1 (atleta)', 'Entrar e encontrar uma partida para se inscrever', PG, PG, PG, PG], ['P2 (atleta)', 'Entrar na fila de uma partida lotada e acompanhar a posição', PG, PG, PG, PG], ['P3 (organizador)', 'Ver os inscritos e fazer o check-in', PG, PG, PG, PG]], 'grid mini'));
+h2('s7-def', '7.7 Defeitos encontrados e correções');
+add(tabx(['#', 'Defeito', 'Situação'], [
+  [1, 'Erro ao rodar <code>npm run dev</code> por variáveis de ambiente ausentes (commit “Arruma o npm run dev”).', 'Corrigido'],
+  [2, 'Front não mostrava o motivo dos erros de validação da API e enviava campos vazios no perfil (commit 17b9c51).', 'Corrigido'],
+  [3, 'Login por telefone retornava erro 500 quando havia processo antigo ocupando a porta no ambiente local.', 'Corrigido (reinício do servidor)'],
+  [4, 'Teste de check-in da bateria dependia de um evento do seed “de hoje” e falhava após a data; agora cria o próprio evento.', 'Corrigido na bateria (03/12/2026)'],
+  [5, 'Rolagem horizontal em 360 px nas páginas Minhas Atividades e Espaços (seção 7.5).', 'Aberto — melhoria futura'],
+  [6, 'Rótulos do login sem vínculo com os campos; atributo <code>lang</code> em inglês; link “Esqueceu a senha?” sem destino; página 404 simples.', 'Aberto — melhoria futura'],
+  [7, 'Corrigido em 03/12/2026: a API publicada no Render acompanhava a branch <code>melhorias-final</code>, sem o login por telefone (PR #23); o serviço passou a implantar a <code>main</code> e os casos de telefone passaram.', 'Ver seção 9.2 (situação do deploy)'],
+], 'grid mini'));
+h2('s7-ia', '7.8 Uso responsável de IA');
+p('Ferramentas de inteligência artificial foram usadas como apoio em partes do código, dos testes e da documentação (por exemplo, rascunho de testes, geração de seed e imagens de demonstração, formatação de documentos e diagramas). O grupo revisou os resultados, executou os testes e os fluxos no sistema publicado e se compromete a compreender e conseguir explicar todo o código entregue. Não foram enviados dados pessoais reais; as contas e dados do sistema são fictícios. Chaves e senhas ficam em variáveis de ambiente e nunca no repositório.');
+add(tabx(['Uso relevante', 'Onde', 'Verificação feita pelo grupo', 'Quem revisou'], [['Apoio na escrita e revisão de código/testes', 'back-end e front-end', PG, PG], ['Geração de documentação, diagramas e relatórios', 'docs/', PG, PG], ['Geração de dados fictícios (seed)', 'prisma/seed*.js', PG, PG]], 'grid mini'));
+
+// ================= 8. OPERAÇÃO =================
+h1('s8', '8. Operação');
+h2('s8-pre', '8.1 Pré-requisitos e instalação local');
+add('<h3>Back-end</h3><pre>git clone https://github.com/Thales971/Projeto-Esporte-e-comunidade-backs.git\ncd Projeto-Esporte-e-comunidade-backs\nnpm install\ncp .env.example .env        # preencher as variáveis (ver abaixo)\nnpx prisma migrate deploy   # cria as tabelas\nnpx prisma db seed          # dados de demonstração\nnpm run dev                 # http://localhost:3001  (Swagger em /api-docs)</pre><h3>Front-end</h3><pre>git clone https://github.com/nunezada08/front-esporte-comunidade.git\ncd front-esporte-comunidade\nnpm install\ncp .env.example .env        # VITE_API_URL=https://esporte-comunidade-api.onrender.com/api\nnpm run dev                 # http://localhost:5173</pre><p>Pré-requisitos: Node.js 20 ou superior, npm e um banco PostgreSQL (o projeto usa o Supabase). Para apontar o front para a API local, use <code>VITE_API_URL=http://localhost:3001/api</code>.</p>');
+h2('s8-env', '8.2 Variáveis de ambiente (.env.example)');
+add(tab(['Variável', 'Para que serve'], [['DATABASE_URL', 'Conexão do pooler (porta 6543, pgbouncer=true) usada pela API'], ['DIRECT_URL', 'Conexão direta (porta 5432) usada pelas migrations'], ['JWT_SECRET / JWT_EXPIRES_IN', 'Segredo e validade do token (padrão 7d)'], ['BCRYPT_SALT_ROUNDS', 'Custo do hash da senha (padrão 10)'], ['PORT / NODE_ENV', 'Porta (3001) e ambiente'], ['FRONTEND_URL', 'Origens permitidas no CORS, separadas por vírgula'], ['SUPABASE_URL / SUPABASE_BUCKET', 'Projeto e bucket do Storage (imagens)'], ['SUPABASE_SERVICE_ROLE_KEY ou SUPABASE_PUBLISHABLE_KEY', 'Chave do Storage (preferencialmente a de serviço)'], ['SEED_COMPLETAR', 'true roda o seed completo no próximo start (voltar para false depois)']], 'grid small') + '<p>Nenhum segredo é versionado: apenas <code>.env.example</code>, com valores de exemplo.</p>');
+h2('s8-dep', '8.3 Deploy (Render + Supabase)');
+add(tab(['Serviço', 'Tipo', 'Configuração'], [['esporte-comunidade-api', 'Render Web Service (Node, plano gratuito)', 'Build <code>npm install</code>; start <code>npx prisma migrate deploy && npm start</code>; variáveis da seção 8.2; deploy automático por commit na branch configurada'], ['esporte-comunidade-front', 'Render Static Site', 'Build <code>npm install && npm run build</code>; publicação <code>dist</code>; variável <code>VITE_API_URL</code>; regra de rewrite <code>/*</code> → <code>/index.html</code> (necessária para links diretos do react-router)'], ['Supabase', 'Banco + Storage', 'Projeto crpnbayywurhplblnnfm; bucket público “imagens”; policy de INSERT apenas nesse bucket quando não há chave de serviço']], 'grid small', true));
+p('<b>Partida a frio:</b> no plano gratuito, o Render “dorme” após ~15 minutos sem acesso; a primeira requisição leva de 30 a 60 s. Abra o site alguns minutos antes de qualquer demonstração (ver documento de apoio à apresentação).');
+h2('s8-cred', '8.4 Credenciais fictícias de demonstração');
+add(tab(['Conta', 'E-mail', 'Telefone', 'Senha', 'Papel'], [['Atleta de teste', 'atleta@teste.com', '11999990001', '123456', 'PARTICIPANTE'], ['Organizador de teste', 'organizador@teste.com', '11999990002', '123456', 'ORGANIZADOR'], ['Organizador (seed)', 'lucas@esporte.com', '—', 'senha123', 'ORGANIZADOR'], ['Atleta (seed, com inscrições)', 'rodrigo@esporte.com', '—', 'senha123', 'PARTICIPANTE'], ['Atleta (seed, 1º da fila)', 'mariana@esporte.com', '—', 'senha123', 'PARTICIPANTE']], 'grid small') + '<p>Contas e dados fictícios, criados para demonstração. As contas de teste (atleta@/organizador@) começam sem partidas; as de seed já têm inscrições, fila e eventos.</p>');
+h2('s8-man', '8.5 Manual do usuário');
+p('O manual ilustrado completo (passo a passo com imagens de cada página, para atleta e organizador) é entregue em arquivo separado: <b>Manual-do-Usuario-Esporte-e-Comunidade.pdf</b> (também em <code>docs/manual/</code> no repositório do back-end). Resumo do fluxo do atleta:');
+add(`<div class="grade3">${['00-login-desktop', '01-atleta-atividades-desktop', '02-atleta-quadra-desktop'].map((f) => `<div>${img(`${SHOTS}/${f}.png`, 'shot')}</div>`).join('')}</div><p class="cap">Login · Minhas Atividades · Minha Partida (site publicado, 03/12/2026).</p>`);
+add(`<div class="grade3">${['03-atleta-espacos-desktop', '08-org-participantes-desktop', '07-org-espacos-desktop'].map((f) => `<div>${img(`${SHOTS}/${f}.png`, 'shot')}</div>`).join('')}</div><p class="cap">Espaços (reserva) · Participantes (check-in) · Espaços do organizador.</p>`);
+h2('s8-arq', '8.6 Documentos de apoio');
+add(tab(['Documento', 'Onde está'], [['README do back-end', 'README.md, SETUP.md, TUTORIAL.md'], ['README do front-end', 'README.md (repositório do front)'], ['Relatório de testes da API (PDF)', 'docs/relatorio-testes/'], ['Coleções Postman e Insomnia', 'docs/postman/ e docs/insomnia/'], ['Diagramas (Mermaid + PNG)', 'docs/diagramas/'], ['DER e regras do banco', 'docs/DER.md, der.png, der.svg'], ['Dossiê e manual (PDF + editáveis)', 'docs/dossie/ e docs/manual/'], ['Roteiro de demonstração e plano de contingência', 'docs/apresentacao/']], 'grid small'));
+
+// ================= 9. ENCERRAMENTO =================
+h1('s9', '9. Encerramento');
+h2('s9-res', '9.1 Resultados');
+add(`<ul><li>Sistema web fullstack publicado: front-end, API REST e banco PostgreSQL integrados, com dados fictícios realistas (46 usuários, 50 eventos, 422 inscrições, 114 avaliações, 28 reservas, 415 notificações na data deste dossiê).</li><li>Fluxos de negócio implementados e testados: <b>inscrição com lista de espera, promoção automática e check-in</b>; <b>reserva de quadra com bloqueio de conflitos</b>; avaliação condicionada à presença.</li><li>${total} requisições reais contra produção: ${passou} com o resultado esperado${falhou ? ` (${falhou} fora do esperado — ver 7.2)` : ''}; 127 testes automatizados aprovados na última execução documentada.</li><li>Documentação: ERS, DER, dicionário, diagramas, matriz de rastreabilidade, Swagger, Postman/Insomnia, manual do usuário.</li><li>Desempenho: p95 de ${carga.p95_ms} ms com 20 requisições simultâneas (meta: 2000 ms).</li></ul>`);
+h2('s9-dep', '9.2 Situação do deploy na data deste dossiê');
+p('Em 03/12/2026 o serviço da API no Render (<code>esporte-comunidade-api</code>) ainda estava configurado para a branch <code>melhorias-final</code>, e o login por telefone (PR #23, já na <code>main</code>) não funcionava em produção. O serviço foi passado para a branch <code>main</code> e, após a nova implantação, a bateria completa foi reexecutada contra produção: todos os casos, incluindo os de login por telefone, passaram (seção 7.2).');
+h2('s9-lim', '9.3 Limitações');
+add('<ul><li>Criar/editar/cancelar partidas, avaliar, gerenciar modalidades/locais e ver o painel só existem na API (Swagger/Postman); ainda não há tela.</li><li>Rolagem horizontal em 360 px nas páginas Espaços e Minhas Atividades.</li><li>Acessibilidade: rótulos do login sem associação, <code>lang</code> do HTML em inglês, página 404 simples.</li><li>Sem pagamento, SMS, e-mail ou push; sem recuperação de senha.</li><li>Plano gratuito do Render: partida a frio de 30–60 s.</li><li>Upload usa chave publicável com policy de INSERT no bucket enquanto a chave de serviço não estiver configurada; imagens de teste antigas permanecem no bucket.</li><li>Pesquisa com usuários, Trello/Scrum e testes de usabilidade dependem do registro do grupo (seções 2.4, 6 e 7.6).</li></ul>');
+h2('s9-fut', '9.4 Melhorias futuras');
+add('<ul><li>Telas de criação/edição de partida, avaliação após check-in e gerenciamento de locais e modalidades.</li><li>Notificações em tempo real (e-mail ou push) e verificação por SMS.</li><li>Pagamento da inscrição e da reserva.</li><li>Aplicativo mobile ou PWA consumindo a mesma API.</li><li>Ajustes de responsividade em 360 px e de acessibilidade (rótulos, idioma, 404).</li><li>Configurar a chave de serviço do Supabase e remover a policy aberta de upload; limpeza de imagens de teste do bucket.</li></ul>');
+h2('s9-ref', '9.5 Referências');
+add('<ul><li>SENAI Valinhos. <i>Desafio Tech — Da dor ao código</i>, edição 2026 (regulamento).</li><li>Documentação oficial: Node.js, Express, Prisma, PostgreSQL, Supabase (Postgres, Storage e RLS), React, Vite, Tailwind CSS, React Router, Zod, Jest e Supertest, Render.</li><li>Fotos de demonstração: origem, autor e licença em <code>docs/creditos-imagens.md</code>.</li></ul>');
+h2('s9-links', '9.6 Links');
+add(tab(['Item', 'Endereço'], [['Front-end publicado', FRONTURL], ['API / Swagger', `${PROD}/api-docs`], ['Repositório back-end', BK], ['Repositório front-end', FK], ['Trello', PG], ['Protótipo', PG], ['Slides', PG], ['Vídeo (opcional)', PG]], 'grid small'));
+
+fs.writeFileSync(`${OUT}/secoes.json`, JSON.stringify(secoes));
+const css = fs.readFileSync(`${T}/dossie/estilo.css`, 'utf8');
+const capa = `<div class="capa"><div class="tag">SENAI Valinhos · Técnico em Desenvolvimento de Sistemas</div><div class="barra"></div><h1>Esporte e Comunidade</h1><h2>Dossiê do projeto — Desafio Tech 2026 “Da dor ao código”<br>Produto: ArenaPulse</h2><div class="grupo"><b>Equipe</b><p>${GRUPO.map((g) => esc(g.nome)).join('<br>')}</p></div><div class="grupo"><b>Tema</b><p>09 — Esporte e comunidade</p></div><div class="rodape">Turma e professor: ${PG}<br>Feira de projetos: 07/12/2026, 13h às 16h, SENAI Valinhos · Versão 1.0 de ${dt(new Date().toISOString())}</div></div>`;
+const montar = (paginas) => {
+  const toc = `<h1 class="sem tocT">Sumário</h1><table class="toc">${secoes.map((s) => `<tr class="n${s.n}"><td><a href="#${s.id}">${s.t}</a></td><td class="pg">${paginas?.[s.id] ?? ''}</td></tr>`).join('')}</table>`;
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>${css}</style></head><body>${capa}${toc}${corpo}</body></html>`;
+};
+const pdf = (htmlTxt, nome) => { const h = `${OUT}/${nome}.html`; fs.writeFileSync(h, htmlTxt); execSync(`google-chrome --headless=new --no-sandbox --disable-gpu --no-pdf-header-footer --print-to-pdf="${OUT}/${nome}.pdf" "file://${h}"`, { stdio: 'pipe' }); return `${OUT}/${nome}.pdf`; };
+let arq = pdf(montar(), 'dossie');
+const nPag = Number(execSync(`pdfinfo "${arq}" | grep Pages | awk '{print $2}'`).toString().trim());
+const paginas = {};
+const txt = []; for (let i = 1; i <= nPag; i++) txt[i] = execSync(`pdftotext -f ${i} -l ${i} -layout "${arq}" -`).toString();
+const P0 = txt.findIndex((t, i) => i >= 2 && t && t.includes('Versão do dossiê'));
+for (const s of secoes) { const alvo = s.t.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&'); for (let i = P0; i <= nPag; i++) { if (txt[i].split('\n').some((l) => l.trim().startsWith(alvo.slice(0, 40)))) { paginas[s.id] = i; break; } } }
+arq = pdf(montar(paginas), 'dossie');
+fs.copyFileSync(arq, `${ENTREGA}/Dossie-Esporte-e-Comunidade.pdf`);
+console.log('páginas', execSync(`pdfinfo "${arq}" | grep Pages`).toString().trim(), 'sem página:', secoes.filter((s) => !paginas[s.id]).map((s) => s.id).join(','));

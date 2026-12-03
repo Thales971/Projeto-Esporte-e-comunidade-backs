@@ -1,0 +1,33 @@
+flowchart LR
+  V(["Visitante"]) --> GV
+  A(["Atleta<br/>(papel PARTICIPANTE)"]) --> GA
+  O(["Organizador<br/>(papel ORGANIZADOR)"]) --> GO
+  subgraph GV["Visitante (sem login)"]
+    direction TB
+    V1(["Criar conta"])
+    V2(["Consultar partidas, quadras<br/>e avaliações públicas"])
+  end
+  subgraph GA["Atleta (após login)"]
+    direction TB
+    A1(["Entrar com e-mail ou telefone"])
+    A2(["Inscrever-se em partida"])
+    A3(["Entrar na lista de espera"])
+    A4(["Cancelar inscrição"])
+    A5(["Reservar horário de quadra"])
+    A6(["Avaliar partida"])
+    A7(["Ver notificações"])
+    A8(["Editar perfil e foto"])
+    A2 -. "«extend»<br/>sem vagas" .-> A3
+    A6 -. "«include»<br/>exige check-in feito" .-> A2
+  end
+  subgraph GO["Organizador (após login)"]
+    direction TB
+    O1(["Entrar com e-mail ou telefone"])
+    O2(["Criar, editar e cancelar partidas"])
+    O3(["Ver inscritos e lista de espera"])
+    O4(["Registrar check-in"])
+    O5(["Gerenciar modalidades e locais"])
+    O6(["Reservar horário de quadra"])
+    O7(["Ver painel de estatísticas"])
+    O4 -. "«include»" .-> O3
+  end

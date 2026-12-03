@@ -1,0 +1,14 @@
+flowchart LR
+  L["Login / Cadastro<br/>e-mail ou telefone"] -->|papel PARTICIPANTE| A1["Minhas Atividades"]
+  L -->|papel ORGANIZADOR| O1["Esportes"]
+  subgraph ATL["Menu do atleta"]
+    A1 --- A2["Minha Partida"] --- A3["Espaços"] --- A4["Comunidade"] --- A5["Perfil"]
+  end
+  subgraph ORG["Menu do organizador"]
+    O1 --- O2["Espaços"] --- O3["Participantes"] --- O4["Perfil"]
+  end
+  A1 -->|Abrir partida| A2
+  A4 -->|Ver partida| A2
+  A3 -->|Reservar horário| A3
+  O1 -->|Escolher modalidade| O2
+  O3 -->|Marcar presença| O3
