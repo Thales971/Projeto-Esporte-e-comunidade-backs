@@ -5,7 +5,7 @@ Cada caso apaga e recria os dados que usa, então a ordem não importa.
 
 **Como executar:** `npm run test:preparar` (uma vez, cria as tabelas no banco de teste) e depois `npm test`.
 
-**Resultado da última execução (01/12/2026):** 127 testes, **127 aprovados**, 0 falhas (`npm test`, banco PostgreSQL descartável).
+**Resultado da última execução (03/12/2026):** 145 testes em 14 arquivos, **145 aprovados**, 0 falhas (`npm test`, banco PostgreSQL descartável).
 
 **Como preencher:** depois de rodar, troque "A executar" por **Passou** ou **Falhou** e coloque o print/log na coluna Evidência. Reexecute após cada correção.
 
@@ -26,8 +26,10 @@ Cada caso apaga e recria os dados que usa, então a ordem não importa.
 | RN17 - janela de check-in | inscricoes, robustez |
 | RN18 - vagas até a capacidade do local | robustez |
 | Segurança (hash, token, JSON inválido, senha forte, e-mail normalizado) | auth, robustez |
+| Reserva e evento não ocupam o mesmo horário no mesmo local (inclui envio simultâneo) | reservas |
+| Painel do organizador, conta e perfil | painel-e-conta |
 
-## Casos de teste (127)
+## Casos de teste (145)
 
 | ID | Arquivo | Caso | Status | Evidência |
 |----|---------|------|--------|-----------|
@@ -157,6 +159,25 @@ Cada caso apaga e recria os dados que usa, então a ordem não importa.
 | T124 | banco.test.js | O banco deve recusar cor de categoria fora do formato hexadecimal e a API deve responder 400 | Passou | Jest 01/12/2026: passed |
 | T125 | banco.test.js | atualizadoEm deve ser renovado automaticamente em updates | Passou | Jest 01/12/2026: passed |
 | T126 | banco.test.js | Upload de imagem de categoria deve exigir token, papel de organizador e categoria existente | Passou | Jest 01/12/2026: passed |
+| T127 | painel-e-conta.test.js | Deve calcular as estatísticas só com os eventos do organizador logado | Passou | Jest 03/12/2026: passed |
+| T128 | painel-e-conta.test.js | Deve listar os eventos mais populares do organizador | Passou | Jest 03/12/2026: passed |
+| T129 | painel-e-conta.test.js | Não deve deixar participante ver o dashboard | Passou | Jest 03/12/2026: passed |
+| T130 | painel-e-conta.test.js | Deve consultar e atualizar o próprio perfil | Passou | Jest 03/12/2026: passed |
+| T131 | painel-e-conta.test.js | Não deve aceitar papel nem campos desconhecidos no perfil | Passou | Jest 03/12/2026: passed |
+| T132 | painel-e-conta.test.js | Deve trocar a senha e só aceitar a nova no login | Passou | Jest 03/12/2026: passed |
+| T133 | painel-e-conta.test.js | Deve contar vagas abertas no resumo da tela Explorar | Passou | Jest 03/12/2026: passed |
+| T134 | painel-e-conta.test.js | Deve finalizar evento que já começou e impedir finalizar de novo | Passou | Jest 03/12/2026: passed |
+| T135 | painel-e-conta.test.js | Deve mostrar no perfil público do atleta as partidas jogadas | Passou | Jest 03/12/2026: passed |
+| T136 | painel-e-conta.test.js | Deve marcar uma notificação como lida | Passou | Jest 03/12/2026: passed |
+| T137 | usuarios.test.js | Participante consultando outro ID recebe 403 (não revela se o usuário existe) | Passou | Jest 03/12/2026: passed |
+| T138 | reservas.test.js | Deve mostrar a reserva como horário ocupado na agenda do local | Passou | Jest 03/12/2026: passed |
+| T139 | reservas.test.js | Não deve criar evento em cima de uma reserva da quadra | Passou | Jest 03/12/2026: passed |
+| T140 | reservas.test.js | Reserva e evento no mesmo horário enviados ao mesmo tempo: só um é aceito | Passou | Jest 03/12/2026: passed |
+| T141 | auth.test.js | Deve entrar com telefone e senha (cadastro com máscara) | Passou | Jest 03/12/2026: passed |
+| T142 | auth.test.js | Deve aceitar o telefone com máscara no login | Passou | Jest 03/12/2026: passed |
+| T143 | auth.test.js | Não deve entrar com telefone e senha errada ou telefone desconhecido | Passou | Jest 03/12/2026: passed |
+| T144 | auth.test.js | Deve exigir e-mail ou telefone no login | Passou | Jest 03/12/2026: passed |
+| T145 | auth.test.js | Não deve cadastrar dois usuários com o mesmo telefone | Passou | Jest 03/12/2026: passed |
 
 ## Bateria de rotas contra a API em produção (Render + Supabase)
 

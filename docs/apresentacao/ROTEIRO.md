@@ -25,12 +25,14 @@ Contas de demonstração (senha **123456**):
 | 1:15–2:15 | [PREENCHER PELO GRUPO] | Minhas Atividades → Comunidade → detalhe de uma partida → **inscrição**; mostrar partida lotada e **fila de espera** | RN02 (fila), RN15 (sem horários conflitantes). |
 | 2:15–2:45 | [PREENCHER PELO GRUPO] | Espaços e quadras → **reservar** um horário livre | RN19: reservas não se sobrepõem. |
 | 2:45–3:00 | [PREENCHER PELO GRUPO] | Sair e entrar como organizador (organizador@teste.com) | Perfis com permissões diferentes. |
-| 3:00–3:45 | [PREENCHER PELO GRUPO] | **Meus Eventos** (`/organizador/eventos`, eventos de demonstração 65–70): criar/editar evento | Vagas limitadas à capacidade do local (RN18). |
-| 3:45–4:30 | [PREENCHER PELO GRUPO] | **Participantes**: lista, lista de espera, **check-in** | Check-in só de 1 h antes até o fim da partida. |
+| 3:00–3:45 | [PREENCHER PELO GRUPO] | **Meus Eventos** (`/organizador/eventos`, eventos de demonstração 65–70): criar um evento, **cancelar** um evento de teste informando o motivo (os inscritos e a fila são avisados) e mostrar o filtro **Cancelados** | Vagas limitadas à capacidade do local (RN18); cancelamento notifica os inscritos. |
+| 3:45–4:15 | [PREENCHER PELO GRUPO] | **Participantes**: lista, lista de espera, **check-in**; depois o **sino de notificações** | Check-in só de 1 h antes até o fim da partida; notificações dentro do sistema. |
+| 4:15–4:30 | [PREENCHER PELO GRUPO] | **Esportes** (Nova modalidade) e **Espaços** (Novo local), só o organizador | Cadastro de modalidades e locais direto pela tela. |
 | 4:30–5:00 | [PREENCHER PELO GRUPO] | Dossiê/testes: relatório de testes da API e números | Testes automatizados, relatório com todas as rotas, documentação Swagger. |
 
 Observações:
-- A página **Meus Eventos** depende do PR #14 do front (confirme se já foi mesclado e publicado antes da apresentação; caso contrário, mostre em ambiente local ou por captura).
+- A página **Meus Eventos**, o sino, o cadastro de modalidades e de locais e a tela 404 já estão no front publicado (PR #16 mesclada em 03/12/2026). Se mostrar o cancelamento, use um evento de teste criado na hora, para não gastar os eventos de demonstração 65–70.
+- Se a API no Render parecer desatualizada depois de uma mudança, confira o commit em produção e dispare a implantação manual (a automática não rodou após as PRs #24 a #26).
 - As contas de demonstração têm poucos dados; para mostrar a tela cheia use também as contas de seed documentadas no README do back-end.
 - Evite mostrar o painel do banco e as senhas na tela.
 
@@ -41,7 +43,7 @@ Observações:
 | **Render "dormindo"** (primeiro acesso lento) | Abrir o site e a API 5 minutos antes; durante a fala inicial, deixar uma aba já aberta e logada. |
 | **Sem internet / site fora do ar** | 1) Trocar para o roteiro com o **vídeo de backup** (gravar antes, ~3 min, seguindo a tabela acima). 2) Usar as **capturas de tela** do manual. 3) Rodar **local** (abaixo). |
 | **Erro de login** (limite de tentativas) | Aguardar alguns minutos ou usar a outra conta; evitar errar a senha na demo. |
-| **Dados mudaram** | Usar eventos de demonstração 65–70 e criar um novo evento durante a demo. |
+| **Dados mudaram** | Usar eventos de demonstração 65–70 e criar um novo evento durante a demo (o horário não pode coincidir com outro evento nem com uma reserva do mesmo local). |
 
 ### Rodar local (plano C)
 
@@ -57,13 +59,13 @@ Front-end:
 
 ```
 npm install
-# .env: VITE_API_URL=http://localhost:3000/api
+# .env: VITE_API_URL=http://localhost:3001/api
 npm run dev
 ```
 
 ## 4. Perguntas prováveis da banca
 
 - **Por que fila de espera?** Evita perder o interessado quando a partida lota (RN02).
-- **Como garantem que não há conflito de reservas?** Restrição no banco (EXCLUDE) e validação na API.
-- **Como testaram?** Testes automatizados (Jest), bateria contra a API em produção e relatório em PDF; ver dossiê, seção 7.
-- **O que ficou fora?** Aplicativo mobile, SMS e painel de administração (seção 3.1 do dossiê).
+- **Como garantem que não há conflito de reservas?** Restrição no banco (EXCLUDE) e validação na API; evento e reserva também não podem ocupar o mesmo horário no mesmo local, e o local é bloqueado durante a criação para evitar duas operações ao mesmo tempo.
+- **Como testaram?** 145 testes automatizados (Jest), bateria de 173 requisições contra a API em produção, 80 verificações de interface (Playwright) e relatório em PDF; ver dossiê, seção 7.
+- **O que ficou fora?** Aplicativo mobile, SMS, recuperação de senha, pagamentos e a tela do painel de indicadores (seção 3.1 do dossiê).

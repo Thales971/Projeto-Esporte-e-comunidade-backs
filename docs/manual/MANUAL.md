@@ -31,13 +31,13 @@ Na tela de login, escolha **Criar conta**, preencha nome, e-mail, telefone e sen
 
 ## 2. Área do atleta
 
-O menu superior tem: **Minhas Partidas**, **Reservar quadra** (Espaços), **Comunidade** e o seu **perfil** (foto e nome, no canto direito).
+O menu superior tem: **Minhas Partidas**, **Reservar quadra** (Espaços), **Comunidade** e o seu **perfil** (foto e nome, no canto direito). Ao lado da foto fica o **sino de notificações** (veja 2.6).
 
 ### 2.1 Minhas Atividades
 
 ![Minhas atividades](manual-prints/01-atleta-atividades-desktop.png)
 
-Lista as partidas em que você está inscrito, separadas por abas (**Todas**, **Confirmadas**, **Na fila de espera**, **Canceladas**). Em cada cartão você vê data, local, vagas e pode **cancelar a inscrição**. Ao lado ficam o resumo e as notificações. O **check-in** é liberado 1 hora antes do início e vai até o fim da partida.
+Lista as partidas em que você está inscrito, separadas por abas (**Todas**, **Confirmadas**, **Na fila de espera**, **Canceladas**). Em cada cartão você vê data, local, vagas e pode **cancelar a inscrição**. Na aba **Na fila de espera** a partida aparece com o selo **Na fila de espera** e o botão **Sair da lista de espera**. Ao lado ficam o resumo e as notificações. O **check-in** é liberado 1 hora antes do início e vai até o fim da partida.
 
 ### 2.2 Detalhe da partida
 
@@ -49,6 +49,9 @@ Mostra data e horário, local e quadra, taxa de rateio (valor combinado com o or
 - Você não pode se inscrever em duas partidas no mesmo horário.
 - Partida lotada: entrada na fila de espera, por ordem de chegada.
 - Cancelar libera a vaga e promove o primeiro da fila.
+- Para desistir da fila, abra **Minhas Atividades**, aba **Na fila de espera**, e clique em **Sair da lista de espera**.
+
+![Partida na fila de espera](manual-prints/12-atleta-na-fila.png)
 
 ### 2.3 Espaços e quadras
 
@@ -60,7 +63,7 @@ Busque quadras por nome, região e data, veja capacidade, preço por hora e como
 
 ![Comunidade](manual-prints/04-atleta-comunidades-desktop.png)
 
-Descubra partidas por modalidade, organizador ou bairro, veja os **organizadores mais bem avaliados** e suas últimas partidas. Após jogar (com presença confirmada), você pode **avaliar** a partida.
+Descubra partidas por modalidade, organizador ou bairro, veja os **organizadores mais bem avaliados** e suas últimas partidas. Após jogar (com presença confirmada), você pode **avaliar** a partida (veja 2.7).
 
 ### 2.5 Meu perfil
 
@@ -68,21 +71,35 @@ Descubra partidas por modalidade, organizador ou bairro, veja os **organizadores
 
 Edite nome, telefone, bairro, posição preferida, bio e foto. Clique em **Salvar alterações**. Aqui aparecem também suas estatísticas (partidas jogadas e avaliações feitas).
 
+### 2.6 Notificações (sino)
+
+![Sino de notificações](manual-prints/11-notificacoes-desktop.png)
+
+O sino no cabeçalho mostra quantas notificações **não lidas** você tem (por exemplo, "Notificações (2 não lidas)"). Clique nele para ver a lista (inscrição confirmada, promoção da fila, evento cancelado) e use **Marcar todas como lidas** para zerar o contador. A lista é atualizada sozinha de tempos em tempos.
+
+### 2.7 Avaliar uma partida
+
+Em **Minhas Atividades**, nas partidas já concluídas em que você teve presença confirmada, clique em **Avaliar esta partida**, escolha uma nota de 1 a 5, escreva um comentário (opcional) e envie. Cada partida pode ser avaliada uma vez por atleta.
+
 ## 3. Área do organizador
 
-O menu superior tem: **Esporte**, **Espaço**, **Participantes** e **Perfil**.
+O menu superior tem: **Esportes**, **Eventos**, **Espaços**, **Participantes** e **Perfil**, além do sino de notificações.
 
 ### 3.1 Esportes (modalidades)
 
 ![Esportes](manual-prints/06-org-esportes-desktop.png)
 
-Cadastre, edite e exclua modalidades, com imagem. Uma modalidade com eventos vinculados não pode ser excluída.
+Clique em **Nova modalidade** para abrir a janela de cadastro (nome, descrição, cor, ícone e se está ativa). Em cada modalidade use **Editar** ou **Excluir**. O sistema avisa com “Modalidade criada!”, “Modalidade atualizada!” ou “Modalidade excluída.”. Uma modalidade com eventos vinculados não pode ser excluída.
 
 ### 3.2 Espaços e quadras
 
 ![Espaços](manual-prints/07-org-espacos-desktop.png)
 
-Consulte as quadras, filtre por região e data e **reserve horários** para os seus eventos. O sistema não permite reservas sobrepostas no mesmo local.
+Consulte as quadras, filtre por região e data e **reserve horários** para os seus eventos. O sistema não permite reservas sobrepostas no mesmo local, e a agenda do dia mostra como ocupados tanto os eventos quanto as reservas. Um evento também não pode ser criado nem remarcado para um horário em que a quadra já tem reserva ativa (aviso “Este local já tem uma reserva das X às Y”).
+
+Somente o organizador vê o botão **Novo local**, que abre o cadastro (nome, endereço, bairro, cidade, CEP, tipo, capacidade, preço por hora, comodidades e se está ativo); cada local tem **Editar** e **Excluir** (não é possível excluir um local com eventos vinculados).
+
+![Cadastro de local](manual-prints/14-org-novo-local.png)
 
 ### 3.3 Participantes e check-in
 
@@ -92,7 +109,16 @@ Escolha o evento no topo. A tela mostra os contadores (**Check-in realizado**, *
 
 ### 3.4 Eventos (Meus Eventos)
 
-Página `/organizador/eventos` (em revisão no repositório do front, PR #14): permite **criar, editar e acompanhar** as partidas que você organiza, com busca por título, local ou esporte e o botão **Novo evento**. Ao criar um evento, informe título, modalidade, local, data e hora, vagas (limitadas à capacidade do local) e taxa de rateio.
+![Meus Eventos](manual-prints/10-org-eventos-desktop.png)
+
+Página `/organizador/eventos`: lista as partidas que você organiza, com busca por título, local ou esporte e filtros **Todos**, **Ativos**, **Finalizados** e **Cancelados** (o padrão é **Ativos**).
+
+- **Novo evento:** informe título, modalidade, local, data e hora, vagas (limitadas à capacidade do local) e taxa de rateio. O horário não pode coincidir com outro evento nem com uma reserva do mesmo local.
+- **Editar:** altera os dados da partida (não é possível reduzir as vagas abaixo das já ocupadas).
+- **Cancelar:** pede o motivo e avisa os inscritos e a fila. A mensagem final é, por exemplo, “Evento cancelado. 3 inscrito(s) e 1 da fila foram avisados.”. O evento passa para o filtro **Cancelados**, sem os botões Editar e Cancelar.
+- **Excluir:** só é possível quando não há inscritos.
+
+![Evento cancelado](manual-prints/13-org-evento-cancelado.png)
 
 ### 3.5 Meu perfil
 
@@ -102,12 +128,21 @@ Mesma tela de perfil do atleta: dados pessoais, foto e bio, com o resumo do que 
 
 ## 4. Uso no celular (360 px)
 
-O sistema é responsivo. Exemplo da tela de login e de Minhas Atividades no celular:
+O sistema é responsivo. Exemplo da tela de login, de Minhas Atividades e de Meus Eventos no celular:
 
 ![Login no celular](manual-prints/00-login-360.png)
 ![Atividades no celular](manual-prints/01-atleta-atividades-360.png)
+![Meus Eventos no celular](manual-prints/10-org-eventos-360.png)
 
-**Limitação conhecida:** em Minhas Atividades e Espaços há rolagem horizontal em telas de 360 px. Está registrada no dossiê (seção 7) como melhoria futura.
+Nesta versão a rolagem horizontal que existia em Minhas Atividades e Espaços foi corrigida. **Limitação conhecida:** na página Participantes (organizador) ainda sobra uma rolagem horizontal de cerca de 9 px em telas de 360 px (registrada no dossiê, seção 7).
+
+### Endereço inexistente
+
+Se digitar um endereço que não existe, o sistema mostra a página **404 — Página não encontrada**, com o caminho de volta ao início.
+
+![Página 404](manual-prints/15-pagina-404.png)
+
+Se a sessão vencer (por exemplo, após muito tempo parado), o sistema volta sozinho para a tela de login; basta entrar de novo.
 
 ## 5. Problemas comuns
 
@@ -117,6 +152,7 @@ O sistema é responsivo. Exemplo da tela de login e de Minhas Atividades no celu
 | "Credenciais inválidas" | Confira e-mail/telefone e senha; use as contas de demonstração acima. |
 | Muitas tentativas de login | Aguarde alguns minutos e tente novamente. |
 | Botão de check-in indisponível | Só funciona de 1 hora antes do início até o fim da partida. |
+| Voltei para a tela de login sozinho | A sessão venceu. Entre novamente. |
 | Não consigo me inscrever | A partida pode estar lotada (você entra na fila) ou você já tem outra partida no mesmo horário. |
 
 Repositórios: https://github.com/Thales971/Projeto-Esporte-e-comunidade-backs · https://github.com/nunezada08/front-esporte-comunidade
