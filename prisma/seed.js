@@ -1,6 +1,7 @@
 import { prisma } from '../src/lib/services/prismaClient.js';
 import bcrypt from 'bcryptjs';
 import { complementar } from './seed-complemento.js';
+import { seedOrganizadorTeste } from './seed-organizador-teste.js';
 
 // Dados FICTÍCIOS para a demonstração na feira (espelham as telas do Figma).
 // Pode ser executado várias vezes: o que já existe não é duplicado nem apagado.
@@ -242,6 +243,7 @@ async function main() {
   });
 
   await complementar({ senhaHash, lucas, atletas });
+  await seedOrganizadorTeste();
 
   console.log('Seed concluído com sucesso!');
   console.log('Contas fáceis (senha: 123456): atleta@teste.com (11999990001) e organizador@teste.com (11999990002)');

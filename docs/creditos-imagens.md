@@ -6,6 +6,8 @@ Os avatares dos usuários são ilustrações geradas com o **DiceBear** (estilo 
 
 As fotos foram adaptadas (corte proporcional de tamanho e conversão de formato). Em licenças CC BY-SA, as adaptações são compartilhadas sob a mesma licença.
 
+Os eventos da conta de demonstração `organizador@teste.com` reutilizam fotos já listadas nesta tabela (`fotos/futebol-8.webp`, `fotos/basquete-1.webp`, `fotos/beach-tennis-3.webp`, `fotos/corrida-6.webp`, `fotos/tenis-mesa-3.webp` e `fotos/futsal-5.webp`).
+
 URL base no Supabase: `https://crpnbayywurhplblnnfm.supabase.co/storage/v1/object/public/imagens/seed/`
 
 ## Fotos (73)
