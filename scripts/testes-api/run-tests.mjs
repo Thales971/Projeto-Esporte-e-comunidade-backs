@@ -36,7 +36,7 @@ async function req(caso) {
   } catch (e) { texto = 'ERRO DE REDE: ' + e.message; }
   const ms = Math.round(performance.now() - t0);
   const esperados = Array.isArray(esperado) ? esperado : [esperado];
-  const ok = esperados.includes(status);
+  const ok = esperados.includes(status) && (!caso.validar || Boolean(caso.validar(json)));
   const reg = {
     id: `R${String(resultados.length + 1).padStart(3, '0')}`, grupo, titulo, metodo,
     rota: caso.rotaDoc || rota.replace(/\/\d+(?=\/|$)/g, '/:id'), url: url.replace(ROOT, ''), auth: auth || 'público',
@@ -232,6 +232,9 @@ async function main() {
   r = await req({ grupo: G.res, titulo: 'Criar reserva de quadra', metodo: 'POST', rota: '/reservas', auth: 'p3', body: { localId: ctx.loc, dataHoraInicio: ini, dataHoraFim: fim }, esperado: 201 });
   ctx.res = r?.data?.id;
   await req({ grupo: G.res, titulo: 'Erro: horário já reservado', metodo: 'POST', rota: '/reservas', auth: 'p1', body: { localId: ctx.loc, dataHoraInicio: ini, dataHoraFim: fim }, esperado: 409 });
+  await req({ grupo: G.res, titulo: 'Agenda do local mostra a reserva como horário ocupado', metodo: 'GET', rota: `/locais/${ctx.loc}/agenda`, rotaDoc: '/locais/:id/agenda', query: { data: ini.slice(0, 10) }, esperado: 200, validar: (j) => j?.data?.ocupados?.some((o) => o.tipo === 'RESERVA') });
+  await req({ grupo: G.evt, titulo: 'Erro: evento sobre uma reserva da quadra', metodo: 'POST', rota: '/eventos', auth: 'org', body: evtBody({ titulo: `TESTE Sobre Reserva ${STAMP}`, dataHora: ini, duracaoMin: 60, vagasTotal: 5 }), esperado: 409 });
+  await req({ grupo: G.evt, titulo: 'Erro: editar evento para cima de uma reserva', metodo: 'PUT', rota: `/eventos/${ctx.evt2}`, auth: 'org', body: evtBody({ titulo: `TESTE Partida Extra ${STAMP}`, dataHora: ini, duracaoMin: 60, vagasTotal: 10 }), esperado: 409 });
   await req({ grupo: G.res, titulo: 'Erro: horário ocupado por evento', metodo: 'POST', rota: '/reservas', auth: 'p1', body: { localId: ctx.loc, dataHoraInicio: dias(10, 22), dataHoraFim: dias(10, 23) }, esperado: 409 });
   await req({ grupo: G.res, titulo: 'Erro: fim antes do início', metodo: 'POST', rota: '/reservas', auth: 'p1', body: { localId: ctx.loc, dataHoraInicio: fim, dataHoraFim: ini }, esperado: 400 });
   await req({ grupo: G.res, titulo: 'Minhas reservas', metodo: 'GET', rota: '/reservas/minhas', auth: 'p3', esperado: 200 });
