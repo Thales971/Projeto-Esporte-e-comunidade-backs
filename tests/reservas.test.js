@@ -133,4 +133,31 @@ describe('Reservas', () => {
 
     expect(res.status).toBe(409);
   });
+
+  it('reserva e evento no mesmo horário enviados ao mesmo tempo: só um é aceito', async () => {
+    await criarUsuario();
+    await criarUsuario(true);
+    const local = await criarLocal();
+    const categoria = await criarCategoria();
+    const tokenAtleta = await login('usuario@teste.com');
+    const tokenOrganizador = await login('organizador@teste.com');
+    const h = horario(6, 10);
+
+    const [reserva, evento] = await Promise.all([
+      request(app).post('/api/reservas').set('Authorization', `Bearer ${tokenAtleta}`)
+        .send({ localId: local.id, ...h }),
+      request(app).post('/api/eventos').set('Authorization', `Bearer ${tokenOrganizador}`)
+        .send({
+          titulo: 'Evento concorrente',
+          descricao: 'Mesmo horário da reserva',
+          dataHora: h.dataHoraInicio,
+          duracaoMin: 60,
+          vagasTotal: 10,
+          categoriaId: categoria.id,
+          localId: local.id,
+        }),
+    ]);
+
+    expect([reserva.status, evento.status].sort()).toEqual([201, 409]);
+  });
 });

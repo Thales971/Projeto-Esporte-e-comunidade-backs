@@ -95,6 +95,11 @@ const includeListagem = {
   _count: { select: { listaEspera: true } },
 };
 
+// Trava a linha do local até o fim da transação (mesma trava de ReservaModel.criar).
+// Assim um evento e uma reserva no mesmo horário nunca passam juntos na validação.
+const travarLocal = (tx, localId) =>
+  tx.$queryRaw`SELECT id FROM "locais" WHERE id = ${localId} FOR UPDATE`;
+
 export default class EventoModel {
   constructor({
     id = null,
@@ -182,12 +187,12 @@ export default class EventoModel {
   }
 
   // RN: o mesmo local não pode ter dois eventos ao mesmo tempo (reserva da quadra)
-  async validarConflitoHorario() {
+  async validarConflitoHorario(db = prisma) {
     const inicio = this.dataHora;
     const fim = calcularFim(inicio, this.duracaoMin);
 
     // Busca só os eventos que começam numa janela em que poderiam se sobrepor
-    const candidatos = await prisma.evento.findMany({
+    const candidatos = await db.evento.findMany({
       where: {
         localId: this.localId,
         status: { not: 'CANCELADO' },
@@ -214,7 +219,7 @@ export default class EventoModel {
     }
 
     // A quadra também pode estar reservada por alguém (tela Espaços & Quadras)
-    const reserva = await prisma.reserva.findFirst({
+    const reserva = await db.reserva.findFirst({
       where: {
         localId: this.localId,
         status: { in: ['PENDENTE', 'CONFIRMADA'] },
@@ -235,15 +240,20 @@ export default class EventoModel {
   async criar() {
     this.validarData();
     await this.validarReferencias();
-    await this.validarConflitoHorario();
 
-    const evento = await prisma.evento.create({
-      data: {
-        ...this.dados(),
-        vagasDisponiveis: this.vagasTotal,
-        organizadorId: this.organizadorId,
-      },
-      include: includeListagem,
+    // Conferir o horário e gravar na mesma transação, com o local travado
+    const evento = await prisma.$transaction(async (tx) => {
+      await travarLocal(tx, this.localId);
+      await this.validarConflitoHorario(tx);
+
+      return tx.evento.create({
+        data: {
+          ...this.dados(),
+          vagasDisponiveis: this.vagasTotal,
+          organizadorId: this.organizadorId,
+        },
+        include: includeListagem,
+      });
     });
 
     return formatarEvento(evento);
@@ -264,15 +274,20 @@ export default class EventoModel {
     }
 
     await this.validarReferencias();
-    await this.validarConflitoHorario();
 
-    const evento = await prisma.evento.update({
-      where: { id: this.id },
-      data: {
-        ...this.dados(),
-        vagasDisponiveis: this.vagasTotal - vagasOcupadas,
-      },
-      include: includeListagem,
+    // Conferir o horário e gravar na mesma transação, com o local travado
+    const evento = await prisma.$transaction(async (tx) => {
+      await travarLocal(tx, this.localId);
+      await this.validarConflitoHorario(tx);
+
+      return tx.evento.update({
+        where: { id: this.id },
+        data: {
+          ...this.dados(),
+          vagasDisponiveis: this.vagasTotal - vagasOcupadas,
+        },
+        include: includeListagem,
+      });
     });
 
     return formatarEvento(evento);
