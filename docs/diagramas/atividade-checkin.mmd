@@ -1,0 +1,13 @@
+%%{init: {'flowchart': {'rankSpacing': 26, 'nodeSpacing': 16, 'wrappingWidth': 330, 'padding': 6, 'curve': 'basis'}, 'themeVariables': {'fontSize': '18px'}}}%%
+flowchart TD
+  S([Organizador abre Participantes e clica em Marcar presença]) --> C{"É o organizador dono do evento?"}
+  C -- Não --> E1[/"403 Apenas o organizador pode fazer check-in"/]
+  C -- Sim --> D{"Inscrição CONFIRMADA?"}
+  D -- Não --> E2[/"400 Já tem check-in ou foi cancelada"/]
+  D -- Sim --> F{"Dentro da janela? 1 h antes do início até o fim"}
+  F -- Não --> E3[/"400 Check-in ainda não abriu ou já foi encerrado"/]
+  F -- Sim --> G["UPDATE atômico: status = PRESENTE, checkinEm = agora"]
+  G --> H{"Outra requisição já alterou?"}
+  H -- Sim --> E4[/"409 Já realizado"/]
+  H -- Não --> I(["200 Presença confirmada"])
+  I --> J["Atleta passa a poder avaliar a partida (nota 1 a 5, uma única vez)"]

@@ -1,0 +1,31 @@
+@page { size: A4; margin: 16mm 14mm 18mm; @bottom-center { content: counter(page); font: 8pt 'DejaVu Sans'; color: #64748B; } }
+@page :first { margin: 0; @bottom-center { content: none; } }
+* { box-sizing: border-box; }
+body { font: 9.4pt/1.45 'DejaVu Sans','Noto Sans',sans-serif; color: #1E293B; margin: 0; }
+code, pre { font-family: 'DejaVu Sans Mono', monospace; } code { background: #F1F5F9; padding: 0 3px; border-radius: 3px; font-size: 8pt; }
+pre { background: #0F172A; color: #E2E8F0; padding: 3mm; border-radius: 2mm; font-size: 7.6pt; line-height: 1.35; white-space: pre-wrap; }
+.capa { height: 297mm; width: 210mm; background: linear-gradient(160deg,#052e1c 0%,#056839 60%,#10B981 160%); color: #fff; padding: 36mm 22mm 20mm; page-break-after: always; position: relative; }
+.capa .tag { color: #A7F3D0; letter-spacing: 2px; font-size: 9.5pt; font-weight: bold; text-transform: uppercase; }
+.capa .barra { width: 40mm; height: 3mm; background: #34D399; margin: 10mm 0; }
+.capa h1 { font-size: 38pt; line-height: 1.05; margin: 0 0 6mm; border: 0; color: #fff; padding: 0; page-break-before: auto; }
+.capa h2 { font-size: 14pt; font-weight: normal; color: #D1FAE5; margin: 0 0 16mm; border: 0; page-break-before: auto; color: #D1FAE5; }
+.capa .grupo { margin-top: 9mm; } .capa .grupo b { color: #6EE7B7; display: block; margin-bottom: 2mm; letter-spacing: 1px; font-size: 9pt; text-transform: uppercase; } .capa .grupo p { margin: 0; font-size: 12pt; line-height: 1.6; }
+.capa .rodape { position: absolute; left: 22mm; right: 22mm; bottom: 18mm; font-size: 9pt; color: #A7F3D0; border-top: 1px solid #34D399; padding-top: 4mm; }
+.capa .preencher { background: #fef9c3; color: #713f12; }
+h1 { font-size: 19pt; color: #052e1c; border-bottom: 3px solid #10B981; padding-bottom: 2mm; margin: 0 0 5mm; page-break-before: always; }
+h1.sem { page-break-before: auto; } h1.sem.tocT { page-break-before: always; }
+h2 { font-size: 12.5pt; color: #056839; margin: 7mm 0 2mm; page-break-after: avoid; } h3 { font-size: 10pt; margin: 4mm 0 2mm; color: #0F172A; page-break-after: avoid; }
+.mut { color: #64748B; font-weight: normal; font-size: 8.5pt; }
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm; }
+table.kv th { text-align: left; width: 28%; background: #F0FDF4; color: #334155; font-weight: 600; } table.kv th, table.kv td { border: 1px solid #D1FAE5; padding: 1.6mm 2.4mm; vertical-align: top; }
+table.grid th { background: #052e1c; color: #fff; text-align: left; padding: 1.6mm 2mm; font-size: 8.4pt; } table.grid td { border-bottom: 1px solid #E2E8F0; padding: 1.3mm 2mm; vertical-align: top; } table.grid tr:nth-child(even) td { background: #F8FAFC; }
+table.grid tr { page-break-inside: avoid; } table.small td { font-size: 8.4pt; } table.mini td { font-size: 7.4pt; padding: 1mm 1.6mm; } table.mini th { font-size: 7.6pt; }
+.toc td { padding: 1mm 2mm; border-bottom: 1px dotted #CBD5E1; } .toc .n1 td { font-weight: bold; padding-top: 3mm; color: #052e1c; } .toc .n2 td:first-child { padding-left: 8mm; } .toc .pg { text-align: right; width: 12mm; } .toc a { color: inherit; text-decoration: none; }
+.preencher { background: #fef9c3; color: #713f12; padding: 0 3px; border: 1px dashed #ca8a04; border-radius: 2px; font-size: 0.9em; font-weight: 600; }
+.aviso { background: #fffbeb; border-left: 3px solid #f59e0b; padding: 2.5mm 3.5mm; margin: 3mm 0; border-radius: 0 2mm 2mm 0; font-size: 8.8pt; } .quadro { border: 1.5px dashed #ca8a04; background: #fffef5; padding: 4mm; min-height: 18mm; border-radius: 2mm; }
+.b { display: inline-block; padding: 0 1.6mm; border-radius: 1.5mm; font-size: 7pt; font-weight: 600; } .b.ok { background: #dcfce7; color: #166534; } .b.parc { background: #fef3c7; color: #92400e; } .b.no { background: #fee2e2; color: #991b1b; } .okt { color: #166534; } .bad { color: #b91c1c; }
+.figbox { text-align: center; page-break-inside: avoid; } .figalta { max-height: 222mm; max-width: 100%; } .figlarga { max-width: 100%; }
+.fig { max-width: 100%; } .duas { display: flex; gap: 6mm; } .duas > div { flex: 1; }
+.cards { display: flex; gap: 4mm; margin: 3mm 0 5mm; } .card { flex: 1; border: 1px solid #E2E8F0; border-radius: 3mm; padding: 4mm; font-size: 8.5pt; color: #475569; background: #F8FAFC; } .card span { display: block; font-size: 20pt; font-weight: bold; color: #0F172A; } .card.ok span { color: #15803D; } .card.bad span { color: #B91C1C; }
+.grade3 { display: flex; gap: 3mm; } .grade3 > div { flex: 1; } .shot { width: 100%; border: 1px solid #CBD5E1; border-radius: 1.5mm; } .cap { font-size: 8pt; color: #64748B; margin-top: 1mm; }
+ul { margin: 1mm 0 3mm; padding-left: 5mm; } li { margin-bottom: 1mm; }
