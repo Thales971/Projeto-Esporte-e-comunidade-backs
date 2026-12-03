@@ -1,7 +1,7 @@
 import request from 'supertest';
 import app from '../src/app.js';
 import { prisma } from '../src/lib/services/prismaClient.js';
-import { limparBanco, criarUsuario, criarLocal } from './setup.js';
+import { limparBanco, criarUsuario, criarLocal, criarCategoria } from './setup.js';
 
 beforeEach(async () => {
   await limparBanco();
@@ -86,5 +86,78 @@ describe('Reservas', () => {
   it('deve exigir autenticação', async () => {
     const res = await request(app).get('/api/reservas/minhas');
     expect(res.status).toBe(401);
+  });
+
+  it('deve mostrar a reserva como horário ocupado na agenda do local', async () => {
+    await criarUsuario();
+    const local = await criarLocal();
+    const token = await login('usuario@teste.com');
+    const h = horario(5, 14);
+
+    const reserva = await request(app).post('/api/reservas').set('Authorization', `Bearer ${token}`)
+      .send({ localId: local.id, ...h });
+    expect(reserva.status).toBe(201);
+
+    const data = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(h.dataHoraInicio));
+    const agenda = await request(app).get(`/api/locais/${local.id}/agenda?data=${data}`);
+
+    expect(agenda.status).toBe(200);
+    expect(agenda.body.data.ocupados).toHaveLength(1);
+    expect(agenda.body.data.ocupados[0].tipo).toBe('RESERVA');
+    expect(new Date(agenda.body.data.ocupados[0].fimEm).toISOString()).toBe(h.dataHoraFim);
+  });
+
+  it('não deve criar evento em cima de uma reserva da quadra', async () => {
+    await criarUsuario();
+    await criarUsuario(true);
+    const local = await criarLocal();
+    const categoria = await criarCategoria();
+    const tokenAtleta = await login('usuario@teste.com');
+    const tokenOrganizador = await login('organizador@teste.com');
+    const h = horario(5, 14);
+
+    await request(app).post('/api/reservas').set('Authorization', `Bearer ${tokenAtleta}`)
+      .send({ localId: local.id, ...h });
+
+    const meiaHoraDepois = new Date(new Date(h.dataHoraInicio).getTime() + 30 * 60000);
+    const res = await request(app).post('/api/eventos').set('Authorization', `Bearer ${tokenOrganizador}`)
+      .send({
+        titulo: 'Evento em cima da reserva',
+        descricao: 'Não pode',
+        dataHora: meiaHoraDepois.toISOString(),
+        duracaoMin: 60,
+        vagasTotal: 10,
+        categoriaId: categoria.id,
+        localId: local.id,
+      });
+
+    expect(res.status).toBe(409);
+  });
+
+  it('reserva e evento no mesmo horário enviados ao mesmo tempo: só um é aceito', async () => {
+    await criarUsuario();
+    await criarUsuario(true);
+    const local = await criarLocal();
+    const categoria = await criarCategoria();
+    const tokenAtleta = await login('usuario@teste.com');
+    const tokenOrganizador = await login('organizador@teste.com');
+    const h = horario(6, 10);
+
+    const [reserva, evento] = await Promise.all([
+      request(app).post('/api/reservas').set('Authorization', `Bearer ${tokenAtleta}`)
+        .send({ localId: local.id, ...h }),
+      request(app).post('/api/eventos').set('Authorization', `Bearer ${tokenOrganizador}`)
+        .send({
+          titulo: 'Evento concorrente',
+          descricao: 'Mesmo horário da reserva',
+          dataHora: h.dataHoraInicio,
+          duracaoMin: 60,
+          vagasTotal: 10,
+          categoriaId: categoria.id,
+          localId: local.id,
+        }),
+    ]);
+
+    expect([reserva.status, evento.status].sort()).toEqual([201, 409]);
   });
 });
