@@ -4,9 +4,9 @@ Roteiro de demonstração (cerca de 5 minutos) e plano de contingência.
 
 ## 1. Preparação (antes de começar)
 
-- [ ] **5 minutos antes**, abra https://esporte-comunidade-front.onrender.com e https://esporte-comunidade-api.onrender.com/api-docs para "acordar" a hospedagem gratuita (Render), que dorme após inatividade e leva 30–60 s no primeiro acesso.
+- [ ] **5 minutos antes**, abra o site https://front-esporte-comunidade.vercel.app e a API https://esporte-comunidade-api.onrender.com/api-docs para "acordar" a API no Render (plano gratuito), que dorme após inatividade e leva 30–60 s no primeiro acesso. Cópia do front no Render: https://esporte-comunidade-front.onrender.com.
 - [ ] Faça login uma vez como atleta e outra como organizador (duas janelas/abas anônimas) e deixe as abas prontas.
-- [ ] Tenha à mão: slides, o **vídeo de backup**, as **capturas de tela** (pasta `manual-prints` / manual PDF) e o dossiê.
+- [ ] Tenha à mão: slides (Canva, "Esporte e Comunidade"), o **vídeo de backup**, as **capturas de tela** (pasta `manual-prints` / manual PDF) e o dossiê.
 - [ ] Confira internet e energia; feche abas pesadas.
 
 Contas de demonstração (senha **123456**):
@@ -20,8 +20,8 @@ Contas de demonstração (senha **123456**):
 
 | Tempo | Quem fala (definir) | O que mostrar | Fala-chave |
 |---|---|---|---|
-| 0:00–0:30 | [PREENCHER PELO GRUPO] | Slide do problema | Falta de um lugar único para achar partidas, vagas e quadras na comunidade. |
-| 0:30–1:15 | [PREENCHER PELO GRUPO] | **Login do atleta por telefone** (11999990001 / 123456) | Login por e-mail **ou** telefone; sessão por token JWT. |
+| 0:00–0:30 | [PREENCHER PELO GRUPO] | Slide do problema e **página inicial** (vídeo e próximas partidas, sem login) | Falta de um lugar único para achar partidas, vagas e quadras na comunidade. |
+| 0:30–1:15 | [PREENCHER PELO GRUPO] | **Entrar** (`/entrar`) como atleta por telefone (11999990001 / 123456) | Login por e-mail **ou** telefone; sessão por token JWT. |
 | 1:15–2:15 | [PREENCHER PELO GRUPO] | Minhas Atividades → Comunidade → detalhe de uma partida → **inscrição**; mostrar partida lotada e **fila de espera** | RN02 (fila), RN15 (sem horários conflitantes). |
 | 2:15–2:45 | [PREENCHER PELO GRUPO] | Espaços e quadras → **reservar** um horário livre | RN19: reservas não se sobrepõem. |
 | 2:45–3:00 | [PREENCHER PELO GRUPO] | Sair e entrar como organizador (organizador@teste.com) | Perfis com permissões diferentes. |
@@ -31,8 +31,8 @@ Contas de demonstração (senha **123456**):
 | 4:30–5:00 | [PREENCHER PELO GRUPO] | Dossiê/testes: relatório de testes da API e números | Testes automatizados, relatório com todas as rotas, documentação Swagger. |
 
 Observações:
-- A página **Meus Eventos**, o sino, o cadastro de modalidades e de locais e a tela 404 já estão no front publicado (PR #16 mesclada em 03/12/2026). Se mostrar o cancelamento, use um evento de teste criado na hora, para não gastar os eventos de demonstração 65–70.
-- Se a API no Render parecer desatualizada depois de uma mudança, confira o commit em produção e dispare a implantação manual (a automática não rodou após as PRs #24 a #26).
+- A página inicial, o login em `/entrar`, **Meus Eventos**, o sino, o cadastro de modalidades e de locais e a tela 404 já estão no front publicado na Vercel. Se mostrar o cancelamento, use um evento de teste criado na hora, para não gastar os eventos de demonstração 65–70.
+- Se a API no Render parecer desatualizada depois de uma mudança, confira o commit em produção e dispare a implantação manual (o deploy da API no Render é manual; o último foi o commit cf28eb8, em 04/12/2026).
 - As contas de demonstração têm poucos dados; para mostrar a tela cheia use também as contas de seed documentadas no README do back-end.
 - Evite mostrar o painel do banco e as senhas na tela.
 
@@ -41,6 +41,7 @@ Observações:
 | Risco | Plano |
 |---|---|
 | **Render "dormindo"** (primeiro acesso lento) | Abrir o site e a API 5 minutos antes; durante a fala inicial, deixar uma aba já aberta e logada. |
+| **Vercel fora do ar** | Usar a cópia do front no Render (https://esporte-comunidade-front.onrender.com). |
 | **Sem internet / site fora do ar** | 1) Trocar para o roteiro com o **vídeo de backup** (gravar antes, ~3 min, seguindo a tabela acima). 2) Usar as **capturas de tela** do manual. 3) Rodar **local** (abaixo). |
 | **Erro de login** (limite de tentativas) | Aguardar alguns minutos ou usar a outra conta; evitar errar a senha na demo. |
 | **Dados mudaram** | Usar eventos de demonstração 65–70 e criar um novo evento durante a demo (o horário não pode coincidir com outro evento nem com uma reserva do mesmo local). |
@@ -67,5 +68,6 @@ npm run dev
 
 - **Por que fila de espera?** Evita perder o interessado quando a partida lota (RN02).
 - **Como garantem que não há conflito de reservas?** Restrição no banco (EXCLUDE) e validação na API; evento e reserva também não podem ocupar o mesmo horário no mesmo local, e o local é bloqueado durante a criação para evitar duas operações ao mesmo tempo.
-- **Como testaram?** 145 testes automatizados (Jest), bateria de 173 requisições contra a API em produção, 80 verificações de interface (Playwright) e relatório em PDF; ver dossiê, seção 7.
+- **Como testaram?** 160 testes automatizados (Jest), bateria de 173 requisições contra a API em produção (03/12) e 181 contra a API local (04/12), 53 verificações de interface no site da Vercel (Playwright) e relatório em PDF; ver dossiê, seção 7.
+- **E segurança?** Senha com hash (bcrypt), token JWT com papéis, validação com Zod, CORS só para os fronts do projeto, limite de tentativas no login e dados sensíveis (e-mail do organizador) fora das rotas públicas.
 - **O que ficou fora?** Aplicativo mobile, SMS, recuperação de senha, pagamentos e a tela do painel de indicadores (seção 3.1 do dossiê).

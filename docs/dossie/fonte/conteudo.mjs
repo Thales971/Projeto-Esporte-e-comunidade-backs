@@ -44,7 +44,7 @@ export const RNF = [
   ['RNF03', 'Desempenho', 'Com até 20 requisições simultâneas, a listagem paginada de eventos responde em até 2 s no percentil 95.', 'Teste de carga documentado (seção 7.4): 100 requisições, 20 simultâneas, contra produção.', 'atendido'],
   ['RNF04', 'Acessibilidade', 'Formulários e ações principais operáveis por teclado, com rótulos associados e foco visível.', 'Login completo só com teclado: OK; ordem de Tab coerente; foco visível (anel verde). Rótulos associados: Perfil 6/6; Espaços 2/3; Login 0/2 (rótulos existem visualmente, mas sem vínculo htmlFor/id). Atributo lang do HTML está como "en" (inglês).', 'parcial'],
   ['RNF05', 'Confiabilidade', 'Inscrição e cancelamento mantêm vagas consistentes, sem liberar ou consumir a mesma vaga duas vezes.', 'Transações no back-end; CHECK vagas entre 0 e total; UNIQUE (evento, usuário); testes robustez.test.js e regras.test.js; bateria com cancelamento e promoção da fila.', 'atendido'],
-  ['RNF06', 'Disponibilidade / publicação', 'Front, API e banco acessíveis em ambiente de demonstração.', 'Render (front estático e API) e Supabase; /health responde 200. No plano gratuito a 1ª requisição após inatividade leva ~30–60 s (plano de contingência no documento de apoio à apresentação).', 'atendido (com ressalva)'],
+  ['RNF06', 'Disponibilidade / publicação', 'Front, API e banco acessíveis em ambiente de demonstração.', 'Vercel (front principal), Render (API e cópia do front) e Supabase; /health responde 200. No plano gratuito a 1ª requisição após inatividade leva ~30–60 s (plano de contingência no documento de apoio à apresentação).', 'atendido (com ressalva)'],
 ];
 
 export const RN = [
