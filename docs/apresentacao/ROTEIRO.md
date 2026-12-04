@@ -20,7 +20,7 @@ Contas de demonstração (senha **123456**):
 
 | Tempo | Quem fala (definir) | O que mostrar | Fala-chave |
 |---|---|---|---|
-| 0:00–0:30 | [PREENCHER PELO GRUPO] | Slide do problema e **página inicial** (vídeo e próximas partidas, sem login) | Falta de um lugar único para achar partidas, vagas e quadras na comunidade. |
+| 0:00–0:30 | [PREENCHER PELO GRUPO] | Slide do problema e **página inicial** (vídeo tocando sozinho e próximas partidas, sem login); tocar no botão **lua/sol** para mostrar o modo escuro | Falta de um lugar único para achar partidas, vagas e quadras na comunidade. |
 | 0:30–1:15 | [PREENCHER PELO GRUPO] | **Entrar** (`/entrar`) como atleta por telefone (11999990001 / 123456) | Login por e-mail **ou** telefone; sessão por token JWT. |
 | 1:15–2:15 | [PREENCHER PELO GRUPO] | Minhas Atividades → Comunidade → detalhe de uma partida → **inscrição**; mostrar partida lotada e **fila de espera** | RN02 (fila), RN15 (sem horários conflitantes). |
 | 2:15–2:45 | [PREENCHER PELO GRUPO] | Espaços e quadras → **reservar** um horário livre | RN19: reservas não se sobrepõem. |
@@ -32,7 +32,7 @@ Contas de demonstração (senha **123456**):
 
 Observações:
 - A página inicial, o login em `/entrar`, **Meus Eventos**, o sino, o cadastro de modalidades e de locais e a tela 404 já estão no front publicado na Vercel. Se mostrar o cancelamento, use um evento de teste criado na hora, para não gastar os eventos de demonstração 65–70.
-- Se a API no Render parecer desatualizada depois de uma mudança, confira o commit em produção e dispare a implantação manual (o deploy da API no Render é manual; o último foi o commit cf28eb8, em 04/12/2026).
+- Se a API no Render parecer desatualizada depois de uma mudança, confira o commit em produção e dispare a implantação manual (o deploy da API no Render é manual; o último foi o commit cf28eb8, em 04/12/2026 — falta implantar o back #35, que libera excluir local com reserva cancelada).
 - As contas de demonstração têm poucos dados; para mostrar a tela cheia use também as contas de seed documentadas no README do back-end.
 - Evite mostrar o painel do banco e as senhas na tela.
 

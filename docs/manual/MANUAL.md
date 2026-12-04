@@ -137,7 +137,21 @@ Página `/organizador/eventos`: lista as partidas que você organiza, com busca 
 
 Mesma tela de perfil do atleta: dados pessoais, foto e bio, com o resumo do que você organiza.
 
-## 5. Uso no celular (360 px)
+## 5. Modo claro e escuro
+
+No canto do cabeçalho (ao lado do sino, ou no topo da página inicial e do login) há o botão de **lua/sol**. Um toque troca entre o modo claro e o escuro. Na primeira visita o site segue o tema do celular ou do computador; depois ele lembra a sua escolha.
+
+![Página inicial no modo escuro](manual-prints/escuro-desktop-inicio.png)
+![Minhas Atividades no modo escuro](manual-prints/escuro-desktop-atleta-atividades.png)
+![Detalhe da partida no modo escuro](manual-prints/escuro-desktop-atleta-quadra.png)
+![Meus Eventos no modo escuro](manual-prints/escuro-desktop-organizador-eventos.png)
+![Espaços do organizador no modo escuro](manual-prints/escuro-desktop-organizador-espacos.png)
+![Login no celular, modo escuro](manual-prints/escuro-celular-entrar.png)
+![Minhas Atividades no celular, modo escuro](manual-prints/escuro-celular-atleta-atividades.png)
+
+O vídeo de fundo da página inicial e do login **toca sozinho** ao abrir o site, sem precisar apertar nenhum botão.
+
+## 6. Uso no celular (360 px)
 
 O sistema é responsivo. Exemplo da página inicial, da tela de login, de Minhas Atividades e de Meus Eventos no celular:
 
@@ -146,7 +160,7 @@ O sistema é responsivo. Exemplo da página inicial, da tela de login, de Minhas
 ![Atividades no celular](manual-prints/01-atleta-atividades-360.png)
 ![Meus Eventos no celular](manual-prints/10-org-eventos-360.png)
 
-Nenhuma página tem rolagem horizontal em telas de 360 px (conferido em 04/12/2026 na página inicial, no login e em todas as telas do atleta e do organizador).
+Nenhuma página tem rolagem horizontal em 360, 390, 768, 1024 e 1440 px, e no celular os botões e campos têm pelo menos 44 px para o dedo acertar (conferido em 04/12/2026 em todas as telas, nos modos claro e escuro).
 
 ### Endereço inexistente
 
@@ -156,7 +170,7 @@ Se digitar um endereço que não existe, o sistema mostra a página **404 — P�
 
 Se a sessão vencer (por exemplo, após muito tempo parado), o sistema volta sozinho para a tela de login (`/entrar`); basta entrar de novo.
 
-## 6. Problemas comuns
+## 7. Problemas comuns
 
 | Situação | O que fazer |
 |---|---|
