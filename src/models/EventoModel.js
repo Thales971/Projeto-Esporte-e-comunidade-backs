@@ -480,7 +480,8 @@ export default class EventoModel {
       where: { id },
       include: {
         ...includeListagem,
-        organizador: { select: { id: true, nome: true, email: true, fotoUrl: true } },
+        // Rota pública: sem e-mail do organizador (dado pessoal); o contato é pelo perfil dele
+        organizador: { select: { id: true, nome: true, fotoUrl: true } },
       },
     });
 
