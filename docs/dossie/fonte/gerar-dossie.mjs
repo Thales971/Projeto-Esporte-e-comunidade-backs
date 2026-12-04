@@ -65,9 +65,9 @@ add(`<table class="kv">
 <tr><th>Professor(a)</th><td>${esc(PROFESSOR)}</td></tr>
 <tr><th>Ano</th><td>2026</td></tr>
 <tr><th>Feira de projetos</th><td>Segunda-feira, 07/12/2026, das 13h às 16h, no SENAI Valinhos</td></tr>
-<tr><th>Versão do dossiê</th><td>1.3 — gerado em ${dt(new Date().toISOString())} (horário de Brasília)</td></tr></table>`);
+<tr><th>Versão do dossiê</th><td>1.4 — gerado em ${dt(new Date().toISOString())} (horário de Brasília)</td></tr></table>`);
 h2('s1-leg', 'Como ler este dossiê');
-p('Este documento segue a estrutura de nove seções pedida no regulamento do desafio. Tudo o que pôde ser extraído do projeto real (código, banco, testes, histórico do Git, sistema publicado) já está preenchido, junto com a pesquisa, a gestão no Notion, os papéis, o teste de usabilidade, as fichas individuais e o protótipo em Figma informados pelo grupo. Na versão 1.3 entraram o nome da equipe (Pugiles), os temas alternativos, o endereço do front na Vercel, o link dos slides e a revalidação de 04/12/2026. O que ainda depende do grupo (quem apresenta cada parte, vídeo opcional e aprovação formal do professor) permanece marcado com <span class="preencher">[PREENCHER PELO GRUPO]</span>.');
+p('Este documento segue a estrutura de nove seções pedida no regulamento do desafio. Tudo o que pôde ser extraído do projeto real (código, banco, testes, histórico do Git, sistema publicado) já está preenchido, junto com a pesquisa, a gestão no Notion, os papéis, o teste de usabilidade, as fichas individuais e o protótipo em Figma informados pelo grupo. Na versão 1.3 entraram o nome da equipe (Pugiles), os temas alternativos, o endereço do front na Vercel, o link dos slides e a revalidação de 04/12/2026. Na versão 1.4 entraram o modo claro e escuro, o vídeo da página inicial tocando sozinho, a revisão de responsividade e áreas de toque, o teste de cadastrar e excluir (local e produção) e a correção da exclusão de local com reserva cancelada (seção 7.10). O que ainda depende do grupo (quem apresenta cada parte, vídeo opcional e aprovação formal do professor) permanece marcado com <span class="preencher">[PREENCHER PELO GRUPO]</span>.');
 add(tab(['Marcação', 'Significado'], [['validado', 'Implementado e comprovado por teste (bateria em produção e/ou Jest).'], ['implementado', 'Existe e funciona, com evidência de execução.'], ['parcial', 'Existe, mas incompleto (explicado na linha).'], ['não disponível na tela', 'Existe e foi testado na API; ainda não tem tela no front-end.'], ['[PREENCHER PELO GRUPO]', 'Informação que ainda depende do grupo.']], 'grid small'));
 h2('s1-links', 'Links do projeto');
 add(tab(['Item', 'Endereço'], [['Aplicação (front-end, Vercel)', FRONTURL], ['Cópia do front-end (Render)', FRONTRENDER], ['API REST', `${PROD}/api`], ['Documentação interativa (Swagger)', `${PROD}/api-docs`], ['Health check', `${PROD}/health`], ['Repositório do back-end', BK], ['Repositório do front-end', FK], ['Banco de dados', 'Supabase — projeto crpnbayywurhplblnnfm (PostgreSQL 17 + Storage)'], ['Notion (espaço de equipe)', NOTION], ['Protótipo (Figma)', 'ArenaPulse — telas reproduzidas na seção 4.3 (o produto entregue chama-se Esporte e Comunidade)'], ['Slides da apresentação', SLIDES]], 'grid small'));
@@ -304,6 +304,7 @@ add(tabx(['#', 'Defeito', 'Situação'], [
   [9, 'Front publicado na Vercel era bloqueado pelo CORS da API (só o endereço do Render estava liberado).', 'Corrigido na PR #29 (Vercel, prévias do time e Render liberados; outras origens recusadas)'],
   [10, 'Busca com caractere nulo (<code>%00</code>) gerava erro 500 no banco.', 'Corrigido na PR #30: responde 400 com mensagem clara'],
   [11, 'Detalhe público do evento expunha o e-mail do organizador.', 'Corrigido na PR #31: o detalhe público mostra só nome e foto'],
+  [12, 'Local com reserva <b>cancelada</b> não podia ser excluído (409 com a mensagem errada “existem eventos vinculados”), o que também prendia a conta do atleta dono da reserva. Achado no teste de cadastrar e excluir de 04/12/2026.', 'Corrigido na PR #35 do back (reservas canceladas saem junto com o local; evento ou reserva ativa continuam bloqueando). Precisa de deploy manual no Render'],
 ], 'grid mini'));
 h2('s7-ia', '7.8 Uso responsável de IA');
 p('Ferramentas de inteligência artificial foram usadas como apoio em partes do código, dos testes e da documentação (por exemplo, rascunho de testes, geração de seed e imagens de demonstração, formatação de documentos e diagramas). O grupo revisou os resultados, executou os testes e os fluxos no sistema publicado e se compromete a compreender e conseguir explicar todo o código entregue. Não foram enviados dados pessoais reais; as contas e dados do sistema são fictícios. Chaves e senhas ficam em variáveis de ambiente e nunca no repositório.');
@@ -316,6 +317,26 @@ add(tabx(['Uso relevante', 'Onde', 'Verificação feita pelo grupo', 'Quem revis
 h2('s7-rev', '7.9 Revalidação da versão 1.3 (04/12/2026)');
 p(`Depois das PRs #29 a #31 (back) e #28 a #30 (front), o sistema foi conferido de novo: <b>(a)</b> roteiro E2E com Playwright no site da Vercel (${e2e.filter((r) => r.ok).length} de ${e2e.length} verificações aprovadas: página inicial sem login, login por e-mail e telefone dos dois perfis, rotas protegidas, recarga sem 404, página 404, 360 px, sem erro de JavaScript e sem resposta 5xx); <b>(b)</b> ${prodRO.filter((r) => r.ok).length} de ${prodRO.length} checagens somente leitura na API em produção (CORS, <code>%00</code> → 400, detalhe sem e-mail, 401/403/404); <b>(c)</b> bateria completa de 181 requisições contra a API local: 181 aprovadas. A bateria completa não foi repetida em produção para não gravar novos registros no banco publicado.`);
 add(tabx(['Verificação em produção (somente leitura)', 'HTTP', 'Resultado'], prodRO.map((r) => [esc(r.nome), String(r.status ?? ''), r.ok ? '<b class="okt">Passou</b>' : '<b class="bad">Falhou</b>']), 'grid mini'));
+
+h2('s7-rev14', '7.10 Revalidação da versão 1.4 (04/12/2026)');
+p('Pedido da equipe em 04/12/2026: modo claro e escuro, responsividade revisada, vídeo da página inicial tocando sozinho (sem player), teste de cadastrar e excluir e nova conferência do back, do Render e do Supabase. As mudanças do front estão nas PRs #35 (vídeo), #36 (modo claro e escuro) e #37 (responsividade) e a correção do back na PR #35.');
+add(tabx(['Verificação', 'Resultado'], [
+  ['Vídeo da página inicial e do /entrar (Playwright: desktop, “reduzir movimento” ligado, iPhone 13 e Pixel 7)', '<b class="okt">24 de 24</b> — toca sozinho, sem controles e sem botão'],
+  ['Modo claro e escuro (botão com aria-label, segue o sistema, lembra a escolha, não pisca ao abrir)', '<b class="okt">9 de 9</b>'],
+  ['Rolagem lateral: 14 telas × 360, 390, 768, 1024 e 1440 px', '<b class="okt">0 px em 70 de 70</b>'],
+  ['Áreas de toque no celular (mínimo 44 px)', 'De até 188 alvos pequenos por tela para 2 (chave “Lembrar da partida” 44×24 e link “Abrir rota no GPS”)'],
+  ['Contraste no modo escuro (medido em todo texto)', 'Nenhuma falha nova; restam texto branco em botão verde-claro e etiquetas com a cor da modalidade, iguais nos dois temas'],
+  ['Cadastrar e excluir, local (modalidade, local, evento, conta de atleta, inscrição, reserva)', '<b class="okt">21 de 21</b> com a correção da PR #35 do back'],
+  ['Cadastrar e excluir em produção (Vercel + Render), registros “QA-…” criados e apagados pelo teste', '18 de 19 — tudo criado foi excluído e as contas demo seguem intactas; a única falha foi o teste conferir a lista antes de ela atualizar (o local estava gravado e foi excluído). Reserva ficou de fora até o deploy da correção'],
+  ['Jest + Supertest', '<b class="okt">162 de 162</b> (15 arquivos; 2 testes novos de exclusão de local)'],
+  ['Bateria de rotas local (run-tests.mjs)', '<b class="okt">181 de 181</b>'],
+  ['Checagens somente leitura na API em produção (CORS, %00 → 400, 401/403/404, Swagger)', '<b class="okt">28 de 28</b>'],
+  ['Supabase: advisors de segurança / RLS', 'Nenhum aviso; RLS ligado nas 10 tabelas do esquema public'],
+  ['Supabase: advisors de desempenho', '2 avisos informativos de índice ainda não usado (locais_cidade_bairro_idx e locais_comodidades_idx)'],
+  ['Render: logs de erro', 'Só os erros de caractere nulo de antes do deploy da PR #30 (15h30–15h44); nenhum depois'],
+], 'grid small'));
+const telaEsc = (arq, cap) => `<div class="protitem"><img class="fig" style="width:150mm" src="file:///workspace/esporte-comunidade/entrega/manual-prints/${arq}"><div class="cap">${cap}</div></div>`;
+add(telaEsc('escuro-desktop-atleta-atividades.png', 'Figura 7.10.1 — Minhas Atividades no modo escuro (computador).') + telaEsc('escuro-desktop-organizador-eventos.png', 'Figura 7.10.2 — Meus Eventos no modo escuro (organizador).'));
 
 // ================= 8. OPERAÇÃO =================
 h1('s8', '8. Operação');
@@ -362,7 +383,7 @@ add(tab(['Item', 'Endereço'], [['Front-end publicado (Vercel)', FRONTURL], ['C�
 
 fs.writeFileSync(`${OUT}/secoes.json`, JSON.stringify(secoes));
 const css = fs.readFileSync(`${T}/dossie/estilo.css`, 'utf8');
-const capa = `<div class="capa"><div class="tag">SENAI Valinhos · Técnico em Desenvolvimento de Sistemas</div><div class="barra"></div><h1>Esporte e Comunidade</h1><h2>Dossiê do projeto — Desafio Tech 2026 “Da dor ao código”<br>Produto: ArenaPulse</h2><div class="grupo"><b>Equipe ${EQUIPE}</b><p>${GRUPO.map((g) => esc(g.nome)).join('<br>')}</p></div><div class="grupo"><b>Tema</b><p>09 — Esporte e comunidade</p></div><div class="rodape">Turma ${esc(TURMA)} · Professor ${esc(PROFESSOR)}<br>Feira de projetos: 07/12/2026, 13h às 16h, SENAI Valinhos · Versão 1.3 de ${dt(new Date().toISOString())}</div></div>`;
+const capa = `<div class="capa"><div class="tag">SENAI Valinhos · Técnico em Desenvolvimento de Sistemas</div><div class="barra"></div><h1>Esporte e Comunidade</h1><h2>Dossiê do projeto — Desafio Tech 2026 “Da dor ao código”<br>Produto: ArenaPulse</h2><div class="grupo"><b>Equipe ${EQUIPE}</b><p>${GRUPO.map((g) => esc(g.nome)).join('<br>')}</p></div><div class="grupo"><b>Tema</b><p>09 — Esporte e comunidade</p></div><div class="rodape">Turma ${esc(TURMA)} · Professor ${esc(PROFESSOR)}<br>Feira de projetos: 07/12/2026, 13h às 16h, SENAI Valinhos · Versão 1.4 de ${dt(new Date().toISOString())}</div></div>`;
 const montar = (paginas) => {
   const toc = `<h1 class="sem tocT">Sumário</h1><table class="toc">${secoes.map((s) => `<tr class="n${s.n}"><td><a href="#${s.id}">${s.t}</a></td><td class="pg">${paginas?.[s.id] ?? ''}</td></tr>`).join('')}</table>`;
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>${css}</style></head><body>${capa}${toc}${corpo}</body></html>`;
