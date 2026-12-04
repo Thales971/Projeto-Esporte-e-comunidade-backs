@@ -2,6 +2,16 @@
 // Uso: BASE_URL=https://.../api node run-tests.mjs saida.json
 import fs from 'node:fs';
 
+
+// Nada de token ou senha em texto nos resultados gravados (o arquivo pode ir para o repositório)
+const JWT_RE = /eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g;
+const mascarar = (v, chave = '') => {
+  if (typeof v === 'string') return /^(senha|senhaAtual|novaSenha|password)$/i.test(chave) && v ? '********' : v.replace(JWT_RE, 'eyJ***');
+  if (Array.isArray(v)) return v.map((x) => mascarar(x));
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, mascarar(x, k)]));
+  return v;
+};
+
 const BASE = process.env.BASE_URL || 'http://localhost:3001/api';
 const ROOT = BASE.replace(/\/api$/, '');
 const SAIDA = process.argv[2] || 'resultados.json';
@@ -320,8 +330,8 @@ async function main() {
   await req({ grupo: G.loc, titulo: 'Excluir local sem vínculos', metodo: 'DELETE', rota: `/locais/${r?.data?.id}`, auth: 'org', esperado: [200, 204] });
 
   const resumo = { base: BASE, inicio: resultados[0]?.quando, fim: new Date().toISOString(), total: resultados.length, passou: resultados.filter((x) => x.ok).length, falhou: resultados.filter((x) => !x.ok).length, stamp: STAMP, ctx };
-  fs.writeFileSync(SAIDA, JSON.stringify({ resumo, resultados }, null, 2));
+  fs.writeFileSync(SAIDA, JSON.stringify(mascarar({ resumo, resultados }), null, 2));
   console.log(JSON.stringify(resumo));
 }
 
-main().catch((e) => { console.error(e); fs.writeFileSync(SAIDA, JSON.stringify({ erro: String(e), resultados }, null, 2)); process.exit(1); });
+main().catch((e) => { console.error(e); fs.writeFileSync(SAIDA, JSON.stringify(mascarar({ erro: String(e), resultados }), null, 2)); process.exit(1); });

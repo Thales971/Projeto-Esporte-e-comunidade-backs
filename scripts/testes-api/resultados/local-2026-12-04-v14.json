@@ -865,7 +865,7 @@
       "corpoEnviado": {
         "nome": "TESTE Nulo\u0000",
         "email": "teste.nulo.755311@teste.com",
-        "senha": "Teste1234"
+        "senha": "********"
       },
       "esperado": [
         400
@@ -889,7 +889,7 @@
       "corpoEnviado": {
         "nome": "TESTE Atleta Um",
         "email": "teste.atleta1.755311@teste.com",
-        "senha": "Teste1234",
+        "senha": "********",
         "telefone": "(19) 98755-3110"
       },
       "esperado": [
@@ -921,7 +921,7 @@
       "corpoEnviado": {
         "nome": "TESTE Atleta Dois",
         "email": "teste.atleta2.755311@teste.com",
-        "senha": "Teste1234"
+        "senha": "********"
       },
       "esperado": [
         201
@@ -952,7 +952,7 @@
       "corpoEnviado": {
         "nome": "TESTE Atleta Tres",
         "email": "teste.atleta3.755311@teste.com",
-        "senha": "Teste1234"
+        "senha": "********"
       },
       "esperado": [
         201
@@ -983,7 +983,7 @@
       "corpoEnviado": {
         "nome": "TESTE Duplicado",
         "email": "teste.atleta1.755311@teste.com",
-        "senha": "Teste1234"
+        "senha": "********"
       },
       "esperado": [
         409
@@ -1007,7 +1007,7 @@
       "corpoEnviado": {
         "nome": "TE",
         "email": "invalido",
-        "senha": "123"
+        "senha": "********"
       },
       "esperado": [
         400
@@ -1071,7 +1071,7 @@
       "corpoEnviado": {
         "nome": "TESTE Hacker",
         "email": "teste.hacker.755311@teste.com",
-        "senha": "Teste1234",
+        "senha": "********",
         "papel": "ORGANIZADOR"
       },
       "esperado": [
@@ -1135,7 +1135,7 @@
       "ms": 72,
       "resposta": {
         "message": "Login realizado com sucesso",
-        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQ5LCJwYXBlbCI6IlBBUlRJQ0lQQU5URSIsImlhdCI6MTc5NjQyMzc1NSwiZXhwIjoxNzk2NDI3MzU1fQ.Z3GOl8SLE0_uGQvjCd-OQK_Z4OxvNy303kujqMfXlQk",
+        "token": "eyJ***",
         "usuario": {
           "id": 49,
           "nome": "TESTE Atleta Um",
@@ -1165,7 +1165,7 @@
       "ms": 73,
       "resposta": {
         "message": "Login realizado com sucesso",
-        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjUwLCJwYXBlbCI6IlBBUlRJQ0lQQU5URSIsImlhdCI6MTc5NjQyMzc1NSwiZXhwIjoxNzk2NDI3MzU1fQ.pGy3oJ85WbPHvxwb-rJpXR5m6ct5K6vu-OUiQ-QI2u8",
+        "token": "eyJ***",
         "usuario": {
           "id": 50,
           "nome": "TESTE Atleta Dois",
@@ -1195,7 +1195,7 @@
       "ms": 72,
       "resposta": {
         "message": "Login realizado com sucesso",
-        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjUxLCJwYXBlbCI6IlBBUlRJQ0lQQU5URSIsImlhdCI6MTc5NjQyMzc1NSwiZXhwIjoxNzk2NDI3MzU1fQ.nc1cH3xH1BY3ZVNo7jTo_CIBs8vuhipFI04e05R6wQA",
+        "token": "eyJ***",
         "usuario": {
           "id": 51,
           "nome": "TESTE Atleta Tres",
@@ -1225,7 +1225,7 @@
       "ms": 71,
       "resposta": {
         "message": "Login realizado com sucesso",
-        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsInBhcGVsIjoiT1JHQU5JWkFET1IiLCJpYXQiOjE3OTY0MjM3NTUsImV4cCI6MTc5NjQyNzM1NX0.kpem4zTA6yX1lPuYsA6yCHK-cgXYN4H-SHFhyi4XOH0",
+        "token": "eyJ***",
         "usuario": {
           "id": 1,
           "nome": "Lucas Mendes",
@@ -1255,7 +1255,7 @@
       "ms": 72,
       "resposta": {
         "message": "Login realizado com sucesso",
-        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsInBhcGVsIjoiUEFSVElDSVBBTlRFIiwiaWF0IjoxNzk2NDIzNzU2LCJleHAiOjE3OTY0MjczNTZ9.yw-CgK7XeaZ7Dn3m5SW4OkCNgcVUx4lPcJw11AK1XgA",
+        "token": "eyJ***",
         "usuario": {
           "id": 4,
           "nome": "Rafael Monteiro",
@@ -1285,7 +1285,7 @@
       "ms": 73,
       "resposta": {
         "message": "Login realizado com sucesso",
-        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsInBhcGVsIjoiUEFSVElDSVBBTlRFIiwiaWF0IjoxNzk2NDIzNzU2LCJleHAiOjE3OTY0MjczNTZ9.K2XKmeSYjmhN_FfjdzRUig5lCdDON9qMv6G9SNEevCI",
+        "token": "eyJ***",
         "usuario": {
           "id": 2,
           "nome": "Atleta Teste",
@@ -1315,7 +1315,7 @@
       "ms": 71,
       "resposta": {
         "message": "Login realizado com sucesso",
-        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsInBhcGVsIjoiUEFSVElDSVBBTlRFIiwiaWF0IjoxNzk2NDIzNzU2LCJleHAiOjE3OTY0MjczNTZ9.K2XKmeSYjmhN_FfjdzRUig5lCdDON9qMv6G9SNEevCI",
+        "token": "eyJ***",
         "usuario": {
           "id": 2,
           "nome": "Atleta Teste",
@@ -1345,7 +1345,7 @@
       "ms": 70,
       "resposta": {
         "message": "Login realizado com sucesso",
-        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjMsInBhcGVsIjoiT1JHQU5JWkFET1IiLCJpYXQiOjE3OTY0MjM3NTYsImV4cCI6MTc5NjQyNzM1Nn0.mtfZoZDiVkgRmo13XfVaQNBvx2qsFHL-P8IFdCMb2yQ",
+        "token": "eyJ***",
         "usuario": {
           "id": 3,
           "nome": "Organizador Teste",
@@ -1375,7 +1375,7 @@
       "ms": 72,
       "resposta": {
         "message": "Login realizado com sucesso",
-        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjMsInBhcGVsIjoiT1JHQU5JWkFET1IiLCJpYXQiOjE3OTY0MjM3NTYsImV4cCI6MTc5NjQyNzM1Nn0.mtfZoZDiVkgRmo13XfVaQNBvx2qsFHL-P8IFdCMb2yQ",
+        "token": "eyJ***",
         "usuario": {
           "id": 3,
           "nome": "Organizador Teste",
@@ -1653,7 +1653,7 @@
       "ms": 73,
       "resposta": {
         "message": "Login realizado com sucesso",
-        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQ5LCJwYXBlbCI6IlBBUlRJQ0lQQU5URSIsImlhdCI6MTc5NjQyMzc1NiwiZXhwIjoxNzk2NDI3MzU2fQ.xj1XI50Fl5HxJ1XrRvZXR6TwA-31f-jRwf_l5n_Q108",
+        "token": "eyJ***",
         "usuario": {
           "id": 49,
           "nome": "TESTE Atleta Um",
@@ -15529,7 +15529,7 @@
       "corpoEnviado": {
         "nome": "TESTE Conta Temporaria",
         "email": "teste.temp.755311@teste.com",
-        "senha": "Teste1234"
+        "senha": "********"
       },
       "esperado": [
         201
@@ -15569,7 +15569,7 @@
       "ms": 75,
       "resposta": {
         "message": "Login realizado com sucesso",
-        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjUyLCJwYXBlbCI6IlBBUlRJQ0lQQU5URSIsImlhdCI6MTc5NjQyMzc1NywiZXhwIjoxNzk2NDI3MzU3fQ.6_ILMJqR1fGj_a4hSBcpupn_3PimN1To3_GtRK_9DfA",
+        "token": "eyJ***",
         "usuario": {
           "id": 52,
           "nome": "TESTE Conta Temporaria",
