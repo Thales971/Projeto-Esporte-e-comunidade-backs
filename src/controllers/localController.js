@@ -4,7 +4,7 @@ import { obterId, tratarErro } from '../lib/helpers/erros.js';
 const mensagens = {
   naoEncontrado: 'Local não encontrado',
   duplicado: 'Já existe um local com esses dados',
-  vinculado: 'Não é possível excluir este local porque existem eventos vinculados',
+  vinculado: 'Não é possível excluir este local porque existem eventos ou reservas vinculados',
 };
 
 // Listar locais
