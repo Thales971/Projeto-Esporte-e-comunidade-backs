@@ -2,6 +2,7 @@
 import request from 'supertest';
 import app from '../src/app.js';
 
+import { prisma } from '../src/lib/services/prismaClient.js';
 import {
   limparBanco,
   criarUsuario,
@@ -198,5 +199,39 @@ describe('Locais', () => {
       .set('Authorization', `Bearer ${token}`);
 
     expect(res.status).toBe(200);
+  });
+
+  it('deve excluir local que só tem reserva cancelada (e apagar a reserva)', async () => {
+    const local = await criarLocal();
+    const organizador = await criarUsuario(true);
+    await prisma.reserva.create({
+      data: {
+        localId: local.id, usuarioId: organizador.id, valorTotal: 0, status: 'CANCELADA',
+        dataHoraInicio: new Date('2030-06-20T11:00:00Z'), dataHoraFim: new Date('2030-06-20T12:00:00Z'),
+      },
+    });
+
+    const token = await fazerLogin('organizador@teste.com');
+    const res = await request(app).delete(`/api/locais/${local.id}`).set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(200);
+    expect(await prisma.reserva.count({ where: { localId: local.id } })).toBe(0);
+  });
+
+  it('deve retornar 409 ao excluir local com reserva ativa', async () => {
+    const local = await criarLocal();
+    const organizador = await criarUsuario(true);
+    await prisma.reserva.create({
+      data: {
+        localId: local.id, usuarioId: organizador.id, valorTotal: 0, status: 'CONFIRMADA',
+        dataHoraInicio: new Date('2030-06-20T11:00:00Z'), dataHoraFim: new Date('2030-06-20T12:00:00Z'),
+      },
+    });
+
+    const token = await fazerLogin('organizador@teste.com');
+    const res = await request(app).delete(`/api/locais/${local.id}`).set('Authorization', `Bearer ${token}`);
+
+    expect(res.status).toBe(409);
+    expect(res.body.error).toMatch(/reservas/);
   });
 });

@@ -89,8 +89,12 @@ export default class LocalModel {
   }
 
   // Se houver eventos vinculados, o banco bloqueia (P2003) e o controller responde 409
+  // Reservas canceladas não prendem o local; evento ou reserva ativa continuam bloqueando (409)
   async deletar() {
-    return prisma.local.delete({ where: { id: this.id } });
+    return prisma.$transaction([
+      prisma.reserva.deleteMany({ where: { localId: this.id, status: 'CANCELADA' } }),
+      prisma.local.delete({ where: { id: this.id } }),
+    ]);
   }
 
   static async buscarTodos(filtros = {}) {
