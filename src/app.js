@@ -29,6 +29,11 @@ const allowedOrigins = [
     'http://localhost:5173',
     'http://127.0.0.1:5173',
     'http://localhost:4173',
+    // Front publicado no Render e na Vercel (fixos no código para não depender só da variável)
+    'https://esporte-comunidade-front.onrender.com',
+    'https://front-esporte-comunidade.vercel.app',
+    // Prévias da Vercel geradas a cada PR/branch (só as do time do projeto)
+    /^https:\/\/front-esporte-comunidade-[a-z0-9-]+-vitorfnunes6-7882\.vercel\.app$/,
     ...(process.env.FRONTEND_URL || '').split(',').map((url) => url.trim().replace(/\/$/, '')),
 ].filter(Boolean);
 
