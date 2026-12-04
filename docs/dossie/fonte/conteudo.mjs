@@ -1,5 +1,7 @@
 // Dados e textos do dossiê (derivados do projeto real). Tudo que só o grupo pode informar fica como [PREENCHER PELO GRUPO].
 export const PG = '<span class="preencher">[PREENCHER PELO GRUPO]</span>';
+export const TURMA = '2TDS2';
+export const PROFESSOR = 'Eduardo Cesar Correia';
 export const GRUPO = [
   { nome: 'Thales (Thales Torsatto)', git: 'Thales971', backs: 24, front: 37 },
   { nome: 'Vitor Boehm', git: 'Victor Boehm', backs: 13, front: 0 },

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { GRUPOS, ROTAS } from '../docs-gen/catalogo.mjs';
-import { PG, GRUPO, RF, RNF, RN, HISTORIAS, DESC, PAGINAS, NOTION, PAPEIS, FICHAS } from './conteudo.mjs';
+import { PG, TURMA, PROFESSOR, GRUPO, RF, RNF, RN, HISTORIAS, DESC, PAGINAS, NOTION, PAPEIS, FICHAS } from './conteudo.mjs';
 
 const BACK = '/workspace/esporte-comunidade/Projeto-Esporte-e-comunidade-backs';
 const FRONT = '/workspace/esporte-comunidade/front-esporte-comunidade';
@@ -50,13 +50,13 @@ add(`<table class="kv">
 <tr><th>Desafio</th><td>Desafio Tech — “Da dor ao código” · Edição 2026</td></tr>
 <tr><th>Tema escolhido</th><td>09 — Esporte e comunidade (produto: <b>ArenaPulse</b>)</td></tr>
 <tr><th>Equipe</th><td>${GRUPO.map((g) => esc(g.nome)).join('; ')}</td></tr>
-<tr><th>Turma</th><td>${PG}</td></tr>
-<tr><th>Professor(a)</th><td>${PG}</td></tr>
+<tr><th>Turma</th><td>${esc(TURMA)}</td></tr>
+<tr><th>Professor(a)</th><td>${esc(PROFESSOR)}</td></tr>
 <tr><th>Ano</th><td>2026</td></tr>
 <tr><th>Feira de projetos</th><td>Segunda-feira, 07/12/2026, das 13h às 16h, no SENAI Valinhos</td></tr>
 <tr><th>Versão do dossiê</th><td>1.2 — gerado em ${dt(new Date().toISOString())} (horário de Brasília)</td></tr></table>`);
 h2('s1-leg', 'Como ler este dossiê');
-p('Este documento segue a estrutura de nove seções pedida no regulamento do desafio. Tudo o que pôde ser extraído do projeto real (código, banco, testes, histórico do Git, sistema publicado) já está preenchido, junto com a pesquisa, a gestão no Notion, os papéis, o teste de usabilidade, as fichas individuais e o protótipo em Figma informados pelo grupo. O que ainda depende de um dado que o grupo não tem (turma, professor, temas alternativos, slides, vídeo e aprovação formal do professor) permanece marcado com <span class="preencher">[PREENCHER PELO GRUPO]</span>.');
+p('Este documento segue a estrutura de nove seções pedida no regulamento do desafio. Tudo o que pôde ser extraído do projeto real (código, banco, testes, histórico do Git, sistema publicado) já está preenchido, junto com a pesquisa, a gestão no Notion, os papéis, o teste de usabilidade, as fichas individuais e o protótipo em Figma informados pelo grupo. O que ainda depende de um dado que o grupo não tem (nome da equipe, temas alternativos, slides, vídeo e aprovação formal do professor) permanece marcado com <span class="preencher">[PREENCHER PELO GRUPO]</span>.');
 add(tab(['Marcação', 'Significado'], [['validado', 'Implementado e comprovado por teste (bateria em produção e/ou Jest).'], ['implementado', 'Existe e funciona, com evidência de execução.'], ['parcial', 'Existe, mas incompleto (explicado na linha).'], ['não disponível na tela', 'Existe e foi testado na API; ainda não tem tela no front-end.'], ['[PREENCHER PELO GRUPO]', 'Informação que ainda depende do grupo.']], 'grid small'));
 h2('s1-links', 'Links do projeto');
 add(tab(['Item', 'Endereço'], [['Aplicação (front-end)', FRONTURL], ['API REST', `${PROD}/api`], ['Documentação interativa (Swagger)', `${PROD}/api-docs`], ['Health check', `${PROD}/health`], ['Repositório do back-end', BK], ['Repositório do front-end', FK], ['Banco de dados', 'Supabase — projeto crpnbayywurhplblnnfm (PostgreSQL 17 + Storage)'], ['Notion (espaço de equipe)', NOTION], ['Protótipo (Figma)', 'ArenaPulse — telas reproduzidas na seção 4.3 (o produto entregue chama-se Esporte e Comunidade)'], ['Slides da apresentação', PG]], 'grid small'));
@@ -333,7 +333,7 @@ add(tab(['Item', 'Endereço'], [['Front-end publicado', FRONTURL], ['API / Swagg
 
 fs.writeFileSync(`${OUT}/secoes.json`, JSON.stringify(secoes));
 const css = fs.readFileSync(`${T}/dossie/estilo.css`, 'utf8');
-const capa = `<div class="capa"><div class="tag">SENAI Valinhos · Técnico em Desenvolvimento de Sistemas</div><div class="barra"></div><h1>Esporte e Comunidade</h1><h2>Dossiê do projeto — Desafio Tech 2026 “Da dor ao código”<br>Produto: ArenaPulse</h2><div class="grupo"><b>Equipe</b><p>${GRUPO.map((g) => esc(g.nome)).join('<br>')}</p></div><div class="grupo"><b>Tema</b><p>09 — Esporte e comunidade</p></div><div class="rodape">Turma e professor: ${PG}<br>Feira de projetos: 07/12/2026, 13h às 16h, SENAI Valinhos · Versão 1.2 de ${dt(new Date().toISOString())}</div></div>`;
+const capa = `<div class="capa"><div class="tag">SENAI Valinhos · Técnico em Desenvolvimento de Sistemas</div><div class="barra"></div><h1>Esporte e Comunidade</h1><h2>Dossiê do projeto — Desafio Tech 2026 “Da dor ao código”<br>Produto: ArenaPulse</h2><div class="grupo"><b>Equipe</b><p>${GRUPO.map((g) => esc(g.nome)).join('<br>')}</p></div><div class="grupo"><b>Tema</b><p>09 — Esporte e comunidade</p></div><div class="rodape">Turma ${esc(TURMA)} · Professor ${esc(PROFESSOR)}<br>Feira de projetos: 07/12/2026, 13h às 16h, SENAI Valinhos · Versão 1.2 de ${dt(new Date().toISOString())}</div></div>`;
 const montar = (paginas) => {
   const toc = `<h1 class="sem tocT">Sumário</h1><table class="toc">${secoes.map((s) => `<tr class="n${s.n}"><td><a href="#${s.id}">${s.t}</a></td><td class="pg">${paginas?.[s.id] ?? ''}</td></tr>`).join('')}</table>`;
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>${css}</style></head><body>${capa}${toc}${corpo}</body></html>`;
