@@ -47,6 +47,17 @@ app.use(cors({
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(express.json({ limit: '100kb' }));
 
+// O caractere nulo (%00 na URL ou \u0000 no JSON) não é aceito pelo Postgres e virava erro 500:
+// recusa logo com 400, em todas as rotas
+app.use((req, res, next) => {
+    const naUrl = req.originalUrl.includes('%00');
+    const noCorpo = req.body !== undefined && JSON.stringify(req.body).includes('\\u0000');
+    if (naUrl || noCorpo) {
+        return res.status(400).json({ error: 'A requisição tem um caractere inválido' });
+    }
+    return next();
+});
+
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.get('/', (req, res) => res.json({ message: 'API online', docs: '/api-docs' }));

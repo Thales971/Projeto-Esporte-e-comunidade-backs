@@ -244,3 +244,31 @@ describe('Segurança e validação de entrada', () => {
     expect(noBanco.senha.startsWith('$2')).toBe(true);
   });
 });
+
+describe('Caractere nulo na requisição', () => {
+  it.each([
+    '/api/eventos?q=%00',
+    '/api/eventos?cidade=Campinas%00',
+    '/api/eventos?bairro=%00Centro',
+    '/api/locais?q=%00',
+  ])('deve recusar %s com 400 (e não 500)', async (rota) => {
+    const res = await request(app).get(rota);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBeDefined();
+  });
+
+  it('deve recusar corpo JSON com caractere nulo com 400', async () => {
+    const res = await request(app)
+      .post('/api/auth/register')
+      .send({ nome: 'Nome\u0000Nulo', email: 'nulo@teste.com', senha: 'senha1234' });
+
+    expect(res.status).toBe(400);
+  });
+
+  it('deve continuar aceitando buscas normais', async () => {
+    const res = await request(app).get('/api/eventos?q=futsal&cidade=Campinas');
+
+    expect(res.status).toBe(200);
+  });
+});
