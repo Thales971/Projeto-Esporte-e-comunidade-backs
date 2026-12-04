@@ -11,6 +11,16 @@ O sistema trabalha com dois tipos de usuários:
 - **ORGANIZADOR:** cadastra categorias (modalidades) e locais, cria eventos e gerencia apenas os **próprios** eventos: edita, cancela, faz check-in, vê inscritos e a lista de espera (RN04).
 - **PARTICIPANTE:** pode consultar eventos, realizar inscrições, cancelar suas próprias inscrições e avaliar eventos após confirmar presença.
 
+## 🔗 No ar
+
+| O quê | Endereço |
+|---|---|
+| Front (Vercel) | https://front-esporte-comunidade.vercel.app |
+| API (Render) | https://esporte-comunidade-api.onrender.com/api |
+| Swagger | https://esporte-comunidade-api.onrender.com/api-docs |
+| Health check | https://esporte-comunidade-api.onrender.com/health |
+| Front (repositório) | https://github.com/nunezada08/front-esporte-comunidade |
+
 ## 🛠️ Tecnologias
 
 - **Node.js** + **Express 5.x** (ESM)
@@ -273,7 +283,7 @@ Importe `docs/insomnia/arenapulse-api.insomnia.json` no Insomnia (*Import → Fr
 
 ## 📦 Deploy (Render)
 
-API em produção: **https://projeto-esporte-e-comunidade-backs.onrender.com** (Swagger em `/api-docs`).
+API em produção: **https://esporte-comunidade-api.onrender.com** (Swagger em `/api-docs`). O deploy é manual: depois de cada merge na `main`, use *Manual Deploy → Deploy latest commit* no painel do Render.
 
 1. Web Service Node conectado ao repositório.
 2. Build Command: `npm install` (o `postinstall` já roda `prisma generate`).
@@ -283,7 +293,7 @@ API em produção: **https://projeto-esporte-e-comunidade-backs.onrender.com** (
    - `DATABASE_URL` — **pooler** do Supabase, porta 6543, `?pgbouncer=true` (o host direto `db.<ref>.supabase.co` é só IPv6 e não funciona no Render)
    - `DIRECT_URL` — pooler em modo sessão (porta 5432), usado pelas migrations
    - `JWT_SECRET` (longa e aleatória), `JWT_EXPIRES_IN`, `BCRYPT_SALT_ROUNDS`, `NODE_ENV=production`
-   - `FRONTEND_URL` — URL(s) do front separadas por vírgula (CORS)
+   - `FRONTEND_URL` — URL(s) extras do front separadas por vírgula (CORS; o front da Vercel, as prévias do time e o localhost já são liberados no código)
    - `SUPABASE_URL`, `SUPABASE_BUCKET=imagens` e a chave do Storage (`SUPABASE_SERVICE_ROLE_KEY`, ou `SUPABASE_PUBLISHABLE_KEY` com a policy abaixo)
 
 > No plano gratuito o Render "dorme" após 15 min sem acesso: a primeira requisição pode levar ~50 s.
@@ -304,7 +314,8 @@ Depois de configurar a chave secreta no Render, remova a policy: `drop policy "a
 
 - `docs/postman/` — coleção Postman v2.1 com todas as rotas, exemplos de resposta reais e ambientes Local/Produção.
 - `docs/relatorio-testes/` — PDF com a documentação das rotas e o resultado da bateria de testes executada contra o Supabase real.
-- `scripts/testes-api/run-tests.mjs` — script que executa a bateria (`BASE_URL=https://.../api TESTAR_UPLOAD=1 node scripts/testes-api/run-tests.mjs saida.json`). Resultado real de 01/12/2026 em produção: 168/168 casos aprovados (`scripts/testes-api/resultados/`).
+- `scripts/testes-api/run-tests.mjs` — script que executa a bateria (`BASE_URL=https://.../api TESTAR_UPLOAD=1 node scripts/testes-api/run-tests.mjs saida.json`). Resultados: 168/168 casos aprovados em produção (01/12/2026) e 181/181 contra a API local (04/12/2026), em `scripts/testes-api/resultados/`.
+- `npm test` (Jest + Supertest): 160 testes em 15 arquivos, 160 aprovados (04/12/2026).
 
 ## 📄 Documentação Adicional
 
