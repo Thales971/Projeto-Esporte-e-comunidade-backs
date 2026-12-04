@@ -18,29 +18,30 @@ const dias = (n, hora) => {
 };
 
 async function req(caso) {
-  const { metodo, rota, auth = null, body, query, esperado, grupo, titulo, form } = caso;
+  const { metodo, rota, auth = null, body, query, esperado, grupo, titulo, form, origem } = caso;
   let url = (caso.raiz ? ROOT : BASE) + rota;
   if (query) url += '?' + new URLSearchParams(query).toString();
   const headers = {};
   if (auth) headers.Authorization = `Bearer ${tokens[auth]}`;
+  if (origem) { headers.Origin = origem; if (metodo === 'OPTIONS') headers['Access-Control-Request-Method'] = 'GET'; }
   let payload;
   if (form) { payload = form(); }
   else if (body !== undefined) { headers['Content-Type'] = 'application/json'; payload = typeof body === 'string' ? body : JSON.stringify(body); }
   const t0 = performance.now();
-  let status = 0, texto = '', json = null, ctype = '';
+  let status = 0, texto = '', json = null, ctype = '', cabecalhos = new Headers();
   try {
     const r = await fetch(url, { method: metodo, headers, body: payload });
-    status = r.status; ctype = r.headers.get('content-type') || '';
+    status = r.status; ctype = r.headers.get('content-type') || ''; cabecalhos = r.headers;
     texto = await r.text();
     try { json = JSON.parse(texto); } catch { json = null; }
   } catch (e) { texto = 'ERRO DE REDE: ' + e.message; }
   const ms = Math.round(performance.now() - t0);
   const esperados = Array.isArray(esperado) ? esperado : [esperado];
-  const ok = esperados.includes(status) && (!caso.validar || Boolean(caso.validar(json)));
+  const ok = esperados.includes(status) && (!caso.validar || Boolean(caso.validar(json, cabecalhos)));
   const reg = {
     id: `R${String(resultados.length + 1).padStart(3, '0')}`, grupo, titulo, metodo,
     rota: caso.rotaDoc || rota.replace(/\/\d+(?=\/|$)/g, '/:id'), url: url.replace(ROOT, ''), auth: auth || 'público',
-    corpoEnviado: caso.corpoDoc ?? body ?? null, esperado: esperados, status, ok, ms,
+    corpoEnviado: caso.corpoDoc ?? body ?? null, ...(origem ? { origem, liberadoPara: cabecalhos.get('access-control-allow-origin') } : {}), esperado: esperados, status, ok, ms,
     resposta: json ?? (ctype.includes('html') ? '[HTML da página Swagger UI]' : texto.slice(0, 300)),
     quando: new Date().toISOString(),
   };
@@ -61,6 +62,16 @@ async function main() {
   await req({ grupo: G.base, titulo: 'Health check', metodo: 'GET', rota: '/health', raiz: true, esperado: 200 });
   await req({ grupo: G.base, titulo: 'Documentação Swagger UI', metodo: 'GET', rota: '/api-docs/', raiz: true, esperado: 200 });
   await req({ grupo: G.base, titulo: 'Rota inexistente retorna 404', metodo: 'GET', rota: '/rota-que-nao-existe', esperado: 404 });
+  // CORS: o front da Vercel (produção e prévias) é liberado; outra origem não recebe o cabeçalho
+  const libera = (o) => (j, h) => h.get('access-control-allow-origin') === o;
+  for (const [titulo, o] of [['CORS: front da Vercel liberado', 'https://front-esporte-comunidade.vercel.app'], ['CORS: prévia da Vercel liberada', 'https://front-esporte-comunidade-git-teste-vitorfnunes6-7882.vercel.app'], ['CORS: front no Render liberado', 'https://esporte-comunidade-front.onrender.com']]) {
+    await req({ grupo: G.base, titulo, metodo: 'OPTIONS', rota: '/eventos', origem: o, esperado: 204, validar: libera(o) });
+  }
+  await req({ grupo: G.base, titulo: 'CORS: origem desconhecida não é liberada', metodo: 'GET', rota: '/eventos', origem: 'https://site-estranho.example.com', esperado: 200, validar: (j, h) => !h.get('access-control-allow-origin') });
+  // Caractere nulo (%00 na URL ou \u0000 no JSON) responde 400 em vez de erro 500
+  await req({ grupo: G.base, titulo: 'Erro: caractere nulo na busca de eventos', metodo: 'GET', rota: '/eventos', rotaDoc: '/eventos?q=%00', query: { q: '\u0000' }, esperado: 400 });
+  await req({ grupo: G.base, titulo: 'Erro: caractere nulo no filtro de locais', metodo: 'GET', rota: '/locais', rotaDoc: '/locais?q=%00', query: { q: 'arena\u0000' }, esperado: 400 });
+  await req({ grupo: G.base, titulo: 'Erro: caractere nulo no corpo JSON', metodo: 'POST', rota: '/auth/register', body: { nome: 'TESTE Nulo\u0000', email: `teste.nulo.${STAMP}@teste.com`, senha: 'Teste1234' }, esperado: 400 });
 
   // ---------- Autenticação ----------
   const email1 = `teste.atleta1.${STAMP}@teste.com`, email2 = `teste.atleta2.${STAMP}@teste.com`, email3 = `teste.atleta3.${STAMP}@teste.com`;
@@ -166,6 +177,7 @@ async function main() {
   await req({ grupo: G.evt, titulo: 'Erro: categoria inexistente', metodo: 'POST', rota: '/eventos', auth: 'org', body: evtBody({ categoriaId: 999999, dataHora: dias(15, 22) }), esperado: 404 });
   await req({ grupo: G.evt, titulo: 'Erro: participante não pode criar evento', metodo: 'POST', rota: '/eventos', auth: 'p1', body: evtBody(), esperado: 403 });
   await req({ grupo: G.evt, titulo: 'Atualizar evento', metodo: 'PUT', rota: `/eventos/${ctx.evt}`, auth: 'org', body: evtBody({ descricao: 'Descrição atualizada pelos testes' }), esperado: 200 });
+  await req({ grupo: G.evt, titulo: 'Detalhe público do evento sem o e-mail do organizador', metodo: 'GET', rota: `/eventos/${ctx.evt}`, esperado: 200, validar: (j) => j?.data?.organizador?.nome && !('email' in j.data.organizador) });
   await req({ grupo: G.evt, titulo: 'Meus eventos (organizador)', metodo: 'GET', rota: '/eventos/minhas', auth: 'org', esperado: 200 });
   await req({ grupo: G.evt, titulo: 'Erro: participante em "meus eventos"', metodo: 'GET', rota: '/eventos/minhas', auth: 'p1', esperado: 403 });
   await req({ grupo: G.evt, titulo: 'Erro: finalizar evento que ainda não começou', metodo: 'PATCH', rota: `/eventos/${ctx.evt2}/finalizar`, auth: 'org', esperado: 400 });
@@ -198,7 +210,7 @@ async function main() {
   r = await req({ grupo: G.evt, titulo: 'Criar evento que começa em 30 min (para o check-in)', metodo: 'POST', rota: '/eventos', auth: 'org', body: evtBody({ titulo: `TESTE Partida Agora ${STAMP}`, dataHora: new Date(Date.now() + 30 * 60000).toISOString(), vagasTotal: 2 }), esperado: 201 });
   ctx.evtAgora = r?.data?.id;
   r = await req({ grupo: G.ins, titulo: 'Inscrever participante no evento de agora', metodo: 'POST', rota: '/inscricoes', auth: 'p3', body: { eventoId: ctx.evtAgora }, esperado: 201 });
-  r = await req({ grupo: G.ins, titulo: 'Participantes do evento de agora', metodo: 'GET', rota: `/inscricoes/evento/${ctx.evtAgora}`, rotaDoc: '/inscricoes/evento/:eventoId', auth: 'org', esperado: 200 });
+  r = await req({ grupo: G.ins, titulo: 'Participantes do evento de agora', metodo: 'GET', rota: `/inscricoes/evento/${ctx.evtAgora}`, rotaDoc: '/inscricoes/evento/:id', auth: 'org', esperado: 200 });
   const alvoId = r?.data?.find((i) => i.status === 'CONFIRMADO')?.id;
   if (alvoId) {
     await req({ grupo: G.ins, titulo: 'Check-in de participante (janela aberta)', metodo: 'PATCH', rota: `/inscricoes/${alvoId}/checkin`, rotaDoc: '/inscricoes/:id/checkin', auth: 'org', esperado: 200 });

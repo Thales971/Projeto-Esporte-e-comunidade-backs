@@ -5,7 +5,7 @@ Cada caso apaga e recria os dados que usa, então a ordem não importa.
 
 **Como executar:** `npm run test:preparar` (uma vez, cria as tabelas no banco de teste) e depois `npm test`.
 
-**Resultado da última execução (03/12/2026):** 145 testes em 14 arquivos, **145 aprovados**, 0 falhas (`npm test`, banco PostgreSQL descartável).
+**Resultado da última execução (04/12/2026):** 160 testes em 15 arquivos, **160 aprovados**, 0 falhas (`npm test`, banco PostgreSQL descartável).
 
 **Como preencher:** depois de rodar, troque "A executar" por **Passou** ou **Falhou** e coloque o print/log na coluna Evidência. Reexecute após cada correção.
 
@@ -28,8 +28,11 @@ Cada caso apaga e recria os dados que usa, então a ordem não importa.
 | Segurança (hash, token, JSON inválido, senha forte, e-mail normalizado) | auth, robustez |
 | Reserva e evento não ocupam o mesmo horário no mesmo local (inclui envio simultâneo) | reservas |
 | Painel do organizador, conta e perfil | painel-e-conta |
+| CORS só para os fronts do projeto (Vercel, prévias do time, Render, localhost) | cors |
+| Caractere nulo (%00 / \u0000) responde 400, não 500 | robustez |
+| Detalhe público do evento sem e-mail do organizador | eventos |
 
-## Casos de teste (145)
+## Casos de teste (160)
 
 | ID | Arquivo | Caso | Status | Evidência |
 |----|---------|------|--------|-----------|
@@ -178,29 +181,45 @@ Cada caso apaga e recria os dados que usa, então a ordem não importa.
 | T143 | auth.test.js | Não deve entrar com telefone e senha errada ou telefone desconhecido | Passou | Jest 03/12/2026: passed |
 | T144 | auth.test.js | Deve exigir e-mail ou telefone no login | Passou | Jest 03/12/2026: passed |
 | T145 | auth.test.js | Não deve cadastrar dois usuários com o mesmo telefone | Passou | Jest 03/12/2026: passed |
+| T146 | cors.test.js | Deve liberar o CORS para o front da Vercel (produção) | Passou | Jest 04/12/2026: passed |
+| T147 | cors.test.js | Deve liberar o CORS para o front no Render | Passou | Jest 04/12/2026: passed |
+| T148 | cors.test.js | Deve liberar o CORS para prévia da Vercel do time | Passou | Jest 04/12/2026: passed |
+| T149 | cors.test.js | Deve liberar o CORS para http://localhost:5173 | Passou | Jest 04/12/2026: passed |
+| T150 | cors.test.js | Não deve liberar o CORS para um site qualquer | Passou | Jest 04/12/2026: passed |
+| T151 | cors.test.js | Não deve liberar o CORS para cópia do front em outro domínio da Vercel | Passou | Jest 04/12/2026: passed |
+| T152 | cors.test.js | Não deve liberar o CORS para prévia da Vercel de outro time | Passou | Jest 04/12/2026: passed |
+| T153 | cors.test.js | Deve liberar uma requisição GET real vinda da Vercel | Passou | Jest 04/12/2026: passed |
+| T154 | eventos.test.js | Não deve mostrar o e-mail do organizador no detalhe público do evento | Passou | Jest 04/12/2026: passed |
+| T155 | robustez.test.js | Deve recusar /api/eventos?q=%00 com 400 (e não 500) | Passou | Jest 04/12/2026: passed |
+| T156 | robustez.test.js | Deve recusar /api/eventos?cidade=Campinas%00 com 400 | Passou | Jest 04/12/2026: passed |
+| T157 | robustez.test.js | Deve recusar /api/eventos?bairro=%00Centro com 400 | Passou | Jest 04/12/2026: passed |
+| T158 | robustez.test.js | Deve recusar /api/locais?q=%00 com 400 | Passou | Jest 04/12/2026: passed |
+| T159 | robustez.test.js | Deve recusar corpo JSON com caractere nulo com 400 | Passou | Jest 04/12/2026: passed |
+| T160 | robustez.test.js | Deve continuar aceitando buscas normais | Passou | Jest 04/12/2026: passed |
 
-## Bateria de rotas contra a API em produção (Render + Supabase)
+## Bateria de rotas (todas as rotas, em ordem)
 
-Além do Jest, o script `scripts/testes-api/run-tests.mjs` chama **todas as rotas** da API publicada, em ordem, com dados identificados pelo prefixo "TESTE" (removidos ao final). Execução de 01/12/2026 em https://esporte-comunidade-api.onrender.com: **172 requisições, 172 com o resultado esperado, 0 falhas**.
+Além do Jest, o script `scripts/testes-api/run-tests.mjs` chama **todas as rotas** da API, em ordem, com dados identificados pelo prefixo "TESTE". Como a bateria cria, altera e apaga registros, a rodada de 04/12/2026 foi feita num **servidor local com o mesmo código de produção** (commit `cf28eb8`) e banco PostgreSQL local descartável (migrations + seed): **181 requisições, 181 com o resultado esperado, 0 falhas**. Casos novos: CORS (Vercel, prévia da Vercel, Render e origem desconhecida), caractere nulo na URL e no corpo (400) e detalhe público do evento sem o e-mail do organizador.
 
-Como rodar: `BASE_URL=https://esporte-comunidade-api.onrender.com/api TESTAR_UPLOAD=1 node scripts/testes-api/run-tests.mjs saida.json`
+Como rodar (local): `npm run dev` com o `.env` apontando para um banco de teste e depois `BASE_URL=http://localhost:3001/api node scripts/testes-api/run-tests.mjs saida.json`. Não rode a bateria contra o banco de produção.
+
+Em produção (https://esporte-comunidade-api.onrender.com) foram feitas só **verificações de leitura** (28 de 28: health, listas e filtros, 400/401/404, caractere nulo, privacidade e CORS a partir da Vercel), e o site https://front-esporte-comunidade.vercel.app passou no teste de ponta a ponta com Playwright (53 de 53, só login nas contas de demonstração e navegação).
 
 | Grupo | Casos | Passou |
 |-------|-------|--------|
-| Utilitários | 4 | 4 |
-| Autenticação | 20 | 20 |
+| Utilitários | 11 | 11 |
+| Autenticação | 27 | 27 |
 | Categorias | 13 | 13 |
 | Locais | 16 | 16 |
-| Eventos | 38 | 38 |
-| Inscrições e lista de espera | 24 | 24 |
+| Eventos | 43 | 43 |
+| Inscrições e lista de espera | 25 | 25 |
 | Notificações | 5 | 5 |
 | Avaliações | 11 | 11 |
-| Reservas | 10 | 10 |
+| Reservas | 11 | 11 |
 | Usuários | 16 | 16 |
 | Dashboard | 3 | 3 |
-| Upload de imagens | 8 | 8 |
 
-O resultado completo (requisição, status e resposta de cada caso, com tokens e senhas mascarados) está em `scripts/testes-api/resultados/resultados-testes-producao.json`; o relatório em PDF e a coleção Postman estão em `docs/`.
+O resultado completo (requisição, status e resposta de cada caso, com tokens e senhas mascarados) está em `scripts/testes-api/resultados/resultados-testes-api.json`; o relatório em PDF e a coleção Postman estão em `docs/`.
 
 ## Testes de usabilidade (preencher na validação com usuários)
 

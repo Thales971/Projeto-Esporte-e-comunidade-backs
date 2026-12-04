@@ -1,10 +1,12 @@
 # Bateria de testes reais da API
 
-Chama todas as rotas da API em sequência (cadastro, login, CRUDs, filtros, inscrições, reservas, avaliações, uploads) e grava requisição, status e resposta de cada caso.
+Chama todas as rotas da API em sequência (cadastro, login, CRUDs, filtros, inscrições, reservas, avaliações, uploads, CORS e caractere nulo) e grava requisição, status e resposta de cada caso.
 
 ```bash
-BASE_URL=https://esporte-comunidade-api.onrender.com/api TESTAR_UPLOAD=1 node scripts/testes-api/run-tests.mjs saida.json
+BASE_URL=http://localhost:3001/api node scripts/testes-api/run-tests.mjs saida.json
 ```
+
+Rode contra um back-end local ligado a um banco de teste: a bateria cria, altera e apaga registros. Em produção use só consultas de leitura.
 
 - `BASE_URL`: URL da API com `/api` (padrão `http://localhost:3001/api`).
 - `TESTAR_UPLOAD=1`: inclui as rotas de upload (usa `imagem-teste.png`; exige o Storage configurado).
