@@ -40,6 +40,20 @@ describe("Eventos", () => {
     expect(res.body.totalPages).toBe(1);
   });
 
+  it("não deve mostrar o e-mail do organizador no detalhe público do evento", async () => {
+    const cat = await criarCategoria();
+    const loc = await criarLocal();
+    const org = await criarUsuario(true);
+    const evento = await criarEvento(cat, loc, org);
+
+    const res = await request(app).get(`/api/eventos/${evento.id}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.organizador.nome).toBeDefined();
+    expect(res.body.data.organizador.email).toBeUndefined();
+    expect(JSON.stringify(res.body)).not.toContain(org.email);
+  });
+
   it("deve criar evento como organizador", async () => {
     const cat = await criarCategoria();
     const loc = await criarLocal();
