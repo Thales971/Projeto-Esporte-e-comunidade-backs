@@ -36,7 +36,6 @@ export const imagemEvento = async (req, res) => {
   }
 };
 
-// Imagem de capa da modalidade/categoria (organizador)
 export const imagemCategoria = async (req, res) => {
   const id = obterId(req.params.id);
   if (!id) return res.status(400).json({ error: 'ID de categoria inválido' });
@@ -59,7 +58,6 @@ export const imagemCategoria = async (req, res) => {
   }
 };
 
-// Foto do local/quadra (organizador)
 export const fotoLocal = async (req, res) => {
   const id = obterId(req.params.id);
   if (!id) return res.status(400).json({ error: 'ID de local inválido' });
@@ -82,7 +80,6 @@ export const fotoLocal = async (req, res) => {
   }
 };
 
-// Foto de perfil do usuário logado
 export const fotoPerfil = async (req, res) => {
   if (!exigirArquivo(req, res)) return undefined;
 

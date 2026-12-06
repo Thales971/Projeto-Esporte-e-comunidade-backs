@@ -45,13 +45,11 @@ const add = (t) => { corpo += t; };
 const aviso = (t) => { corpo += `<div class="aviso">${t}</div>`; };
 const badge = (s) => { const c = /^(validado|implementado|atendido)/.test(s) ? 'ok' : /^(parcial|atendido \(com)/.test(s) ? 'parc' : 'no'; return `<span class="b ${c}">${esc(s)}</span>`; };
 
-// ---- evidências da bateria ----
 const idsDe = (metodoRota) => { const [m, ...r] = metodoRota.split(' '); const rota = r.join(' '); return R.filter((x) => x.metodo === m && x.rota === rota && x.ok).map((x) => x.id); };
 const total = R.length, passou = R.filter((r) => r.ok).length, falhou = total - passou;
 const porGrupo = GRUPOS.map((g) => { const c = R.filter((r) => r.grupo === g.nome); return { nome: g.nome, total: c.length, ok: c.filter((x) => x.ok).length }; });
 const msMed = Math.round(R.reduce((a, r) => a + r.ms, 0) / total);
 
-// ================= 1. IDENTIFICAÇÃO =================
 h1('s1', '1. Identificação');
 add(`<table class="kv">
 <tr><th>Instituição</th><td>SENAI Valinhos</td></tr>
@@ -72,7 +70,6 @@ add(tab(['Marcação', 'Significado'], [['validado', 'Implementado e comprovado 
 h2('s1-links', 'Links do projeto');
 add(tab(['Item', 'Endereço'], [['Aplicação (front-end, Vercel)', FRONTURL], ['Cópia do front-end (Render)', FRONTRENDER], ['API REST', `${PROD}/api`], ['Documentação interativa (Swagger)', `${PROD}/api-docs`], ['Health check', `${PROD}/health`], ['Repositório do back-end', BK], ['Repositório do front-end', FK], ['Banco de dados', 'Supabase — projeto crpnbayywurhplblnnfm (PostgreSQL 17 + Storage)'], ['Notion (espaço de equipe)', NOTION], ['Protótipo (Figma)', 'ArenaPulse — telas reproduzidas na seção 4.3 (o produto entregue chama-se Esporte e Comunidade)'], ['Slides da apresentação', SLIDES]], 'grid small'));
 
-// ================= 2. DIAGNÓSTICO =================
 h1('s2', '2. Diagnóstico');
 h2('s2-prob', '2.1 Problema e justificativa');
 p('<b>Dor (catálogo do desafio, tema 09):</b> organizadores têm dificuldade em reunir participantes e reservar atividades. No dia a dia de peladas, treinos e campeonatos amadores isso costuma acontecer por grupos de mensagens: ninguém sabe quantas vagas restam, quem confirmou, quem desistiu, quem está esperando e se a quadra está livre no horário.');
@@ -103,7 +100,6 @@ add(`<h3 class="nova">Síntese dos achados e prioridades do MVP</h3>
 </ul>
 <div class="junto"><p>Ficaram de fora do MVP, de propósito: pagamento, SMS, recuperação de senha e a rede social completa desenhada no protótipo (convites e grupos). A divisão do rateio entre atletas também não foi automatizada; o sistema só registra o valor da reserva.</p></div>`);
 
-// ================= 3. ESPECIFICAÇÃO =================
 h1('s3', '3. Especificação');
 h2('s3-esc', '3.1 Escopo e exclusões');
 add('<div class="duas"><div><h3>Incluído</h3><ul><li>Cadastro, login por e-mail ou telefone e perfil com foto.</li><li>Eventos: consulta pública, filtros, detalhe, criação, edição, cancelamento e exclusão (API e tela “Meus Eventos”).</li><li>Inscrição com controle de vagas, lista de espera com promoção automática, cancelamento e check-in.</li><li>Avaliações com presença confirmada.</li><li>Reserva de quadra com bloqueio de conflitos e cálculo de valor.</li><li>Notificações dentro do sistema (sino no cabeçalho).</li><li>Cadastro de modalidades e de locais pela tela do organizador.</li><li>Upload de imagens no Supabase Storage.</li><li>Painel de indicadores do organizador (API).</li></ul></div><div><h3>Fora do escopo desta versão</h3><ul><li>Pagamentos e reembolsos.</li><li>Notificações por SMS, e-mail ou push (inclui verificação por código via SMS).</li><li>Aplicativo mobile / PWA.</li><li>Papel de administrador (removido em 27/11/2026; as ações restritas ficam com o organizador).</li><li>Recuperação de senha por e-mail.</li><li>Tela do painel de indicadores do organizador e cancelamento de reserva pela tela (existem na API).</li></ul></div></div>');
@@ -124,7 +120,6 @@ const linhasR = RF.map((r) => { const ids = r[5].flatMap(idsDe); const lista = [
 add(tabx(['Requisito', 'Rotas (implementação na API)', 'Página (front-end)', 'Testes', 'API', 'Interface'], linhasR, 'grid mini'));
 add(tab(['Regra', 'Implementação / teste'], [['RN01, RN13, RN16', 'InscricaoModel — inscricoes.test.js, regras.test.js, robustez.test.js'], ['RN02, RN05', 'InscricaoModel (transação) — inscricoes.test.js, regras.test.js'], ['RN03, RN15', 'UNIQUE + InscricaoModel — inscricoes.test.js, robustez.test.js'], ['RN04, RN10', 'role/auth + models — eventos, inscricoes, usuarios, avaliacoes'], ['RN06, RN07', 'AvaliacaoModel — avaliacoes.test.js'], ['RN08, RN09', 'EventoModel — eventos.test.js'], ['RN11, RN19', 'EXCLUDE (GiST) — regras.test.js, reservas.test.js, banco.test.js'], ['RN12, RN14, RN17, RN18', 'EventoModel / InscricaoModel — regras.test.js, robustez.test.js'], ['RN20', 'authController — auth.test.js']], 'grid mini'));
 
-// ================= 4. PROJETO =================
 h1('s4', '4. Projeto');
 h2('s4-uc', '4.1 Diagrama de casos de uso');
 add(`<div class="figbox">${img(`${DIAG}/casos-de-uso.png`, 'figalta')}</div>`);
@@ -187,7 +182,6 @@ h2('s4-arq', '4.6 Arquitetura');
 add(`<div class="figbox">${img(`${DIAG}/arquitetura.png`, 'figlarga')}</div>`);
 add(tab(['Camada', 'Tecnologia', 'Hospedagem'], [['Interface', 'React 19 + Vite 8, Tailwind CSS 4, react-router-dom, zod, lucide-react, react-icons; chamadas com fetch', 'Render — Static Site (com regra de rewrite /* → /index.html)'], ['API', 'Node.js + Express 5; Prisma ORM; JWT; bcryptjs; Zod; express-rate-limit; multer + sharp; Swagger', 'Render — Web Service (plano gratuito)'], ['Banco', 'PostgreSQL 17 (pooler pgbouncer na porta 6543; DIRECT_URL na 5432 para migrations)', 'Supabase'], ['Imagens', 'Supabase Storage — bucket público “imagens” (até 5 MB; convertidas para WebP)', 'Supabase']], 'grid small'));
 
-// ================= 5. DESENVOLVIMENTO =================
 h1('s5', '5. Desenvolvimento');
 h2('s5-tec', '5.1 Tecnologias e organização MVC');
 add('<pre>Projeto-Esporte-e-comunidade-backs/\n├── prisma/            schema.prisma, migrations/ (0_init … 4_login_telefone), seeds\n├── src/\n│   ├── app.js / server.js\n│   ├── routes/        rotas + documentação Swagger (authRoutes, eventoRoutes, …)\n│   ├── controllers/   recebem a requisição, chamam o model e respondem\n│   ├── models/        regras de negócio e acesso ao banco (Prisma)\n│   └── lib/           middlewares (auth, role, validate, rateLimit, fileGate,\n│                      errorHandler), helpers e serviços (prismaClient, storage)\n├── tests/             Jest + Supertest (13 arquivos)\n├── scripts/           testes-api/ (bateria real), verificar-regras.sql\n└── docs/              ERS, DER, diagramas, Postman/Insomnia, relatório de testes\n\nfront-esporte-comunidade/\n├── src/pages/         Atleta/ e Organizador/ + Login\n├── src/components/    Header, SideBar, Footer, Layout, RotaProtegida, ui/\n└── src/services/      api.js (fetch + token), authService.js, esporteService.js</pre>');
@@ -199,7 +193,6 @@ h2('s5-api', '5.4 Documentação REST');
 p(`Documentação interativa em <code>${PROD}/api-docs</code> (Swagger), documentação de erros e códigos HTTP em <code>docs/API_DOCUMENTATION.md</code>, coleção <b>Insomnia</b> em <code>docs/insomnia/arenapulse-api.insomnia.json</code> e coleção <b>Postman v2.1</b> com ambientes Local e Produção em <code>docs/postman/</code>. O relatório completo (cada rota com parâmetros, exemplos de requisição/resposta e resultado real) é o PDF “Relatório de testes da API”. Padrão de respostas: 201 criação, 200 consulta/atualização, 400 validação, 401 autenticação, 403 autorização, 404 não encontrado, 409 conflito, 429 limite de tentativas.`);
 add(tab(['Método e rota', 'Grupo', 'Acesso'], ROTAS.filter((r) => !r.k.includes('rota-que-nao-existe') && !r.k.startsWith('GET (URL')).map((r) => [r.k, r.g, (r.auth || '').replace('Token JWT — ', 'JWT, ').replace('Pública (sem token)', 'pública')]), 'grid mini'));
 
-// ================= 6. GESTÃO =================
 h1('s6', '6. Gestão');
 aviso('O regulamento cita Scrum e um quadro no estilo Trello. O grupo organizou o trabalho no <b>Notion</b>, com quadro kanban, sprints semanais e as cerimônias abaixo. O que veio do GitHub (commits, PRs, histórico) complementa esses registros.');
 h2('s6-bk', '6.1 Backlog do produto');
@@ -252,7 +245,6 @@ corpo += '<div class="nova"></div>';
 h2('s6-pr', '6.7 Pull requests integrados (GitHub)');
 add(tab(['Repositório', 'PRs mesclados na main', 'Período'], [['Back-end (Thales971/Projeto-Esporte-e-comunidade-backs)', '#1 a #31 (branches boehm-v1, boehm-v2, lucas-1, kaike-v01, kaike-v02, thales-v1, swagger, melhorias-final, login-por-telefone, seed, docs, ajustes-feira, fix/cors-vercel, fix/caractere-nulo, fix/email-organizador)', '27/11 a 04/12/2026'], ['Front-end (nunezada08/front-esporte-comunidade)', '#1 a #32 (branches cria-components, SideBar, kaike-v1, Thalesv1, info-atleta, espacosOrganizador, minhasAtividadesAtleta, kaike-v2, ThalesV3, melhorias-final, login-telefone-e-foto, ajustes-feira, boehm-v1, feat/modo-escuro, feat/tela-inicial-video, fix/vercel-rotas, fix/entrar-logado, feat/partidas-sem-login, fix/video-toca-sozinho)', '30/11 a 04/12/2026']], 'grid small') + '<div class="junto"><p>A revisão entre colegas aconteceu pelas pull requests nos dois repositórios: cada entrega ia para uma branch, abria uma PR e só entrava na <code>main</code> depois da revisão de quem mantém o repositório. Comentários pontuais ficam no histórico do GitHub de cada PR (back #1 a #26 e front #1 a #16, já mescladas na data desta versão).</p></div>');
 
-// ================= 7. QUALIDADE =================
 h1('s7', '7. Qualidade');
 h2('s7-plano', '7.1 Plano de testes');
 p(`Três camadas: <b>(1)</b> testes automatizados de API com Jest + Supertest em banco exclusivo (15 arquivos: auth, usuarios, categoria, locais, eventos, inscricoes, avaliacoes, reservas, filtros, regras, robustez, uploads, banco, painel-e-conta, cors; última execução em 04/12/2026: <b>160 de 160 aprovados</b>, contra 145 na versão 1.2 — as PRs #29 a #31 acrescentaram CORS da Vercel, caractere nulo respondendo 400 e o detalhe público sem e-mail do organizador); <b>(2)</b> bateria de ${total} requisições reais contra a API publicada (script <code>scripts/testes-api/run-tests.mjs</code>); <b>(3)</b> verificações do front-end publicado (Playwright, em 03/12/2026: <code>e2e_login.py</code> 33 de 33 — e-mail, telefone, senha errada e foto de perfil; <code>e2e_eventos.py</code> 26 de 26 — criar, editar, inscrever e excluir partidas; <code>e2e_novidades.py</code> 21 de 21 — sino, sair da fila, 404, sessão vencida, modalidades, locais e cancelamento; mais a medição em 360 px e de acessibilidade).`);
@@ -338,7 +330,6 @@ add(tabx(['Verificação', 'Resultado'], [
 const telaEsc = (arq, cap) => `<div class="protitem"><img class="fig" style="width:150mm" src="file:///workspace/esporte-comunidade/entrega/manual-prints/${arq}"><div class="cap">${cap}</div></div>`;
 add(telaEsc('escuro-desktop-atleta-atividades.png', 'Figura 7.10.1 — Minhas Atividades no modo escuro (computador).') + telaEsc('escuro-desktop-organizador-eventos.png', 'Figura 7.10.2 — Meus Eventos no modo escuro (organizador).'));
 
-// ================= 8. OPERAÇÃO =================
 h1('s8', '8. Operação');
 h2('s8-pre', '8.1 Pré-requisitos e instalação local');
 add('<h3>Back-end</h3><pre>git clone https://github.com/Thales971/Projeto-Esporte-e-comunidade-backs.git\ncd Projeto-Esporte-e-comunidade-backs\nnpm install\ncp .env.example .env        # preencher as variáveis (ver abaixo)\nnpx prisma migrate deploy   # cria as tabelas\nnpx prisma db seed          # dados de demonstração\nnpm run dev                 # http://localhost:3001  (Swagger em /api-docs)</pre><h3>Front-end</h3><pre>git clone https://github.com/nunezada08/front-esporte-comunidade.git\ncd front-esporte-comunidade\nnpm install\ncp .env.example .env        # VITE_API_URL=https://esporte-comunidade-api.onrender.com/api\nnpm run dev                 # http://localhost:5173</pre><p>Pré-requisitos: Node.js 20 ou superior, npm e um banco PostgreSQL (o projeto usa o Supabase). Para apontar o front para a API local, use <code>VITE_API_URL=http://localhost:3001/api</code>.</p>');
@@ -365,7 +356,6 @@ add(tab(['Risco', 'Sinal', 'O que fazer'], [
   ['Dados de demonstração alterados', 'Partidas lotadas ou canceladas', 'Criar uma partida nova na hora (Meus Eventos) e usar as contas de seed.'],
 ], 'grid small'));
 
-// ================= 9. ENCERRAMENTO =================
 h1('s9', '9. Encerramento');
 h2('s9-res', '9.1 Resultados');
 add(`<ul><li>Sistema web fullstack publicado: front-end, API REST e banco PostgreSQL integrados, com dados fictícios realistas (64 usuários, 68 eventos, 471 inscrições, 114 avaliações, 32 reservas, 486 notificações em 03/12/2026, já incluindo registros “TESTE” das execuções de teste).</li><li>Fluxos de negócio implementados e testados: <b>inscrição com lista de espera, promoção automática e check-in</b>; <b>reserva de quadra com bloqueio de conflitos</b>; avaliação condicionada à presença.</li><li>${total} requisições reais contra produção: ${passou} com o resultado esperado${falhou ? ` (${falhou} fora do esperado — ver 7.2)` : ''}; 160 de 160 testes automatizados aprovados (Jest) e 80 verificações de interface (Playwright) aprovadas em produção.</li><li>Documentação: ERS, DER, dicionário, diagramas, matriz de rastreabilidade, Swagger, Postman/Insomnia, manual do usuário.</li><li>Desempenho: p95 de ${carga.p95_ms} ms com 20 requisições simultâneas (meta: 2000 ms).</li></ul>`);

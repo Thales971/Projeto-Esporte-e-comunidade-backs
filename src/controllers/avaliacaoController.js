@@ -7,7 +7,6 @@ const mensagens = {
   vinculado: 'Não foi possível realizar a operação devido a registros vinculados',
 };
 
-// Criar avaliação (somente participante que fez check-in)
 export const criar = async (req, res) => {
   try {
     const dados = avaliacaoSchema.parse(req.body);
@@ -23,7 +22,6 @@ export const criar = async (req, res) => {
   }
 };
 
-// Listar avaliações de um evento (com média)
 export const listarPorEvento = async (req, res) => {
   const eventoId = obterId(req.params.id);
 
@@ -41,7 +39,6 @@ export const listarPorEvento = async (req, res) => {
   }
 };
 
-// Buscar avaliação por ID
 export const buscarPorId = async (req, res) => {
   const id = obterId(req.params.id);
 

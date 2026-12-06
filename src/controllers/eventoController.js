@@ -8,7 +8,6 @@ const mensagens = {
   vinculado: 'Não é possível realizar esta operação devido a registros vinculados',
 };
 
-// Listar eventos (com filtros e paginação)
 export const listar = async (req, res) => {
   try {
     const filtros = filtrosEventoSchema.parse(req.query);
@@ -20,7 +19,6 @@ export const listar = async (req, res) => {
   }
 };
 
-// Buscar evento por ID
 export const buscarPorId = async (req, res) => {
   const id = obterId(req.params.id);
 
@@ -116,7 +114,6 @@ export const deletar = async (req, res) => {
   }
 };
 
-// Cancelar evento (cancela inscrições, esvazia a fila e notifica os atletas)
 export const cancelar = async (req, res) => {
   const id = obterId(req.params.id);
 
@@ -137,7 +134,6 @@ export const cancelar = async (req, res) => {
   }
 };
 
-// Finalizar evento que já começou
 export const finalizar = async (req, res) => {
   const id = obterId(req.params.id);
 
@@ -157,7 +153,6 @@ export const finalizar = async (req, res) => {
   }
 };
 
-// Contadores da tela "Explorar" (atividades hoje e vagas abertas)
 export const resumo = async (req, res) => {
   try {
     const data = await EventoModel.resumo();
@@ -168,7 +163,6 @@ export const resumo = async (req, res) => {
   }
 };
 
-// Listar eventos do organizador autenticado
 export const meusEventos = async (req, res) => {
   try {
     const paginacao = paginacaoSchema.parse(req.query);

@@ -3,7 +3,6 @@ import { obterId, tratarErro } from '../lib/helpers/erros.js';
 
 const mensagens = { naoEncontrado: 'Notificação não encontrada' };
 
-// Notificações do usuário logado (?naoLidas=true para só as novas)
 export const listar = async (req, res) => {
   try {
     const filtros = filtrosNotificacaoSchema.parse(req.query);

@@ -151,7 +151,6 @@ export const ATLETAS_NOVOS = [
 // Eventos novos: título, modalidade, local, organizador, dias a partir de hoje, hora, duração (min),
 // vagas, preço, nível, gênero, situação ('finalizado' | 'cancelado' | 'ativo'), ocupação (0..1) ou fila (lotado)
 export const EVENTOS = [
-  // ----- passados e finalizados -----
   ['Pelada de Domingo - Society', 'Futebol', 'Arena Parque Sul - Quadra 1', 'marcos', -28, '09:00', 90, 14, 20, 'INTERMEDIARIO', 'MASCULINO', 'finalizado', 0.9],
   ['Treino de Vôlei Feminino', 'Vôlei', 'Clube Pinheiros - Ginásio B', 'patricia', -25, '19:00', 90, 12, 25, 'INTERMEDIARIO', 'FEMININO', 'finalizado', 0.9],
   ['Corrida 5K Lagoa do Taquaral', 'Corrida', 'Lagoa do Taquaral - Circuito de Ciclismo', 'renata', -21, '07:00', 75, 60, 0, 'LIVRE', 'MISTO', 'finalizado', 0.55],
@@ -167,11 +166,9 @@ export const EVENTOS = [
   ['Vôlei de Praia 4x4', 'Vôlei de Praia', 'Arena Taquaral - Quadras de Areia', 'patricia', -4, '09:00', 120, 8, 25, 'INTERMEDIARIO', 'MISTO', 'finalizado', 1],
   ['Society Sábado à Tarde', 'Futebol', 'Quadra Society Ortizes', 'lucas', -3, '15:00', 90, 14, 25, 'LIVRE', 'MASCULINO', 'finalizado', 0.85],
   ['Skate - Sessão para Iniciantes', 'Skate', 'Skate Park Valinhos', 'marcos', -2, '16:00', 120, 15, 0, 'INICIANTE', 'MISTO', 'finalizado', 0.6],
-  // ----- cancelados -----
   ['Tênis em Dupla - Saibro', 'Tênis', 'Tênis Club Valinhos - Quadra 2', 'patricia', -11, '08:00', 90, 4, 40, 'INTERMEDIARIO', 'MISTO', 'cancelado', 0.5, 'Quadra interditada por causa da chuva'],
   ['Corrida Noturna 10K', 'Corrida', 'Parque Municipal - Pista de Corrida', 'renata', -6, '20:00', 90, 40, 0, 'AVANCADO', 'MISTO', 'cancelado', 0.2, 'Previsão de tempestade para o horário'],
   ['Basquete Feminino 5x5', 'Basquete', 'Ginásio Municipal de Vinhedo', 'marcos', 6, '19:00', 90, 12, 10, 'INTERMEDIARIO', 'FEMININO', 'cancelado', 0.35, 'Ginásio reservado para evento da prefeitura'],
-  // ----- futuros -----
   ['Futevôlei Fim de Tarde', 'Futevôlei', 'Arena Taquaral - Quadras de Areia', 'patricia', 1, '17:30', 90, 8, 30, 'INTERMEDIARIO', 'MISTO', 'ativo', { lotado: 2 }],
   ['Natação - Treino de Resistência', 'Natação', 'Clube de Campo Barão Geraldo - Piscina', 'renata', 2, '06:30', 60, 12, 35, 'INTERMEDIARIO', 'MISTO', 'ativo', 0.5],
   ['Racha de Basquete - Quarta', 'Basquete', 'Praça de Esportes do Cambuí', 'marcos', 2, '19:00', 90, 12, 0, 'LIVRE', 'MISTO', 'ativo', 0.6],

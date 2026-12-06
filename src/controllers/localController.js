@@ -7,7 +7,6 @@ const mensagens = {
   vinculado: 'Não é possível excluir este local porque existem eventos ou reservas vinculados',
 };
 
-// Listar locais
 export const listar = async (req, res) => {
   try {
     const filtros = filtrosLocalSchema.parse(req.query);
@@ -19,7 +18,6 @@ export const listar = async (req, res) => {
   }
 };
 
-// Buscar local por ID
 export const buscarPorId = async (req, res) => {
   const id = obterId(req.params.id);
 
@@ -40,7 +38,6 @@ export const buscarPorId = async (req, res) => {
   }
 };
 
-// Horários ocupados do local em um dia (?data=AAAA-MM-DD)
 export const agenda = async (req, res) => {
   const id = obterId(req.params.id);
 
@@ -58,7 +55,6 @@ export const agenda = async (req, res) => {
   }
 };
 
-// Criar local
 export const criar = async (req, res) => {
   try {
     const dados = localSchema.parse(req.body);
@@ -73,7 +69,6 @@ export const criar = async (req, res) => {
   }
 };
 
-// Atualizar local
 export const atualizar = async (req, res) => {
   const id = obterId(req.params.id);
 
@@ -94,7 +89,6 @@ export const atualizar = async (req, res) => {
   }
 };
 
-// Excluir local
 export const deletar = async (req, res) => {
   const id = obterId(req.params.id);
 
