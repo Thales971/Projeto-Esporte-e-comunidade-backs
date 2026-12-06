@@ -23,7 +23,6 @@ function dia(diasAPartirDeHoje, hora) {
 async function main() {
   const senhaHash = await bcrypt.hash('senha123', Number(process.env.BCRYPT_SALT_ROUNDS) || 10);
 
-  // ---------- Modalidades ----------
   const modalidades = {};
   for (const [nome, cor, icone] of [
     ['Futebol', '#10B981', 'futebol'],
@@ -38,7 +37,6 @@ async function main() {
     modalidades[nome] = await garantir('categoria', { nome }, { nome, cor, icone });
   }
 
-  // ---------- Locais (quadras) ----------
   const locais = {};
   for (const local of [
     {
@@ -75,7 +73,6 @@ async function main() {
     locais[local.nome] = await garantir('local', { nome: local.nome }, local);
   }
 
-  // ---------- Usuários ----------
   const usuario = (email, dados) => prisma.usuario.upsert({
     where: { email },
     update: {},
@@ -121,7 +118,6 @@ async function main() {
     atletas[apelido] = await usuario(`${apelido}@esporte.com`, { nome, posicao, vinculo, papel: 'PARTICIPANTE' });
   }
 
-  // ---------- Eventos com inscrições (só cria se o evento ainda não existir) ----------
   async function eventoDemo({ inscritos = [], presentes = [], fila = [], ...dados }) {
     const existente = await prisma.evento.findFirst({ where: { titulo: dados.titulo } });
     if (existente) return existente;
@@ -167,7 +163,6 @@ async function main() {
     inscritos: [a.camila, a.bruno],
   });
 
-  // Beach Tennis com vagas livres
   await eventoDemo({
     titulo: 'Beach Tennis Misto',
     descricao: 'Duplas mistas, rodízio a cada 15 minutos.',
@@ -211,7 +206,6 @@ async function main() {
     }
   }
 
-  // ---------- Mais eventos futuros ----------
   await eventoDemo({
     titulo: 'Tênis de Mesa Noturno',
     descricao: 'Simples e duplas, rodízio a cada 10 minutos.',

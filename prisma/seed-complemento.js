@@ -47,7 +47,6 @@ const sobrepoe = (a, b) => a.ini < b.fim && b.ini < a.fim;
 export async function complementar({ senhaHash, lucas, atletas: atletasOriginais }) {
   const agora = new Date();
 
-  // ---------- Modalidades (com descrição e imagem) ----------
   const categorias = {};
   for (const [nome, cor, icone, descricao, chaveFoto] of MODALIDADES) {
     let cat = await prisma.categoria.findUnique({ where: { nome } });
@@ -61,7 +60,6 @@ export async function complementar({ senhaHash, lucas, atletas: atletasOriginais
     categorias[nome] = cat;
   }
 
-  // ---------- Locais (novos + foto nos existentes) ----------
   const locais = {};
   for (const { foto: chaveFoto, ...dados } of LOCAIS) {
     let local = await prisma.local.findFirst({ where: { nome: dados.nome } });
@@ -71,7 +69,6 @@ export async function complementar({ senhaHash, lucas, atletas: atletasOriginais
     locais[local.nome] = local;
   }
 
-  // ---------- Usuários (os existentes são preservados; só completa perfil vazio) ----------
   const organizadores = { lucas };
   if (!lucas.fotoUrl) await prisma.usuario.update({ where: { id: lucas.id }, data: { fotoUrl: avatar('lucas') } });
   for (const [apelido, nome, bairro, telefone, bio] of ORGANIZADORES) {
@@ -114,7 +111,6 @@ export async function complementar({ senhaHash, lucas, atletas: atletasOriginais
     console.log('Corrigido: "Tênis de Mesa Noturno" movido para um salão com capacidade compatível');
   }
 
-  // ---------- Agenda atual (locais e atletas ocupados) ----------
   const ocupacaoLocal = new Map();
   const ocupacaoAtleta = new Map();
   const marcar = (mapa, id, intervalo) => { if (!mapa.has(id)) mapa.set(id, []); mapa.get(id).push(intervalo); };
@@ -133,7 +129,6 @@ export async function complementar({ senhaHash, lucas, atletas: atletasOriginais
     marcar(ocupacaoLocal, r.localId, { ini: r.dataHoraInicio.getTime(), fim: r.dataHoraFim.getTime() });
   }
 
-  // ---------- Eventos novos ----------
   let criados = 0;
   for (const [indice, def] of EVENTOS.entries()) {
     const [titulo, modalidade, nomeLocal, apelidoOrg, dias, hora, duracaoMin, vagasTotal, preco, nivel, genero, situacao, ocupacao, motivo] = def;
@@ -240,13 +235,11 @@ export async function complementar({ senhaHash, lucas, atletas: atletasOriginais
     criados++;
   }
 
-  // ---------- Imagem nos eventos antigos que ainda não têm ----------
   const semImagem = await prisma.evento.findMany({ where: { imagemUrl: null }, include: { categoria: true }, orderBy: { id: 'asc' } });
   for (const [k, e] of semImagem.entries()) {
     await prisma.evento.update({ where: { id: e.id }, data: { imagemUrl: imagemDoEvento(e.categoria.nome, k) } });
   }
 
-  // ---------- Notificação de fila para quem já estava na lista de espera ----------
   const filaAntiga = await prisma.listaEspera.findMany({ include: { evento: true } });
   for (const f of filaAntiga) {
     const existe = await prisma.notificacao.findFirst({ where: { usuarioId: f.usuarioId, eventoId: f.eventoId, tipo: 'LISTA_ESPERA' } });
@@ -255,7 +248,6 @@ export async function complementar({ senhaHash, lucas, atletas: atletasOriginais
     }
   }
 
-  // ---------- Reservas de quadra ----------
   if (await prisma.reserva.count() < 10) {
     const rnd = aleatorio('reservas');
     const pagos = Object.values(locais).filter((l) => Number(l.precoHora) > 0);

@@ -23,7 +23,6 @@ const calcularFimEvento = (evento) =>
   new Date(evento.dataHora.getTime() + evento.duracaoMin * MINUTO);
 
 export default class ReservaModel {
-  // Criar uma reserva de quadra
   static async criar(dados, usuarioId) {
     const inicio = new Date(dados.dataHoraInicio);
     const fim = new Date(dados.dataHoraFim);
@@ -113,7 +112,6 @@ export default class ReservaModel {
     });
   }
 
-  // Listar reservas do usuário
   static async buscarPorUsuario(usuarioId, { status, periodo } = {}) {
     const where = { usuarioId };
     if (status) where.status = status;
@@ -127,7 +125,6 @@ export default class ReservaModel {
     });
   }
 
-  // Cancelar uma reserva
   static async cancelar(id, usuarioId) {
     const reserva = await prisma.reserva.findUnique({
       where: { id },

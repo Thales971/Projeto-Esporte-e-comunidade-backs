@@ -7,7 +7,6 @@ export const criarErro = (status, message) => {
   return error;
 };
 
-// Valida IDs recebidos pela rota
 export const obterId = (valor) => {
   const id = Number(valor);
 

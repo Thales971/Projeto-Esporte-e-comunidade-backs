@@ -7,7 +7,6 @@ const mensagens = {
   vinculado: 'Não foi possível realizar a operação devido a registros vinculados',
 };
 
-// Criar inscrição (ou entrar na lista de espera se o evento estiver lotado)
 export const criar = async (req, res) => {
   try {
     const { eventoId } = inscricaoSchema.parse(req.body);
@@ -29,7 +28,6 @@ export const criar = async (req, res) => {
   }
 };
 
-// Listar inscrições do usuário autenticado (filtro opcional por status)
 export const listarMinhas = async (req, res) => {
   try {
     const filtros = filtrosMinhasSchema.parse(req.query);
@@ -41,7 +39,6 @@ export const listarMinhas = async (req, res) => {
   }
 };
 
-// Filas de espera em que o usuário autenticado está
 export const listarMinhasFilas = async (req, res) => {
   try {
     const filas = await InscricaoModel.buscarMinhasFilas(req.usuario.id);
@@ -52,7 +49,6 @@ export const listarMinhasFilas = async (req, res) => {
   }
 };
 
-// Sair da lista de espera de um evento
 export const sairDaFila = async (req, res) => {
   const eventoId = obterId(req.params.eventoId);
 
@@ -69,7 +65,6 @@ export const sairDaFila = async (req, res) => {
   }
 };
 
-// Listar inscrições de um evento com resumo (somente o organizador dono do evento)
 export const listarPorEvento = async (req, res) => {
   const id = obterId(req.params.id);
 
@@ -86,7 +81,6 @@ export const listarPorEvento = async (req, res) => {
   }
 };
 
-// Lista de espera de um evento (somente o organizador dono do evento)
 export const listarEsperaDoEvento = async (req, res) => {
   const id = obterId(req.params.id);
 
@@ -103,7 +97,6 @@ export const listarEsperaDoEvento = async (req, res) => {
   }
 };
 
-// Cancelar inscrição e promover a próxima pessoa da fila
 export const cancelar = async (req, res) => {
   const id = obterId(req.params.id);
 
@@ -124,7 +117,6 @@ export const cancelar = async (req, res) => {
   }
 };
 
-// Realizar check-in (somente o organizador dono do evento)
 export const checkin = async (req, res) => {
   const id = obterId(req.params.id);
 

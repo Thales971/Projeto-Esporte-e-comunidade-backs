@@ -7,7 +7,6 @@ const mensagens = {
   vinculado: 'Não é possível excluir esta categoria porque existem eventos vinculados',
 };
 
-// Listar categorias
 export const listar = async (req, res) => {
   try {
     const filtros = filtrosCategoriaSchema.parse(req.query);
@@ -19,7 +18,6 @@ export const listar = async (req, res) => {
   }
 };
 
-// Buscar categoria por ID
 export const buscarPorId = async (req, res) => {
   const id = obterId(req.params.id);
 
@@ -40,7 +38,6 @@ export const buscarPorId = async (req, res) => {
   }
 };
 
-// Criar categoria
 export const criar = async (req, res) => {
   try {
     const dados = categoriaSchema.parse(req.body);
@@ -55,7 +52,6 @@ export const criar = async (req, res) => {
   }
 };
 
-// Atualizar categoria
 export const atualizar = async (req, res) => {
   const id = obterId(req.params.id);
 
@@ -76,7 +72,6 @@ export const atualizar = async (req, res) => {
   }
 };
 
-// Excluir categoria
 export const deletar = async (req, res) => {
   const id = obterId(req.params.id);
 

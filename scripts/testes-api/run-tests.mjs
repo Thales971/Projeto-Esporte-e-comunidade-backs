@@ -67,7 +67,6 @@ const G = {
 };
 
 async function main() {
-  // ---------- Utilitários ----------
   await req({ grupo: G.base, titulo: 'Raiz da API', metodo: 'GET', rota: '/', raiz: true, esperado: 200 });
   await req({ grupo: G.base, titulo: 'Health check', metodo: 'GET', rota: '/health', raiz: true, esperado: 200 });
   await req({ grupo: G.base, titulo: 'Documentação Swagger UI', metodo: 'GET', rota: '/api-docs/', raiz: true, esperado: 200 });
@@ -83,7 +82,6 @@ async function main() {
   await req({ grupo: G.base, titulo: 'Erro: caractere nulo no filtro de locais', metodo: 'GET', rota: '/locais', rotaDoc: '/locais?q=%00', query: { q: 'arena\u0000' }, esperado: 400 });
   await req({ grupo: G.base, titulo: 'Erro: caractere nulo no corpo JSON', metodo: 'POST', rota: '/auth/register', body: { nome: 'TESTE Nulo\u0000', email: `teste.nulo.${STAMP}@teste.com`, senha: 'Teste1234' }, esperado: 400 });
 
-  // ---------- Autenticação ----------
   const email1 = `teste.atleta1.${STAMP}@teste.com`, email2 = `teste.atleta2.${STAMP}@teste.com`, email3 = `teste.atleta3.${STAMP}@teste.com`;
   const senha = 'Teste1234';
   let r = await req({ grupo: G.auth, titulo: 'Cadastro de participante', metodo: 'POST', rota: '/auth/register', body: { nome: 'TESTE Atleta Um', email: email1, senha, telefone: `(19) 98${STAMP.slice(0, 3)}-${STAMP.slice(3)}0` }, esperado: 201 });
@@ -124,7 +122,6 @@ async function main() {
   r = await req({ grupo: G.auth, titulo: 'Login com a nova senha', metodo: 'POST', rota: '/auth/login', body: { email: email1, senha: 'NovaSenha123' }, corpoDoc: { email: email1, senha: '********' }, esperado: 200 });
   if (r?.token) tokens.p1 = r.token;
 
-  // ---------- Categorias ----------
   await req({ grupo: G.cat, titulo: 'Listar categorias', metodo: 'GET', rota: '/categorias', esperado: 200 });
   await req({ grupo: G.cat, titulo: 'Filtrar categorias ativas', metodo: 'GET', rota: '/categorias', query: { ativo: 'true', limit: 3 }, esperado: 200 });
   await req({ grupo: G.cat, titulo: 'Buscar categoria por ID', metodo: 'GET', rota: '/categorias/1', esperado: 200 });
@@ -137,7 +134,6 @@ async function main() {
   await req({ grupo: G.cat, titulo: 'Erro: criar sem token', metodo: 'POST', rota: '/categorias', body: { nome: `TESTE Sem token ${STAMP}` }, esperado: 401 });
   await req({ grupo: G.cat, titulo: 'Atualizar categoria', metodo: 'PUT', rota: `/categorias/${ctx.cat}`, auth: 'org', body: { nome: `TESTE Modalidade ${STAMP}`, descricao: 'Descrição atualizada', cor: '#22C55E', icone: 'teste', ativo: true }, esperado: 200 });
 
-  // ---------- Locais ----------
   await req({ grupo: G.loc, titulo: 'Listar locais', metodo: 'GET', rota: '/locais', esperado: 200 });
   await req({ grupo: G.loc, titulo: 'Filtrar locais (bairro + busca)', metodo: 'GET', rota: '/locais', query: { bairro: 'Parque', q: 'arena' }, esperado: 200 });
   await req({ grupo: G.loc, titulo: 'Filtrar locais por tipo e cidade', metodo: 'GET', rota: '/locais', query: { tipo: 'Quadra', ativo: 'true', limit: 2 }, esperado: 200 });
@@ -153,7 +149,6 @@ async function main() {
   await req({ grupo: G.loc, titulo: 'Erro: local com dados inválidos', metodo: 'POST', rota: '/locais', auth: 'org', body: { nome: 'X', cidade: '', cep: '1' }, esperado: 400 });
   await req({ grupo: G.loc, titulo: 'Atualizar local', metodo: 'PUT', rota: `/locais/${ctx.loc}`, auth: 'org', body: { nome: `TESTE Quadra ${STAMP}`, endereco: 'Rua dos Testes, 200', bairro: 'Centro', cidade: 'Valinhos', cep: '13270-000', capacidade: 20, tipo: 'Quadra', comodidades: ['Vestiário'], precoHora: 150 }, esperado: 200 });
 
-  // ---------- Eventos ----------
   await req({ grupo: G.evt, titulo: 'Listar eventos (padrão)', metodo: 'GET', rota: '/eventos', esperado: 200 });
   await req({ grupo: G.evt, titulo: 'Filtro: texto + futuros + com vagas + paginação', metodo: 'GET', rota: '/eventos', query: { q: 'futebol', periodo: 'futuros', vagas: 'com_vagas', ordenar: 'data', page: 1, limit: 5 }, esperado: 200 });
   await req({ grupo: G.evt, titulo: 'Filtro: categoria + bairro', metodo: 'GET', rota: '/eventos', query: { categoria: 1, bairro: 'Parque' }, esperado: 200 });
@@ -192,7 +187,6 @@ async function main() {
   await req({ grupo: G.evt, titulo: 'Erro: participante em "meus eventos"', metodo: 'GET', rota: '/eventos/minhas', auth: 'p1', esperado: 403 });
   await req({ grupo: G.evt, titulo: 'Erro: finalizar evento que ainda não começou', metodo: 'PATCH', rota: `/eventos/${ctx.evt2}/finalizar`, auth: 'org', esperado: 400 });
 
-  // ---------- Inscrições ----------
   r = await req({ grupo: G.ins, titulo: 'Inscrever participante (com vaga)', metodo: 'POST', rota: '/inscricoes', auth: 'p1', body: { eventoId: ctx.evt }, esperado: 201 });
   ctx.insc1 = r?.data?.id;
   await req({ grupo: G.ins, titulo: 'Erro: inscrição duplicada', metodo: 'POST', rota: '/inscricoes', auth: 'p1', body: { eventoId: ctx.evt }, esperado: 409 });
@@ -227,7 +221,6 @@ async function main() {
     await req({ grupo: G.ins, titulo: 'Erro: check-in repetido', metodo: 'PATCH', rota: `/inscricoes/${alvoId}/checkin`, rotaDoc: '/inscricoes/:id/checkin', auth: 'org', esperado: [400, 409] });
   }
 
-  // ---------- Notificações ----------
   r = await req({ grupo: G.not, titulo: 'Listar notificações', metodo: 'GET', rota: '/notificacoes', auth: 'p2', esperado: 200 });
   const notif = r?.data?.[0]?.id;
   await req({ grupo: G.not, titulo: 'Filtrar não lidas', metodo: 'GET', rota: '/notificacoes', auth: 'p2', query: { naoLidas: 'true' }, esperado: 200 });
@@ -235,7 +228,6 @@ async function main() {
   await req({ grupo: G.not, titulo: 'Erro: marcar notificação de outra pessoa', metodo: 'PATCH', rota: `/notificacoes/${notif || 1}/lida`, auth: 'p3', esperado: [403, 404] });
   await req({ grupo: G.not, titulo: 'Marcar todas como lidas', metodo: 'PATCH', rota: '/notificacoes/lidas', auth: 'p2', esperado: 200 });
 
-  // ---------- Avaliações ----------
   await req({ grupo: G.ava, titulo: 'Avaliações de um evento', metodo: 'GET', rota: '/avaliacoes/evento/4', esperado: 200 });
   await req({ grupo: G.ava, titulo: 'Avaliações filtradas (melhores, nota 5)', metodo: 'GET', rota: '/avaliacoes/evento/4', query: { ordenar: 'melhores', nota: 5 }, esperado: 200 });
   await req({ grupo: G.ava, titulo: 'Buscar avaliação por ID', metodo: 'GET', rota: '/avaliacoes/1', esperado: 200 });
@@ -249,7 +241,6 @@ async function main() {
   await req({ grupo: G.ava, titulo: 'Erro: editar avaliação de outra pessoa', metodo: 'PUT', rota: `/avaliacoes/${ctx.ava}`, auth: 'p1', body: { nota: 1 }, esperado: 403 });
   await req({ grupo: G.ava, titulo: 'Excluir avaliação (autor)', metodo: 'DELETE', rota: `/avaliacoes/${ctx.ava}`, auth: 'rafael', esperado: [200, 204] });
 
-  // ---------- Reservas ----------
   const ini = dias(20, 13), fim = dias(20, 15);
   r = await req({ grupo: G.res, titulo: 'Criar reserva de quadra', metodo: 'POST', rota: '/reservas', auth: 'p3', body: { localId: ctx.loc, dataHoraInicio: ini, dataHoraFim: fim }, esperado: 201 });
   ctx.res = r?.data?.id;
@@ -266,7 +257,6 @@ async function main() {
   await req({ grupo: G.res, titulo: 'Filtro novo: minhas reservas futuras (periodo=proximas)', metodo: 'GET', rota: '/reservas/minhas', auth: 'p3', query: {"periodo":"proximas"}, esperado: 200 });
   await req({ grupo: G.res, titulo: 'Erro: status de reserva inválido', metodo: 'GET', rota: '/reservas/minhas', auth: 'p3', query: {"status":"XYZ"}, esperado: 400 });
 
-  // ---------- Usuários ----------
   await req({ grupo: G.usr, titulo: 'Listar usuários (organizador)', metodo: 'GET', rota: '/usuarios', auth: 'org', esperado: 200 });
   await req({ grupo: G.usr, titulo: 'Filtrar usuários (papel + vínculo)', metodo: 'GET', rota: '/usuarios', auth: 'org', query: { papel: 'PARTICIPANTE', vinculo: 'MENSALISTA' }, esperado: 200 });
   await req({ grupo: G.usr, titulo: 'Filtrar usuários (busca por nome)', metodo: 'GET', rota: '/usuarios', auth: 'org', query: { q: 'TESTE' }, esperado: 200 });
@@ -286,12 +276,10 @@ async function main() {
   await req({ grupo: G.usr, titulo: 'Erro: excluir conta de outra pessoa', metodo: 'DELETE', rota: `/usuarios/${ctx.u4}`, auth: 'p1', esperado: 403 });
   await req({ grupo: G.usr, titulo: 'Excluir a própria conta', metodo: 'DELETE', rota: `/usuarios/${ctx.u4}`, auth: 'p4', esperado: [200, 204] });
 
-  // ---------- Dashboard ----------
   await req({ grupo: G.dash, titulo: 'Estatísticas (organizador)', metodo: 'GET', rota: '/dashboard/estatisticas', auth: 'org', esperado: 200 });
   await req({ grupo: G.dash, titulo: 'Eventos populares (organizador)', metodo: 'GET', rota: '/dashboard/eventos-populares', auth: 'org', esperado: 200 });
   await req({ grupo: G.dash, titulo: 'Erro: participante no dashboard', metodo: 'GET', rota: '/dashboard/estatisticas', auth: 'p1', esperado: 403 });
 
-  // ---------- Upload (só se a rota existir) ----------
   if (process.env.TESTAR_UPLOAD) {
     const png = fs.readFileSync(new URL('./imagem-teste.png', import.meta.url));
     const fd = (campo = 'imagem', tipo = 'image/png', nome = 'teste.png', buf = png) => () => { const f = new FormData(); f.append(campo, new Blob([buf], { type: tipo }), nome); return f; };
@@ -314,7 +302,6 @@ async function main() {
     }
   }
 
-  // ---------- Exclusões (fim do fluxo) ----------
   await req({ grupo: G.evt, titulo: 'Erro: excluir evento com inscritos', metodo: 'DELETE', rota: `/eventos/${ctx.evt}`, auth: 'org', esperado: 409 });
   await req({ grupo: G.evt, titulo: 'Excluir evento sem inscritos', metodo: 'DELETE', rota: `/eventos/${ctx.evt2}`, auth: 'org', esperado: [200, 204] });
   await req({ grupo: G.evt, titulo: 'Cancelar evento (notifica inscritos)', metodo: 'PATCH', rota: `/eventos/${ctx.evt}/cancelar`, auth: 'org', body: { motivo: 'TESTE cancelamento automático' }, esperado: 200 });

@@ -2,7 +2,7 @@ import multer from 'multer';
 
 // Upload só de imagens, em memória (o arquivo vai direto para o Supabase Storage)
 export const TIPOS_IMAGEM = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-export const TAMANHO_MAXIMO = 5 * 1024 * 1024; // 5 MB
+export const TAMANHO_MAXIMO = 5 * 1024 * 1024;
 
 const upload = multer({
   storage: multer.memoryStorage(),

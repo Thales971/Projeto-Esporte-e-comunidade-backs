@@ -42,7 +42,6 @@ enum Nivel {
   AVANCADO
 }
 
-// "Goleiro • Mensalista" no Figma
 enum Vinculo {
   MENSALISTA
   AVULSO
