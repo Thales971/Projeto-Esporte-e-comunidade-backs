@@ -326,4 +326,6 @@ Depois de configurar a chave secreta no Render, remova a policy: `drop policy "a
 
 ## 👥 Equipe
 
+Projeto da **equipe Pugiles** (turma 2TDS2, professor Eduardo Cesar Correia): Thales, Vitor Boehm, Vitor Nunes, Lucas Tavares, Henrico e Kaike.
+
 Desenvolvido para o Desafio Tech 2026 - SENAI Valinhos - Técnico em Desenvolvimento de Sistemas.

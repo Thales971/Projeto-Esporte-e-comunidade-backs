@@ -19,17 +19,19 @@ Contas de demonstração (senha **123456**):
 
 ## 2. Roteiro (≈ 5 min)
 
+**Quem fala:** o grupo combina antes do ensaio quem assume cada parte (Integrante 1 a 6 é só uma sugestão de divisão). Todos devem saber explicar qualquer parte do sistema.
+
 | Tempo | Quem fala | O que mostrar | Fala-chave |
 |---|---|---|---|
-| 0:00–0:30 | Thales | Slide do problema e **página inicial** (vídeo tocando sozinho e próximas partidas, sem login); tocar no botão **lua/sol** para mostrar o modo escuro | Falta de um lugar único para achar partidas, vagas e quadras na comunidade. |
-| 0:30–1:00 | Thales | **Entrar** (`/entrar`) como atleta por telefone (11999990001 / 123456) | Login por e-mail **ou** telefone; sessão por token JWT. |
-| 1:00–2:00 | Thales | **Explorar**: filtrar por modalidade, bairro e vagas; **Inscrever-se** numa partida; mostrar uma partida lotada com **Entrar na Lista de Espera** | RN02 (fila), RN15 (sem horários conflitantes). |
-| 2:00–2:30 | Thales | **Espaços** → **reservar** um horário livre; depois **Minhas Atividades** → **Minhas reservas de quadra** → **Cancelar reserva** | RN19: reservas não se sobrepõem. |
-| 2:30–2:45 | Thales | Sair e entrar como organizador (organizador@teste.com) | Perfis com permissões diferentes. |
-| 2:45–3:30 | Thales | **Meus Eventos** (`/organizador/eventos`): tentar criar um evento com mais vagas que a capacidade do local (o servidor recusa) e depois um válido; **cancelar** esse evento informando o motivo e mostrar o filtro **Cancelados** | Vagas limitadas à capacidade do local (RN18); cancelamento notifica os inscritos. |
-| 3:30–4:15 | Thales | **Participantes**: escolher a **partida da feira** (preparada antes), mostrar lista, lista de espera e fazer o **check-in** do atleta; depois o **sino de notificações** | Check-in só de 1 h antes até o fim da partida; notificações dentro do sistema. |
-| 4:15–4:30 | Thales | **Esportes** (Nova modalidade) e **Espaços** (Novo local), só o organizador | Cadastro de modalidades e locais direto pela tela. |
-| 4:30–5:00 | Thales | Dossiê/testes: relatório de testes da API e números | 162 testes automatizados, bateria de 181 requisições, documentação Swagger. |
+| 0:00–0:30 | Integrante 1 | Slide do problema e **página inicial** (vídeo tocando sozinho e próximas partidas, sem login); tocar no botão **lua/sol** para mostrar o modo escuro | Falta de um lugar único para achar partidas, vagas e quadras na comunidade. |
+| 0:30–1:00 | Integrante 1 | **Entrar** (`/entrar`) como atleta por telefone (11999990001 / 123456) | Login por e-mail **ou** telefone; sessão por token JWT. |
+| 1:00–2:00 | Integrante 2 | **Explorar**: filtrar por modalidade, bairro e vagas; **Inscrever-se** numa partida; mostrar uma partida lotada com **Entrar na Lista de Espera** | RN02 (fila), RN15 (sem horários conflitantes). |
+| 2:00–2:30 | Integrante 2 | **Espaços** → **reservar** um horário livre; depois **Minhas Atividades** → **Minhas reservas de quadra** → **Cancelar reserva** | RN19: reservas não se sobrepõem. |
+| 2:30–2:45 | Integrante 3 | Sair e entrar como organizador (organizador@teste.com) | Perfis com permissões diferentes. |
+| 2:45–3:30 | Integrante 3 | **Meus Eventos** (`/organizador/eventos`): tentar criar um evento com mais vagas que a capacidade do local (o servidor recusa) e depois um válido; **cancelar** esse evento informando o motivo e mostrar o filtro **Cancelados** | Vagas limitadas à capacidade do local (RN18); cancelamento notifica os inscritos. |
+| 3:30–4:15 | Integrante 4 | **Participantes**: escolher a **partida da feira** (preparada antes), mostrar lista, lista de espera e fazer o **check-in** do atleta; depois o **sino de notificações** | Check-in só de 1 h antes até o fim da partida; notificações dentro do sistema. |
+| 4:15–4:30 | Integrante 5 | **Esportes** (Nova modalidade) e **Espaços** (Novo local), só o organizador | Cadastro de modalidades e locais direto pela tela. |
+| 4:30–5:00 | Integrante 6 | Dossiê/testes: relatório de testes da API e números | 162 testes automatizados, bateria de 181 requisições, documentação Swagger. |
 
 Observações:
 - Use os eventos de demonstração 65–70 para mostrar telas cheias e crie na hora o evento que for cancelar, para não gastar os de demonstração.
