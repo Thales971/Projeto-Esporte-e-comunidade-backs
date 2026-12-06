@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Adendo — versão 1.5</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+@page { size: A4; margin: 16mm 14mm 18mm; @bottom-center { content: "Adendo 1.5 · " counter(page); font: 8pt 'DejaVu Sans'; color: #64748B; } }
+@page :first { margin: 16mm 14mm 18mm; @bottom-center { content: "Adendo 1.5 · " counter(page); font: 8pt 'DejaVu Sans'; color: #64748B; } }
+h1 { page-break-before: auto; } body { font-family: 'Noto Sans','DejaVu Sans',sans-serif; font-size: 9pt; } table.grid.small td { font-size: 8pt; } table.grid th { font-size: 8pt; } code { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.4pt; }
+</style></head><body>
+<h1>Adendo — versão 1.5 (06/12/2026)</h1>
+<p>Este adendo atualiza o dossiê 1.4 (04/12/2026) com o que mudou até a véspera da feira. As seções anteriores foram mantidas como estavam; <b>quando houver diferença, vale este adendo</b>. Os mesmos pontos já estão no manual do usuário e no roteiro de apresentação atualizados.</p>
+
+<h2>A.1 Mudanças no produto desde a versão 1.4</h2>
+<table class="grid small"><thead><tr><th>PR</th><th>O que mudou</th><th>Requisito</th><th>Mesclado em</th></tr></thead><tbody>
+<tr><td>back #35</td><td>Excluir local passou a ser permitido quando ele só tem reservas canceladas (antes dava 409). Mensagem: “eventos ou reservas vinculados”.</td><td>RF09</td><td>04/12</td></tr>
+<tr><td>back #36</td><td>Dossiê 1.4, manual com modo escuro e testes atuais.</td><td>—</td><td>04/12</td></tr>
+<tr><td>back #37</td><td>Os arquivos de resultado de testes passaram a mascarar tokens e senhas.</td><td>RNF01</td><td>06/12</td></tr>
+<tr><td>front #44</td><td><b>Nova aba Explorar</b> (<code>/atleta/explorar</code>): partidas em cartões com busca e filtros de bairro, vagas, data e modalidade, inscrição, fila, cancelar e sair da fila. A aba <b>Espaços</b> do atleta voltou a reservar quadras. Data do cartão legível no modo escuro. Menu do cabeçalho em duas linhas até 1279 px (com seis abas, ele cortava em 1024 px).</td><td>RF03, RF10, RF11, RF13, RF19</td><td>06/12</td></tr>
+<tr><td>front #41</td><td><b>Cancelar reserva pela tela</b>: quadro “Minhas reservas de quadra” em Minhas Atividades (atleta) e em Meus Eventos (organizador).</td><td>RF19</td><td>06/12</td></tr>
+<tr><td>front #40</td><td>Removidos botões sem ação (ex.: “Lembrar da partida”) em Minhas Atividades e Esportes.</td><td>RNF02</td><td>06/12</td></tr>
+<tr><td>front #39</td><td>Revisão de responsividade e áreas de toque no celular.</td><td>RNF02</td><td>06/12</td></tr>
+</tbody></table>
+<p class="mut">O PR #43 do front (refatoração de comentários e formatação) continua aberto e com conflito; não muda comportamento.</p>
+
+<h2>A.2 Correções ao texto da versão 1.4</h2>
+<table class="grid small"><thead><tr><th>Onde</th><th>Texto da 1.4</th><th>Situação em 06/12/2026</th></tr></thead><tbody>
+<tr><td>3.3 e 6.1 — RF19</td><td>“implementado (reservar e listar; cancelar só pela API)”</td><td><span class="b ok">implementado</span> reservar, listar e <b>cancelar pela tela</b> (front #41); validado em 06/12 (T05 e T06 abaixo).</td></tr>
+<tr><td>3.3 e 6.1 — RF03</td><td>“parcial (busca e modalidade; sem filtro por data/local na tela)”</td><td><span class="b ok">implementado</span> a aba Explorar filtra por texto, bairro/local, vagas, data e modalidade, com “ver mais” (paginação); validado em 06/12 (T07).</td></tr>
+<tr><td>9.3 Limitações</td><td>“O painel de indicadores do organizador e o cancelamento de reserva só existem na API”</td><td>Só o <b>painel de indicadores</b> continua sem tela. O cancelamento de reserva tem tela.</td></tr>
+<tr><td>9.4 Melhorias futuras</td><td>“Tela do painel de indicadores e cancelamento de reservas pela interface”</td><td>Fica apenas a tela do painel de indicadores.</td></tr>
+<tr><td>4.3 e 8 (telas)</td><td>Menu do atleta sem a aba Explorar; capturas da página inicial com botão de pausa do vídeo</td><td>Menu atual: Minhas Atividades, Explorar, Minha Partida, Espaços, Comunidade e Perfil. Capturas novas no manual 1.5 (o vídeo toca sozinho, sem botão).</td></tr>
+<tr><td>7.1 Dados</td><td>Registros “TESTE” das execuções de teste incluídos nos totais do banco publicado</td><td>Em 06/12 os registros de teste foram apagados da produção (A.4).</td></tr>
+</tbody></table>
+
+<h2 style="page-break-before:always">A.3 Revalidação de 06/12/2026</h2>
+<div class="cards"><div class="card ok"><span>162/162</span>testes automatizados (Jest, 15 arquivos)</div><div class="card ok"><span>181/181</span>requisições da bateria da API (banco local)</div><div class="card ok"><span>14/14</span>casos de tela abaixo</div></div>
+<p>Casos executados à mão nas telas do sistema rodando localmente (mesmo código da <code>main</code>), no formato do plano de testes do regulamento. Responsável: equipe.</p>
+<table class="grid small"><thead><tr><th>Caso</th><th>Ação</th><th>Resultado esperado</th><th>Resultado obtido</th><th>Status</th></tr></thead><tbody>
+<tr><td>T01</td><td>Criar evento com o formulário vazio</td><td>Erro claro, nada gravado</td><td>“O título precisa ter pelo menos 3 letras”; nenhum evento criado</td><td><span class="b ok">passou</span></td></tr>
+<tr><td>T02</td><td>Criar evento com 10 vagas numa quadra para 4</td><td>Servidor recusa (RN18)</td><td>POST /eventos → 400 e a tela mostra “Este local comporta no máximo 4 pessoas”</td><td><span class="b ok">passou</span></td></tr>
+<tr><td>T03</td><td>Criar evento válido, cancelar com motivo e excluir</td><td>Evento criado, vai para “Cancelados” e some ao excluir</td><td>“Evento criado!”, status Cancelado no filtro, excluído da lista</td><td><span class="b ok">passou</span></td></tr>
+<tr><td>T04</td><td>Check-in 7 h antes da partida</td><td>Servidor recusa e explica</td><td>PATCH /inscricoes/:id/checkin → 400 “O check-in abre 1 hora antes do início do evento”, mostrado na tela</td><td><span class="b ok">passou</span></td></tr>
+<tr><td>T05</td><td>Atleta reserva horário livre em Espaços</td><td>Reserva criada com valor calculado</td><td>Reserva exibida em “Minhas reservas de quadra” com horário e valor</td><td><span class="b ok">passou</span></td></tr>
+<tr><td>T06</td><td>Cancelar reserva pela tela</td><td>Confirmação e reserva cancelada</td><td>“Reserva cancelada.” e item sai da lista</td><td><span class="b ok">passou</span></td></tr>
+<tr><td>T07</td><td>Filtros da aba Explorar (bairro, lotadas, data)</td><td>Só partidas compatíveis</td><td>Bairro: 12 → 6, todas em Vila Santana; lotadas: 3, todas com “Entrar na Lista de Espera”; data 07/12: 2 partidas desse dia</td><td><span class="b ok">passou</span></td></tr>
+<tr><td>T08</td><td>Inscrever-se, entrar na fila, sair da fila e cancelar inscrição</td><td>Vaga e fila atualizadas</td><td>Cartão muda para “Inscrito” / “Nº na fila”; cancelar e sair pedem confirmação e funcionam</td><td><span class="b ok">passou</span></td></tr>
+<tr><td>T09</td><td>Login com senha errada</td><td>Erro claro, sem entrar</td><td>“Credenciais inválidas”, continua em /entrar</td><td><span class="b ok">passou</span></td></tr>
+<tr><td>T10</td><td>Criar conta com senha de 3 caracteres</td><td>Erro claro</td><td>“A senha deve ter pelo menos 8 caracteres”</td><td><span class="b ok">passou</span></td></tr>
+<tr><td>T11</td><td>Criar conta com e-mail já usado</td><td>Erro claro, sem duplicar</td><td>“E-mail já cadastrado”</td><td><span class="b ok">passou</span></td></tr>
+<tr><td>T12</td><td>Data dos cartões do Explorar no modo escuro</td><td>Texto legível</td><td>Fundo escuro com texto claro (antes era branco sobre branco)</td><td><span class="b ok">passou</span></td></tr>
+<tr><td>T13</td><td>Cabeçalho do atleta em 1024 px com seis abas</td><td>Todas as abas visíveis, sem rolagem lateral da página</td><td>Menu em segunda linha, rolando de lado; nenhuma aba cortada</td><td><span class="b ok">passou</span></td></tr>
+<tr><td>T14</td><td>Produção: API, página inicial e eventos de demonstração após a limpeza</td><td>Sem registros de teste e demonstração intacta</td><td>/health 200; nenhuma modalidade, quadra ou partida “TESTE”; eventos 65–70 ativos</td><td><span class="b ok">passou</span></td></tr>
+</tbody></table>
+
+<h2>A.4 Defeitos encontrados e corrigidos (05 e 06/12)</h2>
+<table class="grid small"><thead><tr><th>Defeito</th><th>Causa</th><th>Correção</th></tr></thead><tbody>
+<tr><td>Atleta não conseguia mais reservar quadra</td><td>A tela nova de atividades tinha substituído a de Espaços em <code>/atleta/espacos</code></td><td>Explorar ganhou rota própria e Espaços voltou a ser a reserva de quadras (front #44)</td></tr>
+<tr><td>Data ilegível no cartão em modo escuro</td><td>Classe <code>bg-white/95</code> sem versão escura</td><td>Regra de modo escuro para essa cor (front #44)</td></tr>
+<tr><td>Abas “Comunidade” e “Perfil” cortadas em 1024 px</td><td>Seis abas no menu do atleta numa linha só</td><td>Menu em duas linhas até 1279 px (front #44)</td></tr>
+<tr><td>Modalidades “TESTE” na página inicial publicada</td><td>Baterias de teste rodadas em produção antes da versão 1.4</td><td>Em 06/12, numa única transação conferida: 4 modalidades, 9 quadras, 12 partidas canceladas, 16 inscrições, 38 notificações, 4 reservas canceladas e 17 contas “TESTE” removidas; nenhum dado real afetado</td></tr>
+<tr><td>Botões sem ação em Minhas Atividades e Esportes</td><td>Restos de protótipo</td><td>Removidos (front #40)</td></tr>
+</tbody></table>
+
+<h2>A.5 Controle de mudanças (continuação da 6.6)</h2>
+<table class="grid small"><thead><tr><th>Data</th><th>Requisito</th><th>Mudança e motivo</th><th>Impacto</th><th>Responsável</th><th>Aprovação do professor</th></tr></thead><tbody>
+<tr><td>04/12/2026</td><td>RF09</td><td>Excluir local com reservas canceladas (antes bloqueado)</td><td>Cadastro de locais mais simples</td><td>Equipe</td><td><span class="preencher">[PREENCHER]</span></td></tr>
+<tr><td>06/12/2026</td><td>RF03, RF19</td><td>Aba Explorar com filtros; cancelamento de reserva pela tela</td><td>Requisitos parciais passam a ter tela</td><td>Equipe</td><td><span class="preencher">[PREENCHER]</span></td></tr>
+<tr><td>06/12/2026</td><td>Dados</td><td>Remoção dos registros de teste da produção</td><td>Demonstração sem dados de teste</td><td>Equipe</td><td><span class="preencher">[PREENCHER]</span></td></tr>
+</tbody></table>
+
+<h2>A.6 Para a feira</h2>
+<ul><li>No dia 07/12 não há partida entre 13h e 16h. Para mostrar o check-in ao vivo, crie antes das 13h uma partida para 07/12 às 14:00 com 120 min e inscreva o atleta de demonstração (passo a passo no roteiro de apresentação). A quadra sugerida (Centro Esportivo Norte - Quadra A) estava livre nesse horário em 06/12.</li><li>O deploy da API no Render é manual: confirme no painel que o commit em produção é o da <code>main</code> mais recente.</li></ul>
+</body></html>
