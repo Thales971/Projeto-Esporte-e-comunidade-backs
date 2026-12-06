@@ -314,8 +314,9 @@ Depois de configurar a chave secreta no Render, remova a policy: `drop policy "a
 
 - `docs/postman/` — coleção Postman v2.1 com todas as rotas, exemplos de resposta reais e ambientes Local/Produção.
 - `docs/relatorio-testes/` — PDF com a documentação das rotas e o resultado da bateria de testes executada contra o Supabase real.
-- `scripts/testes-api/run-tests.mjs` — script que executa a bateria (`BASE_URL=https://.../api TESTAR_UPLOAD=1 node scripts/testes-api/run-tests.mjs saida.json`). Resultados: 168/168 casos aprovados em produção (01/12/2026) e 181/181 contra a API local (04/12/2026, repetida depois das mudanças da versão 1.4), em `scripts/testes-api/resultados/`. Teste de cadastrar e excluir pelo front e pela API: 21/21 local; em produção, os registros de teste criados foram todos excluídos.
-- `npm test` (Jest + Supertest): 162 testes em 15 arquivos, 162 aprovados (04/12/2026, com a PR #35 que libera excluir local com reserva cancelada).
+- `scripts/testes-api/run-tests.mjs` — script que executa a bateria (`BASE_URL=https://.../api TESTAR_UPLOAD=1 node scripts/testes-api/run-tests.mjs saida.json`). Resultados: 168/168 casos aprovados em produção (01/12/2026) e 181/181 contra a API local (04/12/2026, repetida depois das mudanças da versão 1.4, e de novo em 06/12/2026), em `scripts/testes-api/resultados/`. Teste de cadastrar e excluir pelo front e pela API: 21/21 local; em produção, os registros de teste criados foram todos excluídos.
+- `npm test` (Jest + Supertest): 162 testes em 15 arquivos, 162 aprovados (04/12/2026, com a PR #35 que libera excluir local com reserva cancelada; repetido em 06/12/2026 com o mesmo resultado).
+- Casos de tela de 06/12/2026 (criar e cancelar evento, check-in, reservar e cancelar reserva, filtros do Explorar, login e cadastro): 14/14, no adendo 1.5 do dossiê (`docs/dossie/`).
 
 ## 📄 Documentação Adicional
 

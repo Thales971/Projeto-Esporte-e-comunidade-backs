@@ -42,7 +42,7 @@ Na página inicial clique em **Criar conta** (ou, na tela de login, na aba **Cri
 
 ## 3. Área do atleta
 
-O menu superior tem: **Minhas Partidas**, **Reservar quadra** (Espaços), **Comunidade** e o seu **perfil** (foto e nome, no canto direito). Ao lado da foto fica o **sino de notificações** (veja 3.6).
+O menu superior tem: **Minhas Atividades**, **Explorar**, **Minha Partida** (detalhe da partida escolhida), **Espaços**, **Comunidade** e **Perfil**. No canto direito ficam o botão de tema (lua/sol), o **sino de notificações** (veja 3.7), a sua foto e o botão de sair. No celular, o menu fica numa segunda linha e rola para o lado.
 
 ### 3.1 Minhas Atividades
 
@@ -50,13 +50,28 @@ O menu superior tem: **Minhas Partidas**, **Reservar quadra** (Espaços), **Comu
 
 Lista as partidas em que você está inscrito, separadas por abas (**Todas**, **Confirmadas**, **Na fila de espera**, **Canceladas**). Em cada cartão você vê data, local, vagas e pode **cancelar a inscrição**. Na aba **Na fila de espera** a partida aparece com o selo **Na fila de espera** e o botão **Sair da lista de espera**. Ao lado ficam o resumo e as notificações. O **check-in** é liberado 1 hora antes do início e vai até o fim da partida.
 
-### 3.2 Detalhe da partida
+No quadro **Minhas reservas de quadra** aparecem as reservas de horário que você fez em **Espaços**, com data, horário, valor e situação. Clique em **Cancelar reserva** e confirme para liberar o horário; a mensagem “Reserva cancelada.” confirma a operação.
+
+![Minhas reservas de quadra](manual-prints/03b-atleta-minhas-reservas.png)
+
+### 3.2 Explorar
+
+![Explorar atividades](manual-prints/02b-atleta-explorar-desktop.png)
+
+A aba **Explorar** (`/atleta/explorar`) reúne todas as partidas abertas em cartões com foto, modalidade, data, local, organizador e ocupação de vagas. No topo ficam as **atividades de hoje** e as **vagas abertas**. Use a busca (título, organizador ou arena), os filtros de **bairro/local**, **vagas** (todas, com vagas ou lotadas), **data** e os botões de **modalidade**.
+
+- **Inscrever-se:** garante a vaga. Se a partida estiver lotada, o botão vira **Entrar na Lista de Espera** e o cartão mostra quantas pessoas já estão na fila.
+- Depois de se inscrever, o cartão mostra **Inscrito** e o botão **Cancelar**; quem está na fila vê a posição (por exemplo, “2º na fila”) e o botão **Sair**. O sistema pede confirmação antes de cancelar ou sair.
+
+![Explorar no celular](manual-prints/02b-atleta-explorar-celular.png)
+
+### 3.3 Detalhe da partida
 
 ![Detalhe da partida](manual-prints/02-atleta-quadra-desktop.png)
 
 Mostra data e horário, local e quadra, taxa de rateio (valor combinado com o organizador), quadro de vagas, comodidades, regras da partida, mapa de localização e a lista de participantes. Use o botão de inscrição: se a partida estiver lotada, você entra automaticamente na **fila de espera** e é promovido quando surge uma vaga.
 
-### 3.2.1 Inscrição, fila de espera e cancelamento
+### 3.3.1 Inscrição, fila de espera e cancelamento
 - Você não pode se inscrever em duas partidas no mesmo horário.
 - Partida lotada: entrada na fila de espera, por ordem de chegada.
 - Cancelar libera a vaga e promove o primeiro da fila.
@@ -64,31 +79,31 @@ Mostra data e horário, local e quadra, taxa de rateio (valor combinado com o or
 
 ![Partida na fila de espera](manual-prints/12-atleta-na-fila.png)
 
-### 3.3 Espaços e quadras
+### 3.4 Espaços e quadras
 
 ![Espaços e quadras](manual-prints/03-atleta-espacos-desktop.png)
 
-Busque quadras por nome, região e data, veja capacidade, preço por hora e comodidades, e **reserve um horário livre**. As reservas feitas aparecem em **Minhas reservas** (painel à direita), onde podem ser canceladas.
+Busque quadras por nome, região e data, veja capacidade, preço por hora e comodidades, e **reserve um horário livre**. As reservas mais recentes aparecem em **Minhas reservas** (painel à direita). Para cancelar uma reserva, use o quadro **Minhas reservas de quadra** em **Minhas Atividades** (veja 3.1).
 
-### 3.4 Comunidade
+### 3.5 Comunidade
 
 ![Comunidade](manual-prints/04-atleta-comunidades-desktop.png)
 
-Descubra partidas por modalidade, organizador ou bairro, veja os **organizadores mais bem avaliados** e suas últimas partidas. Após jogar (com presença confirmada), você pode **avaliar** a partida (veja 3.7).
+Descubra partidas por modalidade, organizador ou bairro, veja os **organizadores mais bem avaliados** e suas últimas partidas. Após jogar (com presença confirmada), você pode **avaliar** a partida (veja 3.8).
 
-### 3.5 Meu perfil
+### 3.6 Meu perfil
 
 ![Perfil do atleta](manual-prints/05-atleta-perfil-desktop.png)
 
 Edite nome, telefone, bairro, posição preferida, bio e foto. Clique em **Salvar alterações**. Aqui aparecem também suas estatísticas (partidas jogadas e avaliações feitas).
 
-### 3.6 Notificações (sino)
+### 3.7 Notificações (sino)
 
 ![Sino de notificações](manual-prints/11-notificacoes-desktop.png)
 
 O sino no cabeçalho mostra quantas notificações **não lidas** você tem (por exemplo, "Notificações (2 não lidas)"). Clique nele para ver a lista (inscrição confirmada, promoção da fila, evento cancelado) e use **Marcar todas como lidas** para zerar o contador. A lista é atualizada sozinha de tempos em tempos.
 
-### 3.7 Avaliar uma partida
+### 3.8 Avaliar uma partida
 
 Em **Minhas Atividades**, nas partidas já concluídas em que você teve presença confirmada, clique em **Avaliar esta partida**, escolha uma nota de 1 a 5, escreva um comentário (opcional) e envie. Cada partida pode ser avaliada uma vez por atleta.
 
@@ -108,7 +123,7 @@ Clique em **Nova modalidade** para abrir a janela de cadastro (nome, descrição
 
 Consulte as quadras, filtre por região e data e **reserve horários** para os seus eventos. O sistema não permite reservas sobrepostas no mesmo local, e a agenda do dia mostra como ocupados tanto os eventos quanto as reservas. Um evento também não pode ser criado nem remarcado para um horário em que a quadra já tem reserva ativa (aviso “Este local já tem uma reserva das X às Y”).
 
-Somente o organizador vê o botão **Novo local**, que abre o cadastro (nome, endereço, bairro, cidade, CEP, tipo, capacidade, preço por hora, comodidades e se está ativo); cada local tem **Editar** e **Excluir** (não é possível excluir um local com eventos vinculados).
+Somente o organizador vê o botão **Novo local**, que abre o cadastro (nome, endereço, bairro, cidade, CEP, tipo, capacidade, preço por hora, comodidades e se está ativo); cada local tem **Editar** e **Excluir** (não é possível excluir um local com eventos ou reservas ativas vinculados; reservas já canceladas não impedem a exclusão).
 
 ![Cadastro de local](manual-prints/14-org-novo-local.png)
 
@@ -128,6 +143,7 @@ Página `/organizador/eventos`: lista as partidas que você organiza, com busca 
 - **Editar:** altera os dados da partida (não é possível reduzir as vagas abaixo das já ocupadas).
 - **Cancelar:** pede o motivo e avisa os inscritos e a fila. A mensagem final é, por exemplo, “Evento cancelado. 3 inscrito(s) e 1 da fila foram avisados.”. O evento passa para o filtro **Cancelados**, sem os botões Editar e Cancelar.
 - **Excluir:** só é possível quando não há inscritos.
+- **Minhas reservas de quadra:** abaixo da lista ficam as reservas de horário feitas em **Espaços**, cada uma com o botão **Cancelar reserva**.
 
 ![Evento cancelado](manual-prints/13-org-evento-cancelado.png)
 
@@ -180,5 +196,6 @@ Se a sessão vencer (por exemplo, após muito tempo parado), o sistema volta soz
 | Botão de check-in indisponível | Só funciona de 1 hora antes do início até o fim da partida. |
 | Voltei para a tela de login sozinho | A sessão venceu. Entre novamente. |
 | Não consigo me inscrever | A partida pode estar lotada (você entra na fila) ou você já tem outra partida no mesmo horário. |
+| Quero cancelar uma reserva de quadra | Em **Minhas Atividades** (atleta) ou **Meus Eventos** (organizador), quadro **Minhas reservas de quadra**, botão **Cancelar reserva**. |
 
 Repositórios: https://github.com/Thales971/Projeto-Esporte-e-comunidade-backs · https://github.com/nunezada08/front-esporte-comunidade
