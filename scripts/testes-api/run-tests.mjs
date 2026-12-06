@@ -2,7 +2,6 @@
 // Uso: BASE_URL=https://.../api node run-tests.mjs saida.json
 import fs from 'node:fs';
 
-
 // Nada de token ou senha em texto nos resultados gravados (o arquivo pode ir para o repositório)
 const JWT_RE = /eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g;
 const mascarar = (v, chave = '') => {
@@ -298,7 +297,6 @@ async function main() {
     if (ctx.imgEvento) {
       const t0 = performance.now(); const ri = await fetch(ctx.imgEvento);
       resultados.push({ id: `R${String(resultados.length + 1).padStart(3, '0')}`, grupo: G.up, titulo: 'Imagem pública acessível no Storage', metodo: 'GET', rota: '(URL pública do Supabase Storage)', url: ctx.imgEvento, auth: 'público', corpoEnviado: null, esperado: [200], status: ri.status, ok: ri.status === 200, ms: Math.round(performance.now() - t0), resposta: { contentType: ri.headers.get('content-type'), bytes: (await ri.arrayBuffer()).byteLength }, quando: new Date().toISOString() });
-      console.log('IMG', ri.status);
     }
   }
 
